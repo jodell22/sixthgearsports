@@ -2,10 +2,8 @@ import { Logo } from "./Logo";
 
 const NAV = [
   { href: "/demo", label: "Demo" },
-  { href: "/#how", label: "How it works" },
-  { href: "/#program", label: "The program" },
-  { href: "/#revenue", label: "Revenue" },
-  { href: "/#benefits", label: "Benefits" },
+  { href: "/#how", label: "How It Works" },
+  { href: "/#revenue", label: "Booster Revenue" },
   { href: "/#faq", label: "FAQ" },
 ];
 
