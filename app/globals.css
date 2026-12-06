@@ -156,6 +156,35 @@ a {
   color: #f3efe4;
 }
 
+.deck a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 0.22em;
+}
+
+.demo-qr {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.4rem 0 0;
+  max-width: 28rem;
+}
+
+.demo-qr img {
+  width: 112px;
+  height: 112px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.demo-qr figcaption {
+  margin: 0;
+  font-weight: 700;
+  color: var(--navy);
+}
+
 .button {
   display: inline-flex;
   align-items: center;

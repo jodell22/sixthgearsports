@@ -1,11 +1,12 @@
 import { Logo } from "./Logo";
 
 const NAV = [
-  { href: "#how", label: "How it works" },
-  { href: "#program", label: "The program" },
-  { href: "#revenue", label: "Revenue" },
-  { href: "#benefits", label: "Benefits" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/demo", label: "Demo" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#program", label: "The program" },
+  { href: "/#revenue", label: "Revenue" },
+  { href: "/#benefits", label: "Benefits" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function Footer() {

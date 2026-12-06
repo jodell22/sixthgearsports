@@ -61,7 +61,7 @@ const BENEFITS = [
 const FAQS = [
   {
     q: "How do you handle student data and privacy?",
-    a: "We do not connect to school student-record systems. Rosters come from what the team already publishes, or from a public directory. Visiting-team rosters are included only when they’re available. The screens on this site use placeholder names — Your School, Home Team, Visitors, and Player Name — and are not real students.",
+    a: "We do not connect to school student-record systems. Rosters come from what the team already publishes, or from a public directory. Visiting-team rosters are included only when they’re available. The pictures above use placeholder names. The live demo uses a fictional school, Riverside High, and made-up players. None of them are a real school or real students.",
   },
   {
     q: "How much work is setup?",
@@ -93,8 +93,8 @@ export default function HomePage() {
             <a className="button" href={MAIL}>
               Email hello@sixthgearsports.com
             </a>
-            <a className="button button-secondary" href="#program">
-              See the program
+            <a className="button button-secondary" href="/demo">
+              Open the demo
             </a>
           </div>
           <ul className="facts">
@@ -144,8 +144,19 @@ export default function HomePage() {
           <p className="deck">
             Sample screens only. They use a generic crest and placeholder names:
             Your School, Home Team, Visitors, and Player Name. Not a real school,
-            and not real students.
+            and not real students.{" "}
+            <a href="/demo">Open the live demo</a> — Riverside High versus
+            Lincoln Valley, also fictional.
           </p>
+          <figure className="demo-qr">
+            <img
+              src="/demo-qr.svg"
+              width={168}
+              height={168}
+              alt="QR code that opens the sample game program at sixthgearsports.com/demo"
+            />
+            <figcaption>Scan this at a meeting. It opens the demo.</figcaption>
+          </figure>
           <div className="phone-row">
             {PHONES.map((phone) => (
               <figure key={phone.src}>
