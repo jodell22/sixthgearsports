@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CLASS_YEAR_LABEL, type Player } from "@/lib/demo-data";
+import { gradeLabel, type Player } from "@/lib/demo-data";
 import { PlayerPhoto } from "@/components/demo/PlayerPhoto";
 
 export function RosterBoard({
@@ -43,9 +43,7 @@ export function RosterBoard({
             <span className="roster-num">{player.number}</span>
             <span className="roster-name">
               {player.name}
-              <span className="roster-year" title={CLASS_YEAR_LABEL[player.classYear]}>
-                {player.classYear}
-              </span>
+              <span>{gradeLabel(player.grade)}</span>
             </span>
             <span className="roster-pos">{player.position}</span>
           </li>
