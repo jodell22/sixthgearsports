@@ -394,6 +394,16 @@ export default function HomePage() {
               of their sports.
             </p>
           </div>
+
+          <p className="sponsor-interest">
+            <a className="button" href="/sponsor">
+              Become a sponsor
+            </a>
+          </p>
+          <p className="sponsor-interest-note">
+            Want your business in a school’s program? Send a short note and the
+            athletic director or booster club will follow up.
+          </p>
         </div>
       </section>
 

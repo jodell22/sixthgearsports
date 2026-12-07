@@ -645,3 +645,21 @@
 .pitch-links a {
   text-underline-offset: 0.2em;
 }
+
+.sponsor-prompt {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.sponsor-prompt a {
+  font-weight: 700;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 0.18em;
+}

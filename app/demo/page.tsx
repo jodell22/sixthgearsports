@@ -170,6 +170,9 @@ export default function DemoPage() {
             <AdCard sponsor={seventh} />
             <AdCard sponsor={eighth} />
           </div>
+          <p className="sponsor-prompt">
+            Want your business here? <a href="/sponsor">Become a sponsor</a>
+          </p>
           <section className="thanks" id="thanks" aria-labelledby="thanks-title">
           <h2 id="thanks-title">Thank you to our sponsors</h2>
           <p>

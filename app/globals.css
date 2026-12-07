@@ -1048,3 +1048,132 @@ section[id] {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+.sponsor-page {
+  padding-block: 2.5rem 3.75rem;
+}
+
+.sponsor-page h1 {
+  margin: 0;
+}
+
+.sponsor-form {
+  margin-top: 1.75rem;
+  max-width: 32rem;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.sponsor-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.sponsor-field label {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.sponsor-field .req {
+  color: var(--navy);
+}
+
+.sponsor-optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.sponsor-field input,
+.sponsor-field select,
+.sponsor-field textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  font: inherit;
+  color: var(--ink);
+}
+
+.sponsor-field textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.sponsor-field input:focus-visible,
+.sponsor-field select:focus-visible,
+.sponsor-field textarea:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.sponsor-field-error input,
+.sponsor-field-error select,
+.sponsor-field-error textarea {
+  border-color: #8b1e1e;
+}
+
+.field-error {
+  margin: 0;
+  color: #8b1e1e;
+  font-size: 0.95rem;
+}
+
+.form-errors {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: #f8ecec;
+  border-left: 4px solid #8b1e1e;
+  color: #8b1e1e;
+  scroll-margin-top: calc(var(--header) + 1rem);
+}
+
+.form-errors:focus {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.form-errors p {
+  margin: 0;
+}
+
+.form-errors ul {
+  margin: 0.45rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.form-errors a {
+  color: inherit;
+}
+
+.sponsor-form .button,
+.sponsor-thanks .button {
+  justify-self: start;
+}
+
+.sponsor-thanks {
+  margin-top: 1.75rem;
+  max-width: 36rem;
+}
+
+.sponsor-thanks h2 {
+  margin: 0 0 0.75rem;
+}
+
+.sponsor-thanks .button {
+  margin-top: 1rem;
+}
+
+.sponsor-fallback,
+.sponsor-interest-note {
+  margin-top: 1.25rem;
+  max-width: 36rem;
+  color: var(--muted);
+}
+
+.sponsor-interest {
+  margin-top: 2rem;
+}
