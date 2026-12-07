@@ -1,3 +1,6 @@
+"use client";
+
+import type { KeyboardEvent, MouseEvent } from "react";
 import { Logo } from "./Logo";
 
 const NAV = [
@@ -23,6 +26,19 @@ function NavList({ className }: { className?: string }) {
   );
 }
 
+function closeMobileNav(event: MouseEvent<HTMLDetailsElement>) {
+  const target = event.target;
+  if (target instanceof Element && target.closest("a")) {
+    event.currentTarget.removeAttribute("open");
+  }
+}
+
+function onMobileNavKeyDown(event: KeyboardEvent<HTMLDetailsElement>) {
+  if (event.key === "Escape") {
+    event.currentTarget.removeAttribute("open");
+  }
+}
+
 export function Header() {
   return (
     <header className="site-header" id="top">
@@ -38,7 +54,7 @@ export function Header() {
           <nav className="nav-desktop" aria-label="Primary">
             <NavList />
           </nav>
-          <details className="nav-mobile">
+          <details className="nav-mobile" onClick={closeMobileNav} onKeyDown={onMobileNavKeyDown}>
             <summary>
               <span className="when-closed">Menu</span>
               <span className="when-open">Close</span>
