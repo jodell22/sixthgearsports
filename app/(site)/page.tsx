@@ -21,43 +21,158 @@ const PHONES = [
   },
 ] as const;
 
-const STEPS = [
+const CAPABILITIES = [
   {
-    n: "01",
-    title: "Scan",
-    body: "A QR code at the game opens the program in the phone’s browser. There is no app to install.",
+    title: "Team rosters",
+    body: "Home and visiting teams, with jersey numbers, positions and optional player photos.",
+    inSample: true,
   },
   {
-    n: "02",
-    title: "Browse",
-    body: "Fans see tonight’s matchup, the roster with numbers, positions, and photos, and the season schedule. Visiting-team rosters are included when they’re available.",
+    title: "Schedules and results",
+    body: "Tonight’s matchup, the rest of the season, and final scores as games are played.",
+    inSample: true,
   },
   {
-    n: "03",
-    title: "Support sponsors",
-    body: "Local businesses appear in the same program families already have open.",
+    title: "Game-day information",
+    body: "Concessions, where visitors sit, and the practical details people ask about at the gate.",
+    inSample: true,
+  },
+  {
+    title: "Local sponsor recognition",
+    body: "Community businesses shown in the program, with a phone number, an offer and a link to their site.",
+    inSample: true,
+  },
+  {
+    title: "No app to install",
+    body: "The program will open in the phone’s browser from a QR code at the game, or from a link shared with families.",
+    inSample: true,
+  },
+  {
+    title: "School identity",
+    body: "Your colors, your logo and the traditions that make your game night yours.",
+    inSample: false,
   },
 ] as const;
 
-const BUYERS = [
+const SPORTS = [
+  "Football",
+  "Volleyball",
+  "Soccer",
+  "Basketball",
+  "Wrestling",
+  "Baseball & softball",
+  "Track",
+  "Tournament nights",
+] as const;
+
+const STEPS = [
   {
-    who: "Schools",
-    body: "No printing cost, and no stacks of programs left over at the end of the night. Rosters and the schedule live in one place. On game day, staff are not assembling and handing out paper.",
+    n: "01",
+    title: "Share what you already publish",
+    body: "The school or booster club sends the logo, colors, roster and schedule the team already uses. It is the same information that would go in a printed program.",
   },
   {
-    who: "Booster clubs",
-    body: "Local businesses pay for ads in the program.",
+    n: "02",
+    title: "We set up your program",
+    body: "Sixth Gear Sports builds the program around your school, checks it with the athletic director, and keeps it running.",
+  },
+  {
+    n: "03",
+    title: "Fans scan and browse",
+    body: "A QR code at the game opens the program in the phone’s browser. Fans see the matchup, the roster, the schedule and the local sponsors.",
+  },
+] as const;
+
+const WHO = [
+  {
+    who: "The school",
+    items: [
+      "Shares its logo, colors, roster and schedule",
+      "Approves what appears in the program",
+      "Adds its own rules to the ad policy",
+    ],
+  },
+  {
+    who: "The booster club",
+    items: [
+      "Finds and keeps local sponsors",
+      "Provides team information",
+      "Keeps its existing sponsor deals as they are",
+    ],
+  },
+  {
+    who: "Sixth Gear Sports",
+    items: [
+      "Builds, hosts and maintains the program",
+      "Sets up each school and provides support",
+      "Delivers the ads and keeps track of what is owed",
+    ],
+  },
+] as const;
+
+const COMMITMENTS = [
+  {
+    title: "No fan accounts, no tracking of fans",
+    body: "Fans never sign in. The only numbers we keep are anonymized click counts for each sponsor.",
+  },
+  {
+    title: "A standard ad policy",
+    body: "One clear policy for every program, and each school can add its own rules on top of it.",
+  },
+  {
+    title: "Student roster removal",
+    body: "Parents can ask that their child be removed from the roster, and we will remove them.",
+  },
+  {
+    title: "Stop anytime, no contract",
+    body: "A school can stop whenever it wants. There is no contract to sign and nothing to cancel.",
   },
 ] as const;
 
 const FAQS = [
   {
-    q: "How much work is setup?",
-    a: "We work with the athletic director, a coach, or the booster club to keep the program current.",
+    q: "Is Sixth Gear Sports free for schools? What is the no-ad option?",
+    a: "The sponsorship-supported program costs the school nothing. A school that would rather have no ads can choose a discounted full-year option that covers all of its sports. Ask us for details.",
+  },
+  {
+    q: "Who sells and manages sponsorships, and can schools keep existing sponsors?",
+    a: "The booster club finds and keeps the local sponsors. Existing sponsor deals stay as they are: we only add new digital placements, so nothing a booster club already earns is split.",
+  },
+  {
+    q: "Who updates rosters and schedules?",
+    a: "The school or booster club shares what the team already publishes, and we enter it. We are also planning a school portal for updating rosters and schedules directly, pre-filled from public sources first. We do not connect to student-record systems.",
+  },
+  {
+    q: "How long does launch take, and what support is provided?",
+    a: "We are working out a realistic timeline with our founding schools and will publish it once it is confirmed. Setup and ongoing support come from Sixth Gear Sports.",
+  },
+  {
+    q: "Can schools use their own colors and logos, and include more than one sport?",
+    a: "Yes, that is the plan. Each program will use the school’s colors and logo, and a school can include every sport it fields.",
+  },
+  {
+    q: "How and when are booster clubs paid?",
+    a: "Payout timing and how fees are handled are being finalized with founding schools. We will put them in writing, in plain language, before any sponsor placement goes live.",
+  },
+  {
+    q: "What happens when cellular service is poor?",
+    a: "The program is a web page opened in the phone’s browser, so it loads the way any web page does. We will test on weak signal at real venues with founding schools before we say more.",
+  },
+  {
+    q: "How is student information protected?",
+    a: "We only use information a team already publishes, such as names, numbers and positions. Photos are optional and follow the school’s own photo-permission rules. Parents can ask that their child be removed from the roster.",
+  },
+  {
+    q: "What sponsor reporting is available?",
+    a: "Anonymized click counts for each sponsor. We do not track fans.",
+  },
+  {
+    q: "Are there contracts or long-term commitments?",
+    a: "No. A school can stop anytime, with no contract.",
   },
   {
     q: "What about a printed backup?",
-    a: "The digital program is meant to replace the printed game-day program. We don’t currently offer a printed version. A school that still wants paper at the scorer’s table can keep its own printed roster. Sixth Gear Sports does not print programs.",
+    a: "Sixth Gear Sports does not print programs. A school that still wants paper at the scorer’s table can keep its own printed roster.",
   },
 ] as const;
 
@@ -66,32 +181,21 @@ export default function HomePage() {
     <main id="content">
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="eyebrow">For schools and booster clubs</p>
-          <h1 id="hero-title">The game-day program, on every fan’s phone.</h1>
+          <p className="pill">Now inviting founding schools</p>
+          <h1 id="hero-title">A digital home for your school’s game day.</h1>
           <p className="lead">
-            Fans scan a QR code at the game and open tonight’s matchup, the
-            roster, the season schedule, and local sponsor ads. The school pays
-            nothing.
+            Sixth Gear Sports is being built to bring team rosters, schedules,
+            game information, school traditions and local sponsors together in
+            one mobile-friendly program that fans open from their phones.
           </p>
           <div className="hero-actions">
             <a className="button" href="/demo">
-              Open the live demo
+              Explore the Demo
             </a>
-            <a className="button button-secondary" href={MAIL}>
-              Email hello@sixthgearsports.com
+            <a className="button button-ghost" href="#how">
+              How It Will Work
             </a>
           </div>
-          <figure className="demo-qr">
-            <a href="/demo">
-              <img
-                src="/demo-qr.svg"
-                width={168}
-                height={168}
-                alt="QR code that opens the sample game program at sixthgearsports.com/demo"
-              />
-            </a>
-            <figcaption>Scan this at a meeting. It opens the demo.</figcaption>
-          </figure>
         </div>
         <div className="hero-stage">
           <img
@@ -106,41 +210,31 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section" id="benefits" aria-labelledby="benefits-title">
+      <section className="section" id="demo" aria-labelledby="demo-title">
         <div className="wrap">
-          <p className="eyebrow">Who it helps</p>
-          <h2 id="benefits-title">Schools and booster clubs.</h2>
-          <ul className="benefits">
-            {BUYERS.map((item) => (
-              <li key={item.who}>
-                <h3>{item.who}</h3>
-                <p>{item.body}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="note">
-            Why it works. An ad sits in the program families open for the roster
-            and the schedule, in front of the people at the game. Tonight’s
-            opponent, numbers and positions, photos, and the rest of the season,
-            on the phone they already carried in.
-          </p>
-          <p className="note">
-            Also for basketball, volleyball, soccer, and tournament nights.
-          </p>
-        </div>
-      </section>
-
-      <section className="section section-tight" id="program" aria-labelledby="program-title">
-        <div className="wrap">
-          <p className="eyebrow">What it looks like</p>
-          <h2 id="program-title">What fans open at the game.</h2>
+          <p className="eyebrow">Explore the experience</p>
+          <h2 id="demo-title">Try the sample program.</h2>
           <p className="deck">
-            Sample screens only. They use a generic crest and placeholder names:
-            Your School, Home Team, Visitors, and Player Name. Not a real school,
-            and not real students.{" "}
-            <a href="/demo">Open the live demo</a> — Riverside High versus
-            Lincoln Valley, also fictional.
+            The sample is a working game program for a fictional school:
+            Riverside High versus Lincoln Valley. Open it on your phone and
+            scroll through it the way a fan would.
           </p>
+          <div className="demo-row">
+            <a className="button" href="/demo">
+              Open the sample program
+            </a>
+            <figure className="demo-qr">
+              <a href="/demo">
+                <img
+                  src="/demo-qr.svg"
+                  width={168}
+                  height={168}
+                  alt="QR code that opens the sample game program at sixthgearsports.com/demo"
+                />
+              </a>
+              <figcaption>Scan to open it on your phone.</figcaption>
+            </figure>
+          </div>
           <div className="phone-row">
             {PHONES.map((phone) => (
               <figure key={phone.src}>
@@ -158,13 +252,73 @@ export default function HomePage() {
               </figure>
             ))}
           </div>
+          <p className="sample-note">Sample screens. Placeholder school and names.</p>
+        </div>
+      </section>
+
+      <section className="section section-alt" id="program" aria-labelledby="program-title">
+        <div className="wrap">
+          <p className="eyebrow">What’s in the program</p>
+          <h2 id="program-title">Everything a fan wants on game night, in one place.</h2>
+          <p className="deck">
+            Tags show what you can already see in the sample and what we will
+            build with our founding schools.
+          </p>
+          <ul className="cards">
+            {CAPABILITIES.map((item) => (
+              <li key={item.title}>
+                <span className={item.inSample ? "tag tag-live" : "tag"}>
+                  {item.inSample ? "In the sample" : "Planned"}
+                </span>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section band-navy" id="your-school" aria-labelledby="school-title">
+        <div className="wrap">
+          <p className="eyebrow eyebrow-gold">Built around your school</p>
+          <h2 id="school-title">Your colors. Your logo. Every sport you play.</h2>
+          <p className="deck deck-light">
+            Each program will be set up around the school it belongs to, so it
+            feels like part of your game night and not like someone else’s app.
+          </p>
+          <div className="identity">
+            <div className="identity-card">
+              <h3>Colors and logo</h3>
+              <div className="swatches" aria-hidden="true">
+                <span className="swatch swatch-a" />
+                <span className="swatch swatch-b" />
+                <span className="swatch swatch-c" />
+              </div>
+              <p>
+                Your school’s colors and logo on every screen, along with the
+                mascot and traditions fans already know.
+              </p>
+            </div>
+            <div className="identity-card">
+              <h3>All of your sports</h3>
+              <ul className="chips">
+                {SPORTS.map((sport) => (
+                  <li key={sport}>{sport}</li>
+                ))}
+              </ul>
+              <p>
+                One program for every team in every season, not just Friday
+                night football.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="section" id="how" aria-labelledby="how-title">
         <div className="wrap">
-          <p className="eyebrow">How it works</p>
-          <h2 id="how-title">Scan, browse, and back the hometown sponsors.</h2>
+          <p className="eyebrow">How it will work</p>
+          <h2 id="how-title">Simple for the school, with clear roles.</h2>
           <ol className="steps">
             {STEPS.map((step) => (
               <li key={step.n}>
@@ -174,50 +328,72 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
+          <h3 className="sub-heading">Who does what</h3>
+          <div className="who">
+            {WHO.map((col) => (
+              <div key={col.who} className="who-col">
+                <h4>{col.who}</h4>
+                <ul>
+                  {col.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
           <p className="note">
-            To get on the program, the school or booster club shares the roster,
-            logos, and schedule the team already uses, the same kind of
-            information that would go in a printed program. We do not connect to
-            school student-record systems. Rosters come from what the team
-            already publishes, or from a public directory.
+            <strong>Planned: a school portal.</strong> Athletic directors and
+            coaches will be able to update rosters and schedules themselves.
+            We will pre-fill them from public sources first, so you start with
+            something to correct and not a blank page.
           </p>
         </div>
       </section>
 
-      <section className="section band-navy" id="revenue" aria-labelledby="revenue-title">
+      <section className="section section-alt" id="sponsors" aria-labelledby="sponsors-title">
         <div className="wrap">
-          <p className="eyebrow eyebrow-gold">The money</p>
-          <h2 id="revenue-title">Free to the school. Built for the booster club.</h2>
-          <p className="deck deck-light">
-            The school pays nothing. The booster club sells sponsor ads, keeps
-            70% of the ad revenue, and Sixth Gear Sports keeps 30%.
+          <p className="eyebrow">Community sponsorships</p>
+          <h2 id="sponsors-title">Supporting the communities that support our schools.</h2>
+          <p className="deck">
+            Local businesses have long supported high school athletics. Sixth
+            Gear Sports gives them a digital way to continue that tradition,
+            with visibility for community sponsors and additional fundraising
+            opportunities for booster clubs.
           </p>
-          <ul className="stats">
-            <li>
-              <p className="stat-value">$1,600</p>
-              <p className="stat-label">Eight ads at $200</p>
-            </li>
-            <li>
-              <p className="stat-value">$1,120</p>
-              <p className="stat-label">Boosters keep 70%</p>
-            </li>
-            <li>
-              <p className="stat-value">$480</p>
-              <p className="stat-label">Sixth Gear keeps 30%</p>
-            </li>
-          </ul>
-          <div className="split">
-            <div className="split-a">70% booster club</div>
-            <div className="split-b">30%</div>
+
+          <div className="commitments" id="commitments">
+            <h3>Our commitments</h3>
+            <ul>
+              {COMMITMENTS.map((item) => (
+                <li key={item.title}>
+                  <h4>{item.title}</h4>
+                  <p>{item.body}</p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="price-note">
-            Ad prices are set by the school or booster club. As a point of
-            reference, Idaho high-school program ads typically sell for $200 to
-            $650.
-          </p>
-          <aside className="no-ads">
-            <a href={MAIL}>no-ads option available, ask us</a>
-          </aside>
+
+          <div className="paid" id="paid-for">
+            <h3>How it’s paid for</h3>
+            <p>
+              The school pays nothing for the sponsorship-supported program.
+              Booster clubs sell new digital placements to local businesses.
+              Of that revenue, 70% goes to the booster club and 30% to Sixth
+              Gear Sports, which builds, hosts and supports the program.
+            </p>
+            <p>
+              For example, eight digital placements at $200 each come to
+              $1,600: $1,120 for the booster club and $480 for Sixth Gear
+              Sports. That is an illustration, not a promise of earnings, and
+              the school or booster club sets its own sponsor prices.
+            </p>
+            <p>
+              The split applies to new digital placements only, so existing
+              sponsor deals are never divided. Schools that would rather have
+              no ads can choose a discounted full-year option that covers all
+              of their sports.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -238,13 +414,31 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="section section-alt" id="about" aria-labelledby="about-title">
+        <div className="wrap">
+          <p className="eyebrow">About Sixth Gear Sports</p>
+          <h2 id="about-title">Idaho-rooted, and built for Idaho schools.</h2>
+          <p className="deck">
+            Sixth Gear Sports is built in Idaho for the schools and
+            communities that fill the stands on game night. We are building it
+            alongside our founding schools, one season at a time, and we would
+            rather hear what is missing than guess.
+          </p>
+          <p className="deck">
+            We keep it plain: a program that respects students and families,
+            gives local businesses a fair place in it, and asks very little of
+            the school.
+          </p>
+        </div>
+      </section>
+
       <section className="section band-navy contact" id="contact" aria-labelledby="contact-title">
         <div className="wrap">
-          <p className="eyebrow eyebrow-gold">Contact</p>
-          <h2 id="contact-title">Let’s talk about your game nights.</h2>
+          <p className="eyebrow eyebrow-gold">Start a conversation</p>
+          <h2 id="contact-title">Interested in being a founding school?</h2>
           <p className="deck deck-light">
-            If you’d like this for your school, or you want to walk through a
-            game night, send a note.
+            Send a note and we will schedule a walkthrough, or answer questions
+            before you decide anything.
           </p>
           <a className="contact-email" href={MAIL}>
             hello@sixthgearsports.com

@@ -1,10 +1,12 @@
 import { Logo } from "./Logo";
 
 const NAV = [
-  { href: "/demo", label: "Demo" },
+  { href: "/demo", label: "Live Demo" },
+  { href: "/#program", label: "Program" },
   { href: "/#how", label: "How It Works" },
-  { href: "/#revenue", label: "Booster Revenue" },
+  { href: "/#sponsors", label: "Sponsors" },
   { href: "/#faq", label: "FAQ" },
+  { href: "/#about", label: "About" },
 ];
 
 export function Footer() {
@@ -20,7 +22,7 @@ export function Footer() {
             </span>
           </a>
           <p className="footer-tag">
-            Digital game programs for high school athletics.
+            A digital home for your school’s game day.
           </p>
         </div>
         <nav aria-label="Footer">

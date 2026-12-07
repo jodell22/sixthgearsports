@@ -16,9 +16,9 @@ const sans = Source_Sans_3({
   display: "swap",
 });
 
-const TITLE = "Sixth Gear Sports — Digital game programs for high school athletics";
+const TITLE = "Sixth Gear Sports — A digital home for your school’s game day";
 const DESCRIPTION =
-  "Fans scan a QR code at the game for tonight’s matchup, roster, schedule, and local sponsor ads. Free to the school. Booster clubs keep 70% of ad revenue.";
+  "Sixth Gear Sports is being built to bring team rosters, schedules, school traditions and local sponsors together in one mobile-friendly game-day program for Idaho schools. Now inviting founding schools.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sixthgearsports.com"),
