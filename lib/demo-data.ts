@@ -10,14 +10,31 @@ export type Sponsor = {
   accent: string;
 };
 
+export type ClassYear = "Fr" | "So" | "Jr" | "Sr";
+
+export const CLASS_YEAR_LABEL: Record<ClassYear, string> = {
+  Fr: "Freshman",
+  So: "Sophomore",
+  Jr: "Junior",
+  Sr: "Senior",
+};
+
 export type Player = {
   number: string;
   name: string;
   position: string;
   grade: number;
+  classYear: ClassYear;
   /** Public path to a square headshot, e.g. "/demo/players/jordan-hale.webp". */
   photo?: string;
 };
+
+export function classYearFromGrade(grade: number): ClassYear {
+  if (grade <= 9) return "Fr";
+  if (grade === 10) return "So";
+  if (grade === 11) return "Jr";
+  return "Sr";
+}
 
 export function playerSlug(name: string): string {
   return name
@@ -127,31 +144,31 @@ export const SPONSORS: Sponsor[] = [
 ];
 
 export const HOME_ROSTER: Player[] = [
-  { number: "12", name: "Jordan Hale", position: "QB", grade: 12 },
-  { number: "21", name: "Casey Nguyen", position: "RB", grade: 11 },
-  { number: "4", name: "Riley Brooks", position: "WR", grade: 11 },
-  { number: "11", name: "Avery Chen", position: "WR", grade: 10 },
-  { number: "88", name: "Sam Patel", position: "TE", grade: 12 },
-  { number: "72", name: "Morgan Ellis", position: "OL", grade: 11 },
-  { number: "55", name: "Logan Wright", position: "DL", grade: 12 },
-  { number: "54", name: "Quinn Brooks", position: "LB", grade: 12 },
-  { number: "33", name: "Jamie Ortiz", position: "LB", grade: 10 },
-  { number: "2", name: "Taylor Kim", position: "DB", grade: 10 },
-  { number: "7", name: "Drew Alvarez", position: "DB", grade: 9 },
-  { number: "15", name: "Reese Okonkwo", position: "K", grade: 11 },
+  { number: "12", name: "Jordan Hale", position: "QB", grade: 12, classYear: "Sr" },
+  { number: "21", name: "Casey Nguyen", position: "RB", grade: 11, classYear: "Jr" },
+  { number: "4", name: "Riley Brooks", position: "WR", grade: 11, classYear: "Jr" },
+  { number: "11", name: "Avery Chen", position: "WR", grade: 10, classYear: "So" },
+  { number: "88", name: "Sam Patel", position: "TE", grade: 12, classYear: "Sr" },
+  { number: "72", name: "Morgan Ellis", position: "OL", grade: 11, classYear: "Jr" },
+  { number: "55", name: "Logan Wright", position: "DL", grade: 12, classYear: "Sr" },
+  { number: "54", name: "Quinn Brooks", position: "LB", grade: 12, classYear: "Sr" },
+  { number: "33", name: "Jamie Ortiz", position: "LB", grade: 10, classYear: "So" },
+  { number: "2", name: "Taylor Kim", position: "DB", grade: 10, classYear: "So" },
+  { number: "7", name: "Drew Alvarez", position: "DB", grade: 9, classYear: "Fr" },
+  { number: "15", name: "Reese Okonkwo", position: "K", grade: 11, classYear: "Jr" },
 ];
 
 export const AWAY_ROSTER: Player[] = [
-  { number: "8", name: "Cameron Blake", position: "QB", grade: 12 },
-  { number: "22", name: "Harper Singh", position: "RB", grade: 11 },
-  { number: "3", name: "Noah Bennett", position: "WR", grade: 11 },
-  { number: "19", name: "Skyler Adams", position: "WR", grade: 10 },
-  { number: "81", name: "Parker Cole", position: "TE", grade: 12 },
-  { number: "65", name: "Rowan Mills", position: "OL", grade: 11 },
-  { number: "90", name: "Drew Ibarra", position: "DL", grade: 11 },
-  { number: "44", name: "Alex Rivera", position: "LB", grade: 11 },
-  { number: "5", name: "Morgan Blake", position: "DB", grade: 10 },
-  { number: "16", name: "Quinn Ellis", position: "K", grade: 12 },
+  { number: "8", name: "Cameron Blake", position: "QB", grade: 12, classYear: "Sr" },
+  { number: "22", name: "Harper Singh", position: "RB", grade: 11, classYear: "Jr" },
+  { number: "3", name: "Noah Bennett", position: "WR", grade: 11, classYear: "Jr" },
+  { number: "19", name: "Skyler Adams", position: "WR", grade: 10, classYear: "So" },
+  { number: "81", name: "Parker Cole", position: "TE", grade: 12, classYear: "Sr" },
+  { number: "65", name: "Rowan Mills", position: "OL", grade: 11, classYear: "Jr" },
+  { number: "90", name: "Drew Ibarra", position: "DL", grade: 11, classYear: "Jr" },
+  { number: "44", name: "Alex Rivera", position: "LB", grade: 11, classYear: "Jr" },
+  { number: "5", name: "Morgan Blake", position: "DB", grade: 10, classYear: "So" },
+  { number: "16", name: "Quinn Ellis", position: "K", grade: 12, classYear: "Sr" },
 ];
 
 export const SCHEDULE = [

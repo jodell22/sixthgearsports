@@ -301,17 +301,32 @@
 
 .roster-name {
   font-weight: 700;
+  min-width: 0;
 }
 
-.roster-name span,
+.roster-year {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.2rem;
+  padding: 0 0.42rem;
+  min-height: 1.2rem;
+  width: fit-content;
+  border-radius: 999px;
+  background: var(--cream-2);
+  color: var(--navy);
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
 .roster-pos {
   display: block;
   font-weight: 600;
   color: var(--muted);
   font-size: 0.92rem;
-}
-
-.roster-pos {
   letter-spacing: 0.06em;
 }
 
