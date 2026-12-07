@@ -194,7 +194,7 @@ export function SponsorInterestForm() {
       </div>
 
       <div className="sponsor-field">
-        <label htmlFor={`${formId}-school`}>School</label>
+        <label htmlFor={`${formId}-school`}>School <span className="sponsor-optional">(optional)</span></label>
         <input
           id={`${formId}-school`}
           name="school"
@@ -206,7 +206,7 @@ export function SponsorInterestForm() {
       </div>
 
       <div className="sponsor-field">
-        <label htmlFor={`${formId}-level`}>Level</label>
+        <label htmlFor={`${formId}-level`}>Level <span className="sponsor-optional">(optional)</span></label>
         <select
           id={`${formId}-level`}
           name="level"
@@ -223,7 +223,7 @@ export function SponsorInterestForm() {
       </div>
 
       <div className="sponsor-field">
-        <label htmlFor={`${formId}-note`}>Note</label>
+        <label htmlFor={`${formId}-note`}>Note <span className="sponsor-optional">(optional)</span></label>
         <textarea
           id={`${formId}-note`}
           name="note"
