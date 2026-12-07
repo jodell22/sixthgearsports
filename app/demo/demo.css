@@ -238,13 +238,52 @@
 
 .roster-list li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 48px auto 1fr auto;
   gap: 0.7rem;
   align-items: center;
   background: var(--white);
   border-radius: 12px;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--line);
+}
+
+.roster-photo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--gold);
+  background: var(--navy);
+  flex: none;
+}
+
+.roster-photo img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  display: block;
+}
+
+.roster-photo-fallback {
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  user-select: none;
+}
+
+.roster-photo-fallback--home {
+  background: var(--navy);
+  color: var(--gold);
+}
+
+.roster-photo-fallback--away {
+  background: #6e2a1f;
+  color: var(--gold);
 }
 
 .roster-num {

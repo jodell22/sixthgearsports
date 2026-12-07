@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Player } from "@/lib/demo-data";
+import { PlayerPhoto } from "@/components/demo/PlayerPhoto";
 
 export function RosterBoard({
   home,
@@ -38,6 +39,7 @@ export function RosterBoard({
       <ul className="roster-list">
         {players.map((player) => (
           <li key={`${side}-${player.number}`}>
+            <PlayerPhoto player={player} team={side} />
             <span className="roster-num">{player.number}</span>
             <span className="roster-name">
               {player.name}

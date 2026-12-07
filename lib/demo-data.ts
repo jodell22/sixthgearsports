@@ -15,7 +15,25 @@ export type Player = {
   name: string;
   position: string;
   grade: number;
+  /** Public path to a square headshot, e.g. "/demo/players/jordan-hale.webp". */
+  photo?: string;
 };
+
+export function playerSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function playerInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? "";
+  const last = (parts.length > 1 ? parts[parts.length - 1]?.[0] : "") ?? "";
+  return `${first}${last}`.toUpperCase();
+}
 
 export const SPONSORS: Sponsor[] = [
   {
