@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { playerInitials, type Player } from "@/lib/demo-data";
 
 const PHOTO_SIZE = 48;
@@ -9,9 +12,11 @@ export function PlayerPhoto({
   player: Player;
   team: "home" | "away";
 }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const alt = `${player.name}, sample player`;
+  const showPhoto = Boolean(player.photo) && failedSrc !== player.photo;
 
-  if (player.photo) {
+  if (showPhoto && player.photo) {
     return (
       <span className="roster-photo">
         {/* next.config sets images.unoptimized; a plain img keeps static export simple. */}
@@ -22,6 +27,7 @@ export function PlayerPhoto({
           height={PHOTO_SIZE}
           loading="lazy"
           decoding="async"
+          onError={() => setFailedSrc(player.photo ?? null)}
         />
       </span>
     );
