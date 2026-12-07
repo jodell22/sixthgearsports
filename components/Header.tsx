@@ -1,10 +1,12 @@
 import { Logo } from "./Logo";
 
 const NAV = [
-  { href: "/demo", label: "Demo" },
+  { href: "/demo", label: "Live Demo" },
+  { href: "/#program", label: "Program" },
   { href: "/#how", label: "How It Works" },
-  { href: "/#revenue", label: "Booster Revenue" },
+  { href: "/#sponsors", label: "Sponsors" },
   { href: "/#faq", label: "FAQ" },
+  { href: "/#about", label: "About" },
 ];
 
 const MAIL = "mailto:hello@sixthgearsports.com";
