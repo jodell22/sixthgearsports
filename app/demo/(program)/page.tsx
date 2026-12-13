@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { AdCard } from "@/components/demo/AdCard";
 import { ProgramNav } from "@/components/demo/ProgramNav";
@@ -185,6 +186,9 @@ export default function DemoPage() {
           </ul>
           <p>
             <a href="/demo/sponsors">Local business? See why teams sell these ads.</a>
+          </p>
+          <p>
+            <Link href="/demo/admin">Curious about the school side? See the sample admin.</Link>
           </p>
           </section>
         </section>

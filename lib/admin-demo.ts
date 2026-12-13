@@ -1,0 +1,456 @@
+/**
+ * Sample admin demo: fictional data, pure helpers and the reducer.
+ * Front end only. State lives in the browser (localStorage) and nothing is sent anywhere.
+ * Every name and dollar amount here is fictional. Tier names, ad-policy wording and payout dates are placeholders.
+ */
+
+export const STORAGE_KEY = "sgs-admin-demo:v1";
+
+/** The demo's fixed "today": the Week 3 "Tonight" game in the sample program. */
+export const TODAY = "2026-09-18";
+
+export type RoleId = "school" | "boosters" | "cheer" | "sixthgear";
+export type GroupId = "boosters" | "cheer";
+export type TierId = "gold" | "silver" | "bronze";
+export type LevelId = "varsity" | "jv" | "freshman" | "all";
+export type Decision = "waiting" | "approved" | "declined";
+export type ClaimStatus = "claimed" | "pitched" | "landed" | "released";
+export type PayoutStatus = "pending" | "scheduled" | "paid";
+
+export const ROLES: { id: RoleId; label: string }[] = [
+  { id: "school", label: "School" },
+  { id: "boosters", label: "Booster club" },
+  { id: "cheer", label: "Cheer" },
+  { id: "sixthgear", label: "Sixth Gear" },
+];
+
+export const GROUPS: Record<GroupId, { short: string; long: string }> = {
+  boosters: { short: "Boosters", long: "Booster club" },
+  cheer: { short: "Cheer", long: "Cheer" },
+};
+
+/** Placeholder tier names and sample deal sizes. */
+export const TIERS: Record<TierId, { label: string; amount: number }> = {
+  gold: { label: "Gold", amount: 1600 },
+  silver: { label: "Silver", amount: 800 },
+  bronze: { label: "Bronze", amount: 400 },
+};
+
+export const LEVELS: Record<LevelId, { label: string; long: string }> = {
+  varsity: { label: "Varsity", long: "Varsity" },
+  jv: { label: "JV", long: "JV" },
+  freshman: { label: "Freshman", long: "Freshman" },
+  all: { label: "All", long: "All levels" },
+};
+
+/** Placeholder ad-policy checklist wording. The real list still needs confirming. */
+export const AD_CHECKS = [
+  "No alcohol, tobacco, vaping",
+  "No gambling",
+  "Truthful offer and contact",
+  "OK for a student audience",
+  "Meets Riverside High\u2019s own rules",
+];
+
+export const CLAIM_DAYS = 30;
+export const GROUP_SHARE = 0.7;
+export const EXPIRING_SOON_DAYS = 7;
+/** Placeholder payout dates. */
+export const SCHEDULED_PAYOUT_DATE = "2026-10-15";
+
+// ---------- dates (ISO yyyy-mm-dd, all arithmetic in UTC) ----------
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function toUtc(iso: string): number {
+  const [y, m, d] = iso.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+export function addDays(iso: string, days: number): string {
+  return new Date(toUtc(iso) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+export function daysBetween(fromIso: string, toIso: string): number {
+  return Math.round((toUtc(toIso) - toUtc(fromIso)) / 86_400_000);
+}
+
+export function shortDate(iso: string): string {
+  const [, m, d] = iso.split("-").map(Number);
+  return `${MONTHS[m - 1]} ${d}`;
+}
+
+export function longDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const wd = WEEKDAYS[new Date(toUtc(iso)).getUTCDay()];
+  return `${wd} ${MONTHS[m - 1]} ${d}, ${y}`;
+}
+
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+export function money(n: number): string {
+  return "$" + n.toLocaleString("en-US");
+}
+
+// ---------- seed data ----------
+
+export type SponsorInfo = {
+  id: string;
+  name: string;
+  received: string;
+  /** Who a sponsor waits on, shown on the overview (inferred for the demo). */
+  waitingOn: string;
+  /** Overview sort order. Lower is more urgent. */
+  rank: number;
+};
+
+export const SPONSOR_INFO: SponsorInfo[] = [
+  { id: "summit", name: "Summit Hardware", received: "2026-09-16", waitingOn: "Sixth Gear", rank: 10 },
+  { id: "maple", name: "Maple Street Bakery", received: "2026-09-17", waitingOn: "Booster club", rank: 50 },
+  { id: "canyon", name: "Canyon Creek Outfitters", received: "2026-09-15", waitingOn: "School", rank: 60 },
+  { id: "lakeside", name: "Lakeside Physical Therapy", received: "2026-09-14", waitingOn: "School", rank: 70 },
+  { id: "pioneer", name: "Pioneer Feed & Supply", received: "2026-09-12", waitingOn: "Sixth Gear", rank: 80 },
+  { id: "northline", name: "Northline Sporting Goods", received: "2026-09-02", waitingOn: "", rank: 0 },
+  { id: "hawksnest", name: "Hawks Nest Credit Union", received: "2026-08-28", waitingOn: "", rank: 0 },
+  { id: "riverbend", name: "Riverbend Pizza", received: "2026-09-01", waitingOn: "", rank: 0 },
+  { id: "hale", name: "Hale Auto Care", received: "2026-09-03", waitingOn: "", rank: 0 },
+  { id: "brightsmile", name: "Bright Smile Dental", received: "2026-09-04", waitingOn: "", rank: 0 },
+  { id: "fieldstone", name: "Fieldstone Realty", received: "2026-09-08", waitingOn: "", rank: 0 },
+  { id: "kickoff", name: "Kickoff Coffee", received: "2026-09-10", waitingOn: "", rank: 0 },
+  { id: "lantern", name: "Lantern Family Clinic", received: "2026-09-11", waitingOn: "", rank: 0 },
+  { id: "cedar", name: "Cedar Lounge & Tap", received: "2026-09-10", waitingOn: "", rank: 0 },
+];
+
+/** Businesses that can be claimed but are not in the sponsor queue. */
+export const EXTRA_BUSINESSES: Record<string, string> = {
+  riverside: "Riverside Tire & Lube",
+  harbor: "Harbor Lights Insurance",
+  oldmill: "Old Mill Diner",
+};
+
+export function businessName(id: string): string {
+  return SPONSOR_INFO.find((s) => s.id === id)?.name ?? EXTRA_BUSINESSES[id] ?? id;
+}
+
+export type SponsorState = {
+  tier: TierId | null;
+  level: LevelId;
+  checks: boolean[];
+  decision: Decision;
+  decidedOn: string | null;
+  /** Group confirmed by an admin in the checklist strip. */
+  groupConfirmed: boolean;
+};
+
+const ALL_OK = [true, true, true, true, true];
+
+function sp(tier: TierId | null, level: LevelId, decision: Decision, checks = ALL_OK, decidedOn: string | null = null): SponsorState {
+  return { tier, level, checks: [...checks], decision, decidedOn, groupConfirmed: false };
+}
+
+export type Claim = {
+  id: string; // business id
+  group: GroupId;
+  status: ClaimStatus;
+  claimedOn: string;
+  releasedOn: string | null;
+};
+
+export type Deal = {
+  id: string; // sponsor id
+  group: GroupId;
+  landed: string;
+};
+
+export type PayoutState = { status: PayoutStatus; date: string | null };
+
+export type ActivityItem = { text: string; when: string };
+
+export type DemoState = {
+  v: 1;
+  role: RoleId;
+  sponsors: Record<string, SponsorState>;
+  claims: Claim[];
+  payouts: Record<string, PayoutState>;
+  activity: ActivityItem[];
+};
+
+export function seedState(): DemoState {
+  return {
+    v: 1,
+    role: "sixthgear",
+    sponsors: {
+      summit: sp("gold", "varsity", "waiting", [true, true, true, true, false]),
+      maple: sp("silver", "all", "waiting"),
+      canyon: sp("bronze", "jv", "waiting"),
+      lakeside: sp(null, "varsity", "waiting", [true, true, false, true, false]),
+      pioneer: sp("bronze", "freshman", "waiting"),
+      northline: sp("gold", "varsity", "approved", ALL_OK, "2026-09-05"),
+      hawksnest: sp("gold", "all", "approved", ALL_OK, "2026-09-01"),
+      riverbend: sp("silver", "varsity", "approved", ALL_OK, "2026-09-03"),
+      hale: sp("silver", "varsity", "approved", ALL_OK, "2026-09-05"),
+      brightsmile: sp("silver", "jv", "approved", ALL_OK, "2026-09-06"),
+      fieldstone: sp("bronze", "freshman", "approved", ALL_OK, "2026-09-10"),
+      kickoff: sp("bronze", "all", "approved", ALL_OK, "2026-09-17"),
+      lantern: sp("bronze", "varsity", "approved", ALL_OK, "2026-09-14"),
+      cedar: sp(null, "all", "declined", [false, true, true, false, false], "2026-09-11"),
+    },
+    claims: [
+      { id: "riverside", group: "cheer", status: "pitched", claimedOn: "2026-08-21", releasedOn: null },
+      { id: "canyon", group: "cheer", status: "claimed", claimedOn: "2026-08-25", releasedOn: null },
+      { id: "summit", group: "boosters", status: "pitched", claimedOn: "2026-08-26", releasedOn: null },
+      { id: "harbor", group: "boosters", status: "claimed", claimedOn: "2026-09-08", releasedOn: null },
+      { id: "pioneer", group: "boosters", status: "landed", claimedOn: "2026-08-20", releasedOn: null },
+      { id: "oldmill", group: "cheer", status: "released", claimedOn: "2026-08-10", releasedOn: "2026-09-09" },
+    ],
+    payouts: {
+      northline: { status: "paid", date: "2026-09-30" },
+      hawksnest: { status: "paid", date: "2026-09-30" },
+      riverbend: { status: "scheduled", date: SCHEDULED_PAYOUT_DATE },
+      hale: { status: "scheduled", date: SCHEDULED_PAYOUT_DATE },
+      brightsmile: { status: "scheduled", date: SCHEDULED_PAYOUT_DATE },
+      fieldstone: { status: "pending", date: null },
+      kickoff: { status: "pending", date: null },
+      lantern: { status: "pending", date: null },
+    },
+    activity: [
+      { text: "Kickoff Coffee approved \u00b7 Bronze tier, All levels", when: "Yesterday" },
+      { text: "Northline Sporting Goods landed by Boosters", when: "Sep 15" },
+      { text: "Cheer claimed Riverside Tire & Lube", when: "Aug 21" },
+    ],
+  };
+}
+
+/** The eight deals that already landed before the demo started. */
+export const SEED_DEALS: Deal[] = [
+  { id: "northline", group: "boosters", landed: "2026-09-15" },
+  { id: "hawksnest", group: "boosters", landed: "2026-09-04" },
+  { id: "riverbend", group: "cheer", landed: "2026-09-09" },
+  { id: "hale", group: "boosters", landed: "2026-09-11" },
+  { id: "brightsmile", group: "cheer", landed: "2026-09-12" },
+  { id: "fieldstone", group: "boosters", landed: "2026-09-16" },
+  { id: "kickoff", group: "cheer", landed: "2026-09-17" },
+  { id: "lantern", group: "boosters", landed: "2026-09-18" },
+];
+
+// ---------- derived values ----------
+
+export function claimExpires(c: Claim): string {
+  return addDays(c.claimedOn, CLAIM_DAYS);
+}
+
+export function claimDaysLeft(c: Claim): number {
+  return daysBetween(TODAY, claimExpires(c));
+}
+
+export function isActiveClaim(c: Claim): boolean {
+  return c.status === "claimed" || c.status === "pitched";
+}
+
+export function expiringClaims(state: DemoState): Claim[] {
+  return state.claims.filter((c) => isActiveClaim(c) && claimDaysLeft(c) >= 0 && claimDaysLeft(c) <= EXPIRING_SOON_DAYS);
+}
+
+export function waitingSponsors(state: DemoState): SponsorInfo[] {
+  return SPONSOR_INFO.filter((s) => state.sponsors[s.id]?.decision === "waiting");
+}
+
+export function claimFor(state: DemoState, businessId: string): Claim | undefined {
+  return state.claims.find((c) => c.id === businessId);
+}
+
+/** The group tied to a sponsor: the holder of an active or landed claim. */
+export function sponsorGroup(state: DemoState, id: string): { group: GroupId; status: ClaimStatus } | null {
+  const c = claimFor(state, id);
+  return c && c.status !== "released" ? { group: c.group, status: c.status } : null;
+}
+
+export function adChecksPassed(s: SponsorState): number {
+  return s.checks.filter(Boolean).length;
+}
+
+export type DealRow = {
+  id: string;
+  name: string;
+  tier: TierId;
+  level: LevelId;
+  group: GroupId;
+  landed: string;
+  amount: number;
+  groupShare: number;
+  sixthGearShare: number;
+  status: PayoutStatus;
+  payoutDate: string | null;
+};
+
+/**
+ * Deals = the seeded ones plus any approved sponsor whose business claim is landed.
+ * The full 70% is credited to the group that landed the sponsor.
+ */
+export function dealRows(state: DemoState): DealRow[] {
+  const deals: Deal[] = [...SEED_DEALS];
+  for (const c of state.claims) {
+    const s = state.sponsors[c.id];
+    if (c.status === "landed" && s && s.decision === "approved" && s.tier && !deals.some((d) => d.id === c.id)) {
+      deals.push({ id: c.id, group: c.group, landed: TODAY });
+    }
+  }
+  return deals.flatMap((d) => {
+    const s = state.sponsors[d.id];
+    if (!s || !s.tier) return [];
+    const amount = TIERS[s.tier].amount;
+    const groupShare = Math.round(amount * GROUP_SHARE);
+    const p = state.payouts[d.id] ?? { status: "pending" as PayoutStatus, date: null };
+    return [
+      {
+        id: d.id,
+        name: businessName(d.id),
+        tier: s.tier,
+        level: s.level,
+        group: d.group,
+        landed: d.landed,
+        amount,
+        groupShare,
+        sixthGearShare: amount - groupShare,
+        status: p.status,
+        payoutDate: p.date,
+      },
+    ];
+  });
+}
+
+// ---------- permissions ----------
+
+export function isAdminRole(role: RoleId): boolean {
+  return role === "school" || role === "sixthgear";
+}
+
+export function roleGroup(role: RoleId): GroupId | null {
+  return role === "boosters" || role === "cheer" ? role : null;
+}
+
+export function canActOnClaim(role: RoleId, c: Claim): boolean {
+  return isAdminRole(role) || roleGroup(role) === c.group;
+}
+
+// ---------- reducer ----------
+
+export type Action =
+  | { type: "load"; state: DemoState }
+  | { type: "reset" }
+  | { type: "role"; role: RoleId }
+  | { type: "tier"; id: string; tier: TierId | null }
+  | { type: "level"; id: string; level: LevelId }
+  | { type: "check"; id: string; index: number }
+  | { type: "confirmGroup"; id: string }
+  | { type: "decide"; id: string; decision: Decision }
+  | { type: "claim"; id: string; group: GroupId }
+  | { type: "advanceClaim"; id: string }
+  | { type: "release"; id: string }
+  | { type: "advancePayout"; id: string };
+
+function log(state: DemoState, text: string): ActivityItem[] {
+  return [{ text, when: "Today" }, ...state.activity].slice(0, 20);
+}
+
+export function reducer(state: DemoState, action: Action): DemoState {
+  switch (action.type) {
+    case "load":
+      return action.state;
+    case "reset":
+      return seedState();
+    case "role":
+      return { ...state, role: action.role };
+    case "tier":
+      return { ...state, sponsors: { ...state.sponsors, [action.id]: { ...state.sponsors[action.id], tier: action.tier } } };
+    case "level":
+      return { ...state, sponsors: { ...state.sponsors, [action.id]: { ...state.sponsors[action.id], level: action.level } } };
+    case "check": {
+      const cur = state.sponsors[action.id];
+      const checks = cur.checks.map((v, i) => (i === action.index ? !v : v));
+      return { ...state, sponsors: { ...state.sponsors, [action.id]: { ...cur, checks } } };
+    }
+    case "confirmGroup": {
+      const g = sponsorGroup(state, action.id);
+      if (!g) return state;
+      const cur = state.sponsors[action.id];
+      return {
+        ...state,
+        sponsors: { ...state.sponsors, [action.id]: { ...cur, groupConfirmed: true } },
+        activity: log(state, `${GROUPS[g.group].short} confirmed as selling group for ${businessName(action.id)}`),
+      };
+    }
+    case "decide": {
+      const cur = state.sponsors[action.id];
+      if (action.decision === "approved" && !cur.tier) return state;
+      const decidedOn = action.decision === "waiting" ? null : TODAY;
+      const next = { ...cur, decision: action.decision, decidedOn };
+      const name = businessName(action.id);
+      const text =
+        action.decision === "approved"
+          ? `${name} approved \u00b7 ${TIERS[cur.tier!].label} tier, ${LEVELS[cur.level].long}`
+          : action.decision === "declined"
+            ? `${name} declined`
+            : `${name} moved back to the waiting list`;
+      return { ...state, sponsors: { ...state.sponsors, [action.id]: next }, activity: log(state, text) };
+    }
+    case "claim": {
+      const existing = claimFor(state, action.id);
+      if (existing && existing.status !== "released") return state;
+      const fresh: Claim = { id: action.id, group: action.group, status: "claimed", claimedOn: TODAY, releasedOn: null };
+      const claims = existing ? state.claims.map((c) => (c.id === action.id ? fresh : c)) : [...state.claims, fresh];
+      return { ...state, claims, activity: log(state, `${GROUPS[action.group].short} claimed ${businessName(action.id)}`) };
+    }
+    case "advanceClaim": {
+      const c = claimFor(state, action.id);
+      if (!c || (c.status !== "claimed" && c.status !== "pitched")) return state;
+      const status: ClaimStatus = c.status === "claimed" ? "pitched" : "landed";
+      const text =
+        status === "pitched"
+          ? `${GROUPS[c.group].short} pitched ${businessName(c.id)}`
+          : `${businessName(c.id)} landed by ${GROUPS[c.group].short}`;
+      return { ...state, claims: state.claims.map((x) => (x.id === c.id ? { ...x, status } : x)), activity: log(state, text) };
+    }
+    case "release": {
+      const c = claimFor(state, action.id);
+      if (!c || !isActiveClaim(c)) return state;
+      return {
+        ...state,
+        claims: state.claims.map((x) => (x.id === c.id ? { ...x, status: "released", releasedOn: TODAY } : x)),
+        activity: log(state, `${GROUPS[c.group].short} released ${businessName(c.id)}`),
+      };
+    }
+    case "advancePayout": {
+      const cur = state.payouts[action.id] ?? { status: "pending" as PayoutStatus, date: null };
+      if (cur.status === "paid") return state;
+      const next: PayoutState =
+        cur.status === "pending" ? { status: "scheduled", date: SCHEDULED_PAYOUT_DATE } : { status: "paid", date: TODAY };
+      const text =
+        next.status === "scheduled"
+          ? `Payout scheduled for ${businessName(action.id)}`
+          : `Payout marked paid for ${businessName(action.id)}`;
+      return { ...state, payouts: { ...state.payouts, [action.id]: next }, activity: log(state, text) };
+    }
+  }
+}
+
+/** Parse saved state defensively: anything unexpected falls back to the seed. */
+export function parseSaved(raw: string | null): DemoState | null {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw) as Partial<DemoState>;
+    const seed = seedState();
+    if (data.v !== 1 || !data.sponsors || !Array.isArray(data.claims) || !data.payouts || !Array.isArray(data.activity)) return null;
+    if (!ROLES.some((r) => r.id === data.role)) return null;
+    for (const id of Object.keys(seed.sponsors)) {
+      const s = data.sponsors[id];
+      if (!s || !Array.isArray(s.checks) || s.checks.length !== AD_CHECKS.length) return null;
+    }
+    return data as DemoState;
+  } catch {
+    return null;
+  }
+}
