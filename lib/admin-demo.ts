@@ -4,7 +4,7 @@
  * Every name and dollar amount here is fictional. Tier names, ad-policy wording and payout dates are placeholders.
  */
 
-export const STORAGE_KEY = "sgs-admin-demo:v1";
+export const STORAGE_KEY = "sgs-admin-demo:v2";
 
 /** The demo's fixed "today": the Week 3 "Tonight" game in the sample program. */
 export const TODAY = "2026-09-18";
@@ -207,8 +207,8 @@ export function seedState(): DemoState {
       { id: "oldmill", group: "cheer", status: "released", claimedOn: "2026-08-10", releasedOn: "2026-09-09" },
     ],
     payouts: {
-      northline: { status: "paid", date: "2026-09-30" },
-      hawksnest: { status: "paid", date: "2026-09-30" },
+      northline: { status: "paid", date: "2026-09-18" },
+      hawksnest: { status: "paid", date: "2026-09-18" },
       riverbend: { status: "scheduled", date: SCHEDULED_PAYOUT_DATE },
       hale: { status: "scheduled", date: SCHEDULED_PAYOUT_DATE },
       brightsmile: { status: "scheduled", date: SCHEDULED_PAYOUT_DATE },
