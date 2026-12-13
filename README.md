@@ -10,3 +10,7 @@ npm run build
 ```
 
 The static export is written to `out/`.
+
+## Sample admin demo
+
+`/demo/admin` is a front-end-only sample of the school and sponsor admin side, for demos. It uses fictional data, a fixed demo date (Sep 18, 2026) and a role switcher instead of log-ins. Changes are kept only in the browser's localStorage, and the "Reset demo" button clears them. There is no backend, and every name and dollar amount is a sample. It is noindexed and reached from a link at the bottom of `/demo`.

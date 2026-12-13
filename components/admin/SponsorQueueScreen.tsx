@@ -1,0 +1,364 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { useAdmin } from "./AdminProvider";
+import { ClaimPicker } from "./ClaimPicker";
+import {
+  AD_CHECKS,
+  CLAIM_DAYS,
+  EXPIRING_SOON_DAYS,
+  GROUPS,
+  LEVELS,
+  ROLES,
+  SPONSOR_INFO,
+  TIERS,
+  adChecksPassed,
+  businessName,
+  canActOnClaim,
+  claimDaysLeft,
+  claimExpires,
+  dealRows,
+  isAdminRole,
+  plural,
+  seedState,
+  shortDate,
+  sponsorGroup,
+  type Claim,
+  type ClaimStatus,
+  type Decision,
+  type LevelId,
+  type TierId,
+} from "@/lib/admin-demo";
+
+const CLAIM_TONE: Record<ClaimStatus, string> = { claimed: "", pitched: "gold", landed: "green", released: "grey" };
+
+function adPill(passed: number) {
+  if (passed >= 5) return <span className="a-pill green">{passed} of 5</span>;
+  if (passed === 4) return <span className="a-pill gold">{passed} of 5</span>;
+  return <span className="a-pill burg">Needs review</span>;
+}
+
+function groupCell(status: ClaimStatus, groupShort: string) {
+  const sub = status === "landed" ? `Landed by ${groupShort}` : status === "pitched" ? "Claimed, pitched" : "Claimed";
+  return (
+    <div>
+      <span className="a-b">{groupShort}</span>
+      <div className="a-m">{sub}</div>
+    </div>
+  );
+}
+
+export function SponsorQueueScreen() {
+  const { state, dispatch } = useAdmin();
+  const seed = useMemo(() => seedState(), []);
+  const [tab, setTab] = useState<Decision>("waiting");
+  const [picked, setPicked] = useState("summit");
+  const decider = isAdminRole(state.role);
+  const roleLabel = ROLES.find((r) => r.id === state.role)?.label ?? "";
+
+  const byDecision = (d: Decision) => SPONSOR_INFO.filter((s) => state.sponsors[s.id].decision === d);
+  const waiting = byDecision("waiting");
+  const approved = byDecision("approved");
+  const declined = byDecision("declined");
+  const dealStatus = new Map(dealRows(state).map((d) => [d.id, d.status]));
+
+  const shown = tab === "waiting" ? waiting : tab === "approved" ? approved : declined;
+  const selected = waiting.find((s) => s.id === picked) ?? waiting[0];
+  const sel = selected ? state.sponsors[selected.id] : null;
+  const selGroup = selected ? sponsorGroup(state, selected.id) : null;
+
+  return (
+    <>
+      <div className="a-page-h">
+        <div>
+          <p className="a-eyebrow">/demo/admin · Sponsor queue</p>
+          <h1>Sponsor queue</h1>
+          <p className="a-sub">
+            Approve or decline “Become a sponsor” interest, set the tier and level, and confirm which group landed or holds the
+            business. Viewing as {roleLabel}.
+          </p>
+        </div>
+        <span className="a-sample">Sample data</span>
+      </div>
+
+      <div className="a-tabs" role="tablist" aria-label="Sponsor queue">
+        {(
+          [
+            ["waiting", `Waiting · ${waiting.length}`],
+            ["approved", `Approved · ${approved.length}`],
+            ["declined", `Declined · ${declined.length}`],
+          ] as [Decision, string][]
+        ).map(([id, text]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
+            {text}
+          </button>
+        ))}
+        <Link className="tab-link" href="#claims">
+          {`Business claims · ${state.claims.length}`}
+        </Link>
+      </div>
+
+      {!decider && (
+        <p className="a-note">
+          Viewing as {roleLabel}: the school and Sixth Gear set tiers and approve sponsors. You can claim, pitch and land businesses
+          for your group below.
+        </p>
+      )}
+
+      <section className="a-card a-panel a-queue" aria-label={`${tab} sponsors`}>
+        {shown.length === 0 ? (
+          <p className="a-m">
+            {tab === "waiting" ? "No sponsors are waiting. Use “Reset demo” to bring the sample queue back." : "Nothing here yet."}
+          </p>
+        ) : (
+          <table className="a-table a-qt a-stack">
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Tier</th>
+                <th>Level</th>
+                <th>Selling group</th>
+                <th>{tab === "waiting" ? "Ad check" : tab === "approved" ? "Payout" : "Ad check"}</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((s) => {
+                const st = state.sponsors[s.id];
+                const g = sponsorGroup(state, s.id);
+                const isSel = tab === "waiting" && selected?.id === s.id;
+                const edit = decider && tab === "waiting";
+                return (
+                  <tr key={s.id} className={isSel ? "selrow" : ""}>
+                    <td data-label="Business">
+                      {tab === "waiting" ? (
+                        <button type="button" className="a-link a-b" onClick={() => setPicked(s.id)} aria-pressed={isSel}>
+                          {s.name}
+                        </button>
+                      ) : (
+                        <span className="a-b">{s.name}</span>
+                      )}
+                      <div className="a-m">
+                        {tab === "waiting" ? `${shortDate(s.received)} · interest form` : `${tab === "approved" ? "Approved" : "Declined"} ${st.decidedOn ? shortDate(st.decidedOn) : ""}`}
+                      </div>
+                    </td>
+                    <td data-label="Tier">
+                      <select
+                        className="a-sel"
+                        aria-label={`Tier for ${s.name}`}
+                        value={st.tier ?? ""}
+                        disabled={!edit}
+                        onChange={(e) => dispatch({ type: "tier", id: s.id, tier: (e.target.value || null) as TierId | null })}
+                      >
+                        <option value="">Choose…</option>
+                        {(Object.keys(TIERS) as TierId[]).map((t) => (
+                          <option key={t} value={t}>
+                            {TIERS[t].label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td data-label="Level">
+                      <select
+                        className="a-sel"
+                        aria-label={`Level for ${s.name}`}
+                        value={st.level}
+                        disabled={!edit}
+                        onChange={(e) => dispatch({ type: "level", id: s.id, level: e.target.value as LevelId })}
+                      >
+                        {(Object.keys(LEVELS) as LevelId[]).map((l) => (
+                          <option key={l} value={l}>
+                            {LEVELS[l].label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td data-label="Selling group">
+                      {g ? (
+                        groupCell(g.status, GROUPS[g.group].short)
+                      ) : (
+                        <div>
+                          <span className="a-m">Not assigned</span> {tab === "waiting" && <ClaimPicker businessId={s.id} label="Assign" />}
+                        </div>
+                      )}
+                    </td>
+                    <td data-label={tab === "approved" ? "Payout" : "Ad check"}>
+                      {tab === "approved" ? (
+                        dealStatus.has(s.id) ? (
+                          <span className={`a-pill ${dealStatus.get(s.id) === "paid" ? "green" : dealStatus.get(s.id) === "scheduled" ? "gold" : "grey"}`}>
+                            {dealStatus.get(s.id) === "paid" ? "Paid" : dealStatus.get(s.id) === "scheduled" ? "Scheduled" : "Pending"}
+                          </span>
+                        ) : (
+                          <span className="a-m">No landed deal yet</span>
+                        )
+                      ) : (
+                        adPill(adChecksPassed(st))
+                      )}
+                    </td>
+                    <td className="a-end">
+                      <span className="a-acts">
+                        {tab === "waiting" ? (
+                          <>
+                            <button
+                              type="button"
+                              className="a-btn sm pri"
+                              disabled={!decider || !st.tier}
+                              title={!decider ? "Sixth Gear or the school approves" : !st.tier ? "Choose a tier first" : undefined}
+                              onClick={() => dispatch({ type: "decide", id: s.id, decision: "approved" })}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              className="a-btn sm"
+                              disabled={!decider}
+                              onClick={() => dispatch({ type: "decide", id: s.id, decision: "declined" })}
+                            >
+                              Decline
+                            </button>
+                          </>
+                        ) : decider && st.decision !== seed.sponsors[s.id].decision ? (
+                          <button type="button" className="a-btn sm" onClick={() => dispatch({ type: "decide", id: s.id, decision: "waiting" })}>
+                            Undo
+                          </button>
+                        ) : (
+                          <span className="a-m">—</span>
+                        )}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+
+        {tab === "waiting" && selected && sel && (
+          <div className="a-ckstrip" aria-label={`Ad policy checklist for ${selected.name}`}>
+            <span className="a-b">Selected: {selected.name}</span>
+            {AD_CHECKS.map((label, i) => (
+              <label key={label} className={`a-ck-item${sel.checks[i] ? " ok" : ""}`}>
+                <input
+                  type="checkbox"
+                  checked={sel.checks[i]}
+                  disabled={!decider}
+                  onChange={() => dispatch({ type: "check", id: selected.id, index: i })}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+            <span className="a-sample">placeholder wording</span>
+            {selGroup ? (
+              sel.groupConfirmed ? (
+                <span className="a-pill green a-ml">Group confirmed: {GROUPS[selGroup.group].short}</span>
+              ) : (
+                <button
+                  type="button"
+                  className="a-btn sm a-ml"
+                  disabled={!decider}
+                  onClick={() => dispatch({ type: "confirmGroup", id: selected.id })}
+                >
+                  Confirm group: {GROUPS[selGroup.group].short}
+                </button>
+              )
+            ) : (
+              <span className="a-m a-ml">No selling group yet. Use Assign above.</span>
+            )}
+          </div>
+        )}
+      </section>
+
+      <ClaimsPanel />
+
+      <p className="a-footnote">Sample admin, demo only. Tier names, ad-policy wording and amounts are placeholders. Businesses are fictional.</p>
+    </>
+  );
+}
+
+function ClaimsPanel() {
+  const { state, dispatch } = useAdmin();
+  const role = state.role;
+
+  function timeLeft(c: Claim) {
+    if (c.status === "landed") return <span className="a-m">Landed · {GROUPS[c.group].short}</span>;
+    if (c.status === "released") {
+      const expired = c.releasedOn !== null && c.releasedOn >= claimExpires(c);
+      return <span className="a-m">{expired ? "Expired" : "Released"} · open to any group</span>;
+    }
+    const left = claimDaysLeft(c);
+    const pct = Math.max(0, Math.min(100, Math.round((left / CLAIM_DAYS) * 100)));
+    return (
+      <>
+        <span className="a-days" style={left <= 2 ? { color: "var(--burg)" } : undefined}>
+          {left < 0 ? "Expired" : `${plural(left, "day")} left`}
+        </span>
+        <div className={`a-bar${left <= EXPIRING_SOON_DAYS ? " low" : ""}`} aria-hidden="true">
+          <i style={{ width: pct + "%" }} />
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <section className="a-card a-panel a-claims" id="claims" aria-labelledby="claims-title">
+      <div className="a-ph a-ph-wrap">
+        <h2 id="claims-title">Business claims</h2>
+        <span className="a-m">
+          A claim lasts <b>{CLAIM_DAYS} days</b>, so two groups don’t pitch the same business. <b>Claimed</b> → <b>Pitched</b> →{" "}
+          <b>Landed</b> or <b>Released</b>
+        </span>
+      </div>
+      <table className="a-table a-ct a-stack">
+        <thead>
+          <tr>
+            <th>Business</th>
+            <th>Held by</th>
+            <th>Status</th>
+            <th>Claimed</th>
+            <th>Expires</th>
+            <th>Time left</th>
+            <th>
+              <span className="a-vh">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {state.claims.map((c) => {
+            const active = c.status === "claimed" || c.status === "pitched";
+            const mine = canActOnClaim(role, c);
+            return (
+              <tr key={c.id}>
+                <td data-label="Business" className="a-b">
+                  {businessName(c.id)}
+                </td>
+                <td data-label="Held by">{GROUPS[c.group].short}</td>
+                <td data-label="Status">
+                  <span className={`a-pill ${CLAIM_TONE[c.status]}`}>{c.status[0].toUpperCase() + c.status.slice(1)}</span>
+                </td>
+                <td data-label="Claimed">{shortDate(c.claimedOn)}</td>
+                <td data-label="Expires">{c.status === "landed" ? "—" : shortDate(claimExpires(c))}</td>
+                <td data-label="Time left">{timeLeft(c)}</td>
+                <td className="a-end">
+                  <span className="a-acts">
+                    {active && mine && (
+                      <>
+                        <button type="button" className="a-btn sm pri" onClick={() => dispatch({ type: "advanceClaim", id: c.id })}>
+                          {c.status === "claimed" ? "Mark pitched" : "Mark landed"}
+                        </button>
+                        <button type="button" className="a-btn sm" onClick={() => dispatch({ type: "release", id: c.id })}>
+                          Release
+                        </button>
+                      </>
+                    )}
+                    {c.status === "released" && <ClaimPicker businessId={c.id} label="Claim" />}
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  );
+}
