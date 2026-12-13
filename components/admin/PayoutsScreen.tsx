@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useAdmin } from "./AdminProvider";
 import {
   GROUPS,
-  GROUP_SHARE,
   LEVELS,
   ROLES,
   TIERS,
@@ -47,7 +46,6 @@ export function PayoutsScreen() {
   });
   const visibleGroups = byGroup.filter((r) => group === "all" || r.g === group);
 
-  const pct = GROUP_SHARE * 100;
 
   return (
     <>
@@ -56,7 +54,7 @@ export function PayoutsScreen() {
           <p className="a-eyebrow">/demo/admin · Payouts</p>
           <h1>Payouts</h1>
           <p className="a-sub">
-            Landed deals by group and season, with the 70% group share and the 30% Sixth Gear share. Viewing as {roleLabel}.
+            Landed deals by group and season, with the group share and the Sixth Gear share. Viewing as {roleLabel}.
           </p>
         </div>
         <div className="a-filters">
@@ -85,12 +83,12 @@ export function PayoutsScreen() {
           <div className="d">Total sponsorship value, sample</div>
         </div>
         <div className="a-kpi dark">
-          <div className="k">Group share · {pct}%</div>
+          <div className="k">Group share</div>
           <div className="v">{money(groupShare)}</div>
           <div className="d">Goes to the group that landed each deal</div>
         </div>
         <div className="a-kpi">
-          <div className="k">Sixth Gear share · {100 - pct}%</div>
+          <div className="k">Sixth Gear share</div>
           <div className="v">{money(sgShare)}</div>
           <div className="d">Sample</div>
         </div>
@@ -100,17 +98,6 @@ export function PayoutsScreen() {
           <div className="d">
             {money(scheduled)} scheduled · {money(pending)} pending
           </div>
-        </div>
-      </div>
-
-      <div className="a-note a-pnote">
-        <div>
-          <b>The full 70% of a sponsorship goes to the group that landed the sponsor.</b> Sixth Gear Sports keeps 30%. Existing
-          sponsor deals a school already has are never split.
-        </div>
-        <div className="a-split" aria-hidden="true">
-          <div className="g">{pct}% landing group</div>
-          <div className="s">{100 - pct}%</div>
         </div>
       </div>
 

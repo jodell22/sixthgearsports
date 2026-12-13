@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useAdmin } from "./AdminProvider";
 import {
   GROUPS,
-  GROUP_SHARE,
   LEVELS,
   ROLES,
   SPONSOR_INFO,
@@ -207,22 +206,17 @@ export function OverviewScreen() {
               <h2 id="season-title">Season payouts</h2>
               <span className="a-sample">Sample $</span>
             </div>
-            <div className="a-split" aria-hidden="true">
-              <div className="g">{GROUP_SHARE * 100}% landing group</div>
-              <div className="s">{100 - GROUP_SHARE * 100}%</div>
-            </div>
-            <p className="a-m a-mb">The full 70% of a sponsorship goes to the group that landed the sponsor.</p>
             <ul className="a-list">
               <li>
                 <span>Landed deals this season</span>
                 <span className="a-b">{money(totalValue)}</span>
               </li>
               <li>
-                <span>Group share (70%)</span>
+                <span>Group share</span>
                 <span className="a-b">{money(groupTotal)}</span>
               </li>
               <li>
-                <span>Sixth Gear share (30%)</span>
+                <span>Sixth Gear share</span>
                 <span className="a-b">{money(totalValue - groupTotal)}</span>
               </li>
               <li>

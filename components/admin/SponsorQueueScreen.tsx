@@ -281,7 +281,7 @@ function ClaimsPanel() {
   const role = state.role;
 
   function timeLeft(c: Claim) {
-    if (c.status === "landed") return <span className="a-m">Landed · {GROUPS[c.group].short} {c.group === "cheer" ? "gets" : "get"} 70%</span>;
+    if (c.status === "landed") return <span className="a-m">Landed · {GROUPS[c.group].short}</span>;
     if (c.status === "released") {
       const expired = c.releasedOn !== null && c.releasedOn >= claimExpires(c);
       return <span className="a-m">{expired ? "Expired" : "Released"} · open to any group</span>;
@@ -306,7 +306,7 @@ function ClaimsPanel() {
         <h2 id="claims-title">Business claims</h2>
         <span className="a-m">
           A claim lasts <b>{CLAIM_DAYS} days</b>, so two groups don’t pitch the same business. <b>Claimed</b> → <b>Pitched</b> →{" "}
-          <b>Landed</b> (group gets 70%) or <b>Released</b>
+          <b>Landed</b> or <b>Released</b>
         </span>
       </div>
       <table className="a-table a-ct a-stack">
