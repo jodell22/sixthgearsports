@@ -4,7 +4,17 @@
  * Every name and dollar amount here is fictional. Tier names, ad-policy wording and payout dates are placeholders.
  */
 
-export const STORAGE_KEY = "sgs-admin-demo:v2";
+import {
+  DEFAULT_CLAIM_OWNER,
+  isProspectCategory,
+  isProspectStatus,
+  seedProspects,
+  type Prospect,
+  type ProspectOwner,
+  type ProspectStatus,
+} from "./prospects";
+
+export const STORAGE_KEY = "sgs-admin-demo:v3";
 
 /** The demo's fixed "today": the Week 3 "Tonight" game in the sample program. */
 export const TODAY = "2026-09-18";
@@ -105,6 +115,9 @@ export type SponsorInfo = {
   waitingOn: string;
   /** Overview sort order. Lower is more urgent. */
   rank: number;
+  category?: string;
+  notes?: string;
+  prospectId?: string;
 };
 
 export const SPONSOR_INFO: SponsorInfo[] = [
@@ -131,8 +144,17 @@ export const EXTRA_BUSINESSES: Record<string, string> = {
   oldmill: "Old Mill Diner",
 };
 
-export function businessName(id: string): string {
-  return SPONSOR_INFO.find((s) => s.id === id)?.name ?? EXTRA_BUSINESSES[id] ?? id;
+export function sponsorCatalog(state: DemoState): SponsorInfo[] {
+  return [...SPONSOR_INFO, ...state.prospectSponsors];
+}
+
+export function businessName(id: string, state?: DemoState): string {
+  return (
+    SPONSOR_INFO.find((s) => s.id === id)?.name ??
+    state?.prospectSponsors.find((s) => s.id === id)?.name ??
+    EXTRA_BUSINESSES[id] ??
+    id
+  );
 }
 
 export type SponsorState = {
@@ -170,17 +192,20 @@ export type PayoutState = { status: PayoutStatus; date: string | null };
 export type ActivityItem = { text: string; when: string };
 
 export type DemoState = {
-  v: 1;
+  v: 2;
   role: RoleId;
   sponsors: Record<string, SponsorState>;
   claims: Claim[];
   payouts: Record<string, PayoutState>;
   activity: ActivityItem[];
+  prospects: Record<string, Prospect>;
+  /** Pending-sponsor drafts created when a prospect is marked onboarded. */
+  prospectSponsors: SponsorInfo[];
 };
 
 export function seedState(): DemoState {
   return {
-    v: 1,
+    v: 2,
     role: "sixthgear",
     sponsors: {
       summit: sp("gold", "varsity", "waiting", [true, true, true, true, false]),
@@ -221,6 +246,8 @@ export function seedState(): DemoState {
       { text: "Northline Sporting Goods landed by Boosters", when: "Sep 15" },
       { text: "Cheer claimed Riverside Tire & Lube", when: "Aug 21" },
     ],
+    prospects: seedProspects(),
+    prospectSponsors: [],
   };
 }
 
@@ -255,7 +282,7 @@ export function expiringClaims(state: DemoState): Claim[] {
 }
 
 export function waitingSponsors(state: DemoState): SponsorInfo[] {
-  return SPONSOR_INFO.filter((s) => state.sponsors[s.id]?.decision === "waiting");
+  return sponsorCatalog(state).filter((s) => state.sponsors[s.id]?.decision === "waiting");
 }
 
 export function claimFor(state: DemoState, businessId: string): Claim | undefined {
@@ -307,7 +334,7 @@ export function dealRows(state: DemoState): DealRow[] {
     return [
       {
         id: d.id,
-        name: businessName(d.id),
+        name: businessName(d.id, state),
         tier: s.tier,
         level: s.level,
         group: d.group,
@@ -336,6 +363,29 @@ export function canActOnClaim(role: RoleId, c: Claim): boolean {
   return isAdminRole(role) || roleGroup(role) === c.group;
 }
 
+/** School is read-only on prospecting. Sixth Gear can work the list for the demo. */
+export function canWorkProspects(role: RoleId): boolean {
+  return role !== "school";
+}
+
+export function canEditProspect(role: RoleId, prospect: Prospect): boolean {
+  if (!canWorkProspects(role)) return false;
+  if (role === "sixthgear") return true;
+  const group = roleGroup(role);
+  if (!group) return false;
+  if (!prospect.owner) return true;
+  return prospect.owner.group === group;
+}
+
+export function prospectLockReason(role: RoleId, prospect: Prospect): string | null {
+  if (role === "school") return "The school view is read-only on prospecting. Switch to a selling group to work the call list.";
+  if (canEditProspect(role, prospect)) return null;
+  if (prospect.owner) {
+    return `${GROUPS[prospect.owner.group].long} owns this prospect. The other selling group cannot take it over.`;
+  }
+  return "This prospect is locked for the current view.";
+}
+
 // ---------- reducer ----------
 
 export type Action =
@@ -350,7 +400,9 @@ export type Action =
   | { type: "claim"; id: string; group: GroupId }
   | { type: "advanceClaim"; id: string }
   | { type: "release"; id: string }
-  | { type: "advancePayout"; id: string };
+  | { type: "advancePayout"; id: string }
+  | { type: "prospectClaim"; id: string; group: GroupId; name?: string }
+  | { type: "prospectUpdate"; id: string; status?: ProspectStatus; notes?: string; owner?: ProspectOwner | null };
 
 function log(state: DemoState, text: string): ActivityItem[] {
   return [{ text, when: "Today" }, ...state.activity].slice(0, 20);
@@ -365,11 +417,14 @@ export function reducer(state: DemoState, action: Action): DemoState {
     case "role":
       return { ...state, role: action.role };
     case "tier":
+      if (!state.sponsors[action.id]) return state;
       return { ...state, sponsors: { ...state.sponsors, [action.id]: { ...state.sponsors[action.id], tier: action.tier } } };
     case "level":
+      if (!state.sponsors[action.id]) return state;
       return { ...state, sponsors: { ...state.sponsors, [action.id]: { ...state.sponsors[action.id], level: action.level } } };
     case "check": {
       const cur = state.sponsors[action.id];
+      if (!cur) return state;
       const checks = cur.checks.map((v, i) => (i === action.index ? !v : v));
       return { ...state, sponsors: { ...state.sponsors, [action.id]: { ...cur, checks } } };
     }
@@ -380,29 +435,31 @@ export function reducer(state: DemoState, action: Action): DemoState {
       return {
         ...state,
         sponsors: { ...state.sponsors, [action.id]: { ...cur, groupConfirmed: true } },
-        activity: log(state, `${GROUPS[g.group].short} confirmed as selling group for ${businessName(action.id)}`),
+        activity: log(state, `${GROUPS[g.group].short} confirmed as selling group for ${businessName(action.id, state)}`),
       };
     }
     case "decide": {
       const cur = state.sponsors[action.id];
+      if (!cur) return state;
       if (action.decision === "approved" && !cur.tier) return state;
       const decidedOn = action.decision === "waiting" ? null : TODAY;
       const next = { ...cur, decision: action.decision, decidedOn };
-      const name = businessName(action.id);
+      const name = businessName(action.id, state);
       const text =
         action.decision === "approved"
           ? `${name} approved \u00b7 ${TIERS[cur.tier!].label} tier, ${LEVELS[cur.level].long}`
           : action.decision === "declined"
             ? `${name} declined`
             : `${name} moved back to the waiting list`;
-      return { ...state, sponsors: { ...state.sponsors, [action.id]: next }, activity: log(state, text) };
+      const prospects = syncProspectFromSponsorDecision(state, action.id, action.decision);
+      return { ...state, sponsors: { ...state.sponsors, [action.id]: next }, prospects, activity: log(state, text) };
     }
     case "claim": {
       const existing = claimFor(state, action.id);
       if (existing && existing.status !== "released") return state;
       const fresh: Claim = { id: action.id, group: action.group, status: "claimed", claimedOn: TODAY, releasedOn: null };
       const claims = existing ? state.claims.map((c) => (c.id === action.id ? fresh : c)) : [...state.claims, fresh];
-      return { ...state, claims, activity: log(state, `${GROUPS[action.group].short} claimed ${businessName(action.id)}`) };
+      return { ...state, claims, activity: log(state, `${GROUPS[action.group].short} claimed ${businessName(action.id, state)}`) };
     }
     case "advanceClaim": {
       const c = claimFor(state, action.id);
@@ -410,8 +467,8 @@ export function reducer(state: DemoState, action: Action): DemoState {
       const status: ClaimStatus = c.status === "claimed" ? "pitched" : "landed";
       const text =
         status === "pitched"
-          ? `${GROUPS[c.group].short} pitched ${businessName(c.id)}`
-          : `${businessName(c.id)} landed by ${GROUPS[c.group].short}`;
+          ? `${GROUPS[c.group].short} pitched ${businessName(c.id, state)}`
+          : `${businessName(c.id, state)} landed by ${GROUPS[c.group].short}`;
       return { ...state, claims: state.claims.map((x) => (x.id === c.id ? { ...x, status } : x)), activity: log(state, text) };
     }
     case "release": {
@@ -420,7 +477,7 @@ export function reducer(state: DemoState, action: Action): DemoState {
       return {
         ...state,
         claims: state.claims.map((x) => (x.id === c.id ? { ...x, status: "released", releasedOn: TODAY } : x)),
-        activity: log(state, `${GROUPS[c.group].short} released ${businessName(c.id)}`),
+        activity: log(state, `${GROUPS[c.group].short} released ${businessName(c.id, state)}`),
       };
     }
     case "advancePayout": {
@@ -430,11 +487,120 @@ export function reducer(state: DemoState, action: Action): DemoState {
         cur.status === "pending" ? { status: "scheduled", date: SCHEDULED_PAYOUT_DATE } : { status: "paid", date: TODAY };
       const text =
         next.status === "scheduled"
-          ? `Payout scheduled for ${businessName(action.id)}`
-          : `Payout marked paid for ${businessName(action.id)}`;
+          ? `Payout scheduled for ${businessName(action.id, state)}`
+          : `Payout marked paid for ${businessName(action.id, state)}`;
       return { ...state, payouts: { ...state.payouts, [action.id]: next }, activity: log(state, text) };
     }
+    case "prospectClaim": {
+      const prospect = state.prospects[action.id];
+      if (!prospect || !canEditProspect(state.role, prospect)) return state;
+      if (state.role !== "sixthgear" && roleGroup(state.role) !== action.group) return state;
+      const owner: ProspectOwner = { name: action.name?.trim() || DEFAULT_CLAIM_OWNER[action.group], group: action.group };
+      const status: ProspectStatus = prospect.status === "not_contacted" ? "contacted" : prospect.status;
+      return applyProspectPatch(state, action.id, { owner, status }, `${GROUPS[action.group].short} claimed ${prospect.name}`);
+    }
+    case "prospectUpdate": {
+      const prospect = state.prospects[action.id];
+      if (!prospect || !canEditProspect(state.role, prospect)) return state;
+      if (action.owner && prospect.owner && prospect.owner.group !== action.owner.group && state.role !== "sixthgear") return state;
+      if (action.owner && state.role !== "sixthgear" && roleGroup(state.role) !== action.owner.group) return state;
+      const nextStatus = action.status ?? prospect.status;
+      if (nextStatus === "onboarded" && !(action.owner ?? prospect.owner)) return state;
+      const patch: Partial<Prospect> = {};
+      if (action.status) patch.status = action.status;
+      if (action.notes !== undefined) patch.notes = action.notes;
+      if (action.owner !== undefined) patch.owner = action.owner;
+      if (action.status === "contacted" && !prospect.owner && !action.owner) {
+        const group = roleGroup(state.role);
+        if (group) patch.owner = { name: DEFAULT_CLAIM_OWNER[group], group };
+      }
+      const label =
+        action.status && action.status !== prospect.status
+          ? `${prospect.name} marked ${action.status.replace("_", " ")}`
+          : `${prospect.name} updated`;
+      return applyProspectPatch(state, action.id, patch, label);
+    }
   }
+}
+
+function syncProspectFromSponsorDecision(state: DemoState, sponsorId: string, decision: Decision): Record<string, Prospect> {
+  const draft = state.prospectSponsors.find((s) => s.id === sponsorId);
+  const prospectId = draft?.prospectId ?? Object.values(state.prospects).find((p) => p.sponsor_id === sponsorId)?.id;
+  if (!prospectId || !state.prospects[prospectId]) return state.prospects;
+  if (decision === "declined") {
+    return {
+      ...state.prospects,
+      [prospectId]: { ...state.prospects[prospectId], status: "declined", last_touched_at: TODAY },
+    };
+  }
+  if (decision === "waiting" || decision === "approved") {
+    return {
+      ...state.prospects,
+      [prospectId]: { ...state.prospects[prospectId], status: "onboarded", last_touched_at: TODAY },
+    };
+  }
+  return state.prospects;
+}
+
+function applyProspectPatch(state: DemoState, id: string, patch: Partial<Prospect>, activityText: string): DemoState {
+  const current = state.prospects[id];
+  if (!current) return state;
+  let nextProspect: Prospect = { ...current, ...patch, last_touched_at: TODAY };
+  let sponsors = state.sponsors;
+  let prospectSponsors = state.prospectSponsors;
+  let claims = state.claims;
+
+  const leavingOnboard = current.status === "onboarded" && nextProspect.status !== "onboarded";
+  const enteringOnboard = current.status !== "onboarded" && nextProspect.status === "onboarded";
+
+  if (leavingOnboard && current.sponsor_id?.startsWith("draft-")) {
+    const draftId = current.sponsor_id;
+    prospectSponsors = prospectSponsors.filter((s) => s.id !== draftId);
+    const { [draftId]: _removed, ...rest } = sponsors;
+    sponsors = rest;
+    claims = claims.filter((c) => c.id !== draftId);
+    nextProspect = { ...nextProspect, sponsor_id: current.sponsor_id.startsWith("draft-") ? null : current.sponsor_id };
+  }
+
+  if (enteringOnboard) {
+    const owner = nextProspect.owner;
+    if (!owner) return state;
+    if (!nextProspect.sponsor_id) {
+      const draftId = `draft-${id}`;
+      nextProspect = { ...nextProspect, sponsor_id: draftId };
+      if (!prospectSponsors.some((s) => s.id === draftId)) {
+        prospectSponsors = [
+          ...prospectSponsors,
+          {
+            id: draftId,
+            name: nextProspect.name,
+            received: TODAY,
+            waitingOn: "School",
+            rank: 5,
+            category: nextProspect.category,
+            notes: nextProspect.notes,
+            prospectId: id,
+          },
+        ];
+      }
+      sponsors = {
+        ...sponsors,
+        [draftId]: { tier: null, level: "all", checks: [false, false, false, false, false], decision: "waiting", decidedOn: null, groupConfirmed: false },
+      };
+      const existing = claims.find((c) => c.id === draftId);
+      const fresh: Claim = { id: draftId, group: owner.group, status: "pitched", claimedOn: TODAY, releasedOn: null };
+      claims = existing ? claims.map((c) => (c.id === draftId ? fresh : c)) : [...claims, fresh];
+    }
+  }
+
+  return {
+    ...state,
+    prospects: { ...state.prospects, [id]: nextProspect },
+    sponsors,
+    prospectSponsors,
+    claims,
+    activity: log(state, activityText),
+  };
 }
 
 /** Parse saved state defensively: anything unexpected falls back to the seed. */
@@ -443,11 +609,16 @@ export function parseSaved(raw: string | null): DemoState | null {
   try {
     const data = JSON.parse(raw) as Partial<DemoState>;
     const seed = seedState();
-    if (data.v !== 1 || !data.sponsors || !Array.isArray(data.claims) || !data.payouts || !Array.isArray(data.activity)) return null;
+    if (data.v !== 2 || !data.sponsors || !Array.isArray(data.claims) || !data.payouts || !Array.isArray(data.activity)) return null;
+    if (!data.prospects || !Array.isArray(data.prospectSponsors)) return null;
     if (!ROLES.some((r) => r.id === data.role)) return null;
     for (const id of Object.keys(seed.sponsors)) {
       const s = data.sponsors[id];
       if (!s || !Array.isArray(s.checks) || s.checks.length !== AD_CHECKS.length) return null;
+    }
+    for (const id of Object.keys(seed.prospects)) {
+      const p = data.prospects[id];
+      if (!p || !isProspectStatus(p.status) || !isProspectCategory(p.category) || typeof p.distance_miles !== "number") return null;
     }
     return data as DemoState;
   } catch {

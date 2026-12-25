@@ -11,7 +11,6 @@ import {
   GROUPS,
   LEVELS,
   ROLES,
-  SPONSOR_INFO,
   TIERS,
   adChecksPassed,
   businessName,
@@ -23,6 +22,7 @@ import {
   plural,
   seedState,
   shortDate,
+  sponsorCatalog,
   sponsorGroup,
   type Claim,
   type ClaimStatus,
@@ -57,7 +57,8 @@ export function SponsorQueueScreen() {
   const decider = isAdminRole(state.role);
   const roleLabel = ROLES.find((r) => r.id === state.role)?.label ?? "";
 
-  const byDecision = (d: Decision) => SPONSOR_INFO.filter((s) => state.sponsors[s.id].decision === d);
+  const catalog = sponsorCatalog(state);
+  const byDecision = (d: Decision) => catalog.filter((s) => state.sponsors[s.id]?.decision === d);
   const waiting = byDecision("waiting");
   const approved = byDecision("approved");
   const declined = byDecision("declined");
@@ -140,7 +141,9 @@ export function SponsorQueueScreen() {
                         <span className="a-b">{s.name}</span>
                       )}
                       <div className="a-m">
-                        {tab === "waiting" ? `${shortDate(s.received)} · interest form` : `${tab === "approved" ? "Approved" : "Declined"} ${st.decidedOn ? shortDate(st.decidedOn) : ""}`}
+                        {tab === "waiting"
+                          ? `${shortDate(s.received)} · ${s.prospectId ? "prospect onboard" : "interest form"}`
+                          : `${tab === "approved" ? "Approved" : "Declined"} ${st.decidedOn ? shortDate(st.decidedOn) : ""}`}
                       </div>
                     </td>
                     <td data-label="Tier">
@@ -218,7 +221,7 @@ export function SponsorQueueScreen() {
                               Decline
                             </button>
                           </>
-                        ) : decider && st.decision !== seed.sponsors[s.id].decision ? (
+                        ) : decider && st.decision !== (seed.sponsors[s.id]?.decision ?? "waiting") ? (
                           <button type="button" className="a-btn sm" onClick={() => dispatch({ type: "decide", id: s.id, decision: "waiting" })}>
                             Undo
                           </button>
@@ -330,7 +333,7 @@ function ClaimsPanel() {
             return (
               <tr key={c.id}>
                 <td data-label="Business" className="a-b">
-                  {businessName(c.id)}
+                  {businessName(c.id, state)}
                 </td>
                 <td data-label="Held by">{GROUPS[c.group].short}</td>
                 <td data-label="Status">

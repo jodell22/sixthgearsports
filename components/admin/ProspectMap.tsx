@@ -1,0 +1,122 @@
+"use client";
+
+import { STATUS_LABEL, type Prospect, type ProspectStatus } from "@/lib/prospects";
+
+const PIN: Record<ProspectStatus, string> = {
+  not_contacted: "#6b7c8d",
+  contacted: "#c4a25a",
+  onboarded: "#2f6b3f",
+  declined: "#6e2a1f",
+};
+
+const CX = 320;
+const CY = 250;
+const MAP_PAD = 28;
+
+function scaleFor(radius: number) {
+  return (Math.min(CX, CY) - MAP_PAD) / radius;
+}
+
+export function ProspectMap({
+  prospects,
+  radius,
+  selectedId,
+  onSelect,
+}: {
+  prospects: Prospect[];
+  radius: number;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const px = scaleFor(radius);
+  const ring = radius * px;
+  const xy = (east: number, north: number) => ({ x: CX + east * px, y: CY - north * px });
+
+  return (
+    <div className="a-pmap">
+      <svg viewBox="0 0 640 500" role="img" aria-label={`Fictional Riverside High map, ${radius} mile radius`}>
+        <rect width="640" height="500" fill="#e7efe4" />
+        <path d="M0 360 C 120 330, 180 390, 280 350 S 460 300, 640 340 L 640 500 L 0 500 Z" fill="#d5e4d8" />
+        <path d="M40 80 C 160 40, 240 120, 360 70 S 540 40, 640 90 L 640 0 L 0 0 Z" fill="#dce8d6" />
+        <path d="M0 210 C 140 190, 220 250, 340 220 S 520 180, 640 230" fill="none" stroke="#c5d0c0" strokeWidth="18" />
+        <path d="M90 0 C 110 140, 80 260, 130 500" fill="none" stroke="#c5d0c0" strokeWidth="14" />
+        <path d="M0 300 H 640" fill="none" stroke="#efe8d4" strokeWidth="10" />
+        <path d="M320 0 V 500" fill="none" stroke="#efe8d4" strokeWidth="10" />
+        <path d="M0 140 H 640" fill="none" stroke="#e4dcc6" strokeWidth="6" />
+        <path d="M180 0 V 500" fill="none" stroke="#e4dcc6" strokeWidth="6" />
+        <path d="M470 0 V 500" fill="none" stroke="#e4dcc6" strokeWidth="6" />
+        <ellipse cx="500" cy="390" rx="70" ry="28" fill="#b9d0de" opacity="0.85" />
+        <text x="500" y="394" textAnchor="middle" fontSize="11" fill="#3d5166">
+          Sample creek
+        </text>
+
+        {[1, 3, 5, 10]
+          .filter((m) => m <= radius)
+          .map((m) => (
+            <circle
+              key={m}
+              cx={CX}
+              cy={CY}
+              r={m * px}
+              fill="none"
+              stroke={m === radius ? "#1b3653" : "rgba(27,54,83,0.18)"}
+              strokeWidth={m === radius ? 2.4 : 1}
+              strokeDasharray={m === radius ? undefined : "4 5"}
+            />
+          ))}
+        <circle cx={CX} cy={CY} r={ring} fill="rgba(196,162,90,0.12)" stroke="#c4a25a" strokeWidth="2" />
+
+        <g transform={`translate(${CX} ${CY})`}>
+          <circle r="16" fill="#1b3653" stroke="#c4a25a" strokeWidth="3" />
+          <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="#c4a25a">
+            RH
+          </text>
+        </g>
+        <text x={CX} y={CY + 32} textAnchor="middle" fontSize="12" fontWeight="700" fill="#1b3653">
+          Riverside High
+        </text>
+
+        {prospects.map((p) => {
+          const { x, y } = xy(p.east, p.north);
+          const selected = p.id === selectedId;
+          return (
+            <g key={p.id}>
+              <circle
+                cx={x}
+                cy={y}
+                r={selected ? 13 : 10}
+                fill={PIN[p.status]}
+                stroke={selected ? "#0b1220" : "#fff"}
+                strokeWidth={selected ? 3 : 2}
+                className="a-pmap-pin"
+                tabIndex={0}
+                role="button"
+                aria-label={`${p.name}, ${STATUS_LABEL[p.status]}, ${p.distance_miles} miles`}
+                aria-pressed={selected}
+                onClick={() => onSelect(p.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(p.id);
+                  }
+                }}
+              />
+            </g>
+          );
+        })}
+      </svg>
+      <ul className="a-pmap-legend">
+        {(Object.keys(STATUS_LABEL) as ProspectStatus[]).map((status) => (
+          <li key={status}>
+            <i style={{ background: PIN[status] }} />
+            {STATUS_LABEL[status]}
+          </li>
+        ))}
+        <li>
+          <i className="school" />
+          School pin
+        </li>
+      </ul>
+    </div>
+  );
+}
