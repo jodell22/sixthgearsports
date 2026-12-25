@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { STATUS_LABEL, type Prospect, type ProspectStatus } from "@/lib/prospects";
 
 const PIN: Record<ProspectStatus, string> = {
@@ -12,6 +13,7 @@ const PIN: Record<ProspectStatus, string> = {
 const CX = 320;
 const CY = 250;
 const MAP_PAD = 28;
+const HIT_RADIUS_PX = 22;
 
 function scaleFor(radius: number) {
   return (Math.min(CX, CY) - MAP_PAD) / radius;
@@ -28,13 +30,38 @@ export function ProspectMap({
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const svgRef = useRef<SVGSVGElement>(null);
   const px = scaleFor(radius);
   const ring = radius * px;
   const xy = (east: number, north: number) => ({ x: CX + east * px, y: CY - north * px });
 
+  function selectNearestPin(clientX: number, clientY: number) {
+    const svg = svgRef.current;
+    if (!svg) return;
+    let bestId: string | null = null;
+    let bestDist = HIT_RADIUS_PX;
+    for (const prospect of prospects) {
+      const pin = svg.querySelector<SVGGraphicsElement>(`[data-prospect-id="${CSS.escape(prospect.id)}"] .a-pmap-pin`);
+      if (!pin) continue;
+      const rect = pin.getBoundingClientRect();
+      const dist = Math.hypot(clientX - (rect.left + rect.width / 2), clientY - (rect.top + rect.height / 2));
+      if (dist <= HIT_RADIUS_PX && (bestId === null || dist < bestDist)) {
+        bestDist = dist;
+        bestId = prospect.id;
+      }
+    }
+    if (bestId) onSelect(bestId);
+  }
+
   return (
     <div className="a-pmap">
-      <svg viewBox="0 0 640 500" role="img" aria-label={`Fictional Riverside High map, ${radius} mile radius`}>
+      <svg
+        ref={svgRef}
+        viewBox="0 0 640 500"
+        role="img"
+        aria-label={`Fictional Riverside High map, ${radius} mile radius`}
+        onClick={(event) => selectNearestPin(event.clientX, event.clientY)}
+      >
         <rect width="640" height="500" fill="#e7efe4" />
         <path d="M0 360 C 120 330, 180 390, 280 350 S 460 300, 640 340 L 640 500 L 0 500 Z" fill="#d5e4d8" />
         <path d="M40 80 C 160 40, 240 120, 360 70 S 540 40, 640 90 L 640 0 L 0 0 Z" fill="#dce8d6" />
@@ -77,8 +104,20 @@ export function ProspectMap({
           const { x, y } = xy(p.east, p.north);
           const selected = p.id === selectedId;
           return (
-            <g key={p.id}>
-              <circle cx={x} cy={y} r="22" fill="transparent" className="a-pmap-hit" aria-hidden="true" onClick={() => onSelect(p.id)} />
+            <g
+              key={p.id}
+              data-prospect-id={p.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`${p.name}, ${STATUS_LABEL[p.status]}, ${p.distance_miles} miles`}
+              aria-pressed={selected}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(p.id);
+                }
+              }}
+            >
               <circle
                 cx={x}
                 cy={y}
@@ -87,17 +126,6 @@ export function ProspectMap({
                 stroke={selected ? "#0b1220" : "#fff"}
                 strokeWidth={selected ? 3 : 2}
                 className="a-pmap-pin"
-                tabIndex={0}
-                role="button"
-                aria-label={`${p.name}, ${STATUS_LABEL[p.status]}, ${p.distance_miles} miles`}
-                aria-pressed={selected}
-                onClick={() => onSelect(p.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onSelect(p.id);
-                  }
-                }}
               />
             </g>
           );

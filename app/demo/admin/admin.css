@@ -1232,7 +1232,7 @@
   background: #e7efe4;
 }
 .a-pmap-pin,
-.a-pmap-hit {
+.a-pmap g[role="button"] {
   cursor: pointer;
 }
 .a-pmap-legend {
