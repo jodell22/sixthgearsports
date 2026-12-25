@@ -78,6 +78,7 @@ export function ProspectMap({
           const selected = p.id === selectedId;
           return (
             <g key={p.id}>
+              <circle cx={x} cy={y} r="22" fill="transparent" className="a-pmap-hit" aria-hidden="true" onClick={() => onSelect(p.id)} />
               <circle
                 cx={x}
                 cy={y}
