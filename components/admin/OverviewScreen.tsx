@@ -6,7 +6,6 @@ import {
   GROUPS,
   LEVELS,
   ROLES,
-  SPONSOR_INFO,
   TODAY,
   businessName,
   claimDaysLeft,
@@ -45,16 +44,15 @@ export function OverviewScreen() {
 
   const all: Item[] = [
     ...waiting.map((s): Item => {
-      const info = SPONSOR_INFO.find((x) => x.id === s.id)!;
       const tier = state.sponsors[s.id];
-      const days = daysBetween(info.received, TODAY);
+      const days = daysBetween(s.received, TODAY);
       return {
         key: "s-" + s.id,
-        rank: info.rank,
+        rank: s.rank,
         title: s.name,
-        sub: `Interest form · ${LEVELS[tier.level].long}`,
+        sub: s.prospectId ? `Prospect onboard · ${s.category ?? "Sponsor"}` : `Interest form · ${LEVELS[tier.level].long}`,
         type: "Sponsor",
-        waitingOn: info.waitingOn,
+        waitingOn: s.waitingOn,
         age: plural(days, "day"),
         tone: days >= 2 ? "gold" : "grey",
         href: "/demo/admin/sponsors",
@@ -67,7 +65,7 @@ export function OverviewScreen() {
       return {
         key: "c-" + c.id,
         rank: left <= 2 ? 20 : 60 + left,
-        title: businessName(c.id),
+        title: businessName(c.id, state),
         sub: `Claimed by ${GROUPS[c.group].short}`,
         type: "Claim",
         waitingOn: GROUPS[c.group].short,

@@ -21,6 +21,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     { href: "/demo/admin/rosters", label: "Rosters & schedules", badge: 6 },
     { href: "/demo/admin/removals", label: "Removal requests", badge: 2 },
     { href: "/demo/admin/sponsors", label: "Sponsor queue", badge: waiting },
+    { href: "/demo/admin/prospects", label: "Prospects" },
     { href: "/demo/admin/tiers", label: "Sponsor tiers" },
     { href: "/demo/admin/sponsors#claims", label: "Selling groups & claims", badge: expiring },
     { href: "/demo/admin/payouts", label: "Payouts" },
@@ -69,7 +70,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <nav aria-label="Admin sections">
             {nav.map((item) => {
               const path = item.href.split("#")[0];
-              const on = !item.href.includes("#") && pathname === path;
+              const on = !item.href.includes("#") && (pathname === path || (path !== "/demo/admin" && pathname.startsWith(path + "/")));
               return (
                 <Link key={item.href} href={item.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
                   {item.label}
