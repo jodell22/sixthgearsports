@@ -72,9 +72,6 @@ export function ProspectMap({
             RH
           </text>
         </g>
-        <text x={CX} y={CY + 32} textAnchor="middle" fontSize="12" fontWeight="700" fill="#1b3653">
-          Riverside High
-        </text>
 
         {prospects.map((p) => {
           const { x, y } = xy(p.east, p.north);
@@ -104,6 +101,17 @@ export function ProspectMap({
             </g>
           );
         })}
+
+        <g pointerEvents="none">
+          <circle cx={CX} cy={CY} r="16" fill="#1b3653" stroke="#c4a25a" strokeWidth="3" />
+          <text x={CX} y={CY + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#c4a25a">
+            RH
+          </text>
+          <rect x="14" y="14" width="132" height="26" rx="13" fill="#f6f5ee" stroke="#1b3653" strokeWidth="1.2" />
+          <text x="80" y="32" textAnchor="middle" fontSize="14" fontWeight="700" fill="#1b3653">
+            Riverside High
+          </text>
+        </g>
       </svg>
       <ul className="a-pmap-legend">
         {(Object.keys(STATUS_LABEL) as ProspectStatus[]).map((status) => (

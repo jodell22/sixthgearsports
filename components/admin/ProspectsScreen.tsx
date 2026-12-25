@@ -64,7 +64,7 @@ export function ProspectsScreen() {
       .sort((a, b) => compareProspects(a, b, state.prospects));
   }, [inRing, categories, statusFilter, hideClosed, query, state.prospects]);
 
-  const selected = (selectedId && state.prospects[selectedId]) || visible[0] || null;
+  const selected = visible.find((p) => p.id === selectedId) ?? visible[0] ?? null;
 
   useEffect(() => {
     if (selected && selected.id !== selectedId) setSelectedId(selected.id);
@@ -98,8 +98,7 @@ export function ProspectsScreen() {
       </div>
 
       <p className="a-note">
-        Fictional sample data for the Riverside Hawks demo. No live Places API calls are made, and this map does not load
-        outside tiles or keys.
+        Fictional sample businesses around Riverside High for this demo. Changes stay in your browser and reset with Reset demo.
       </p>
 
       {!canWork && (
@@ -222,7 +221,7 @@ export function ProspectsScreen() {
         </section>
       </div>
 
-      {selected && (
+      {visible.length > 0 && selected && (
         <ProspectDetail
           prospect={selected}
           editable={editable}
