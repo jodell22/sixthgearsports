@@ -211,6 +211,26 @@
   padding: 0 8px;
   line-height: 20px;
 }
+.a-preview {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 6px;
+  line-height: 18px;
+  margin-left: auto;
+}
+.a-side nav a.on .a-preview {
+  color: var(--cream);
+  border-color: rgba(246, 245, 238, 0.45);
+}
+.a-note .a-preview,
+.a-todo-preview .a-preview {
+  margin-left: 0;
+}
 .a-ctx {
   margin: 22px 10px 0;
   padding-top: 14px;
@@ -397,6 +417,21 @@
   text-decoration-color: var(--gold);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
+}
+.a-todo-preview {
+  border-top-color: var(--line);
+  background: var(--cream-2);
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.a-todo-preview:hover {
+  background: rgba(27, 54, 83, 0.07);
+}
+.a-todo-preview .v {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
 }
 
 /* tables */
@@ -880,15 +915,71 @@
   .a-side nav a .n {
     margin-left: 6px;
   }
+  .a-side nav a .a-preview {
+    margin-left: 6px;
+  }
+  .a-side::before,
   .a-side::after {
     content: "";
     position: absolute;
     top: 0;
-    right: 0;
     bottom: 0;
     width: 56px;
     pointer-events: none;
+  }
+  .a-side::after {
+    right: 0;
     background: linear-gradient(90deg, rgba(239, 236, 227, 0), var(--cream-2) 85%);
+  }
+  .a-side::before {
+    left: 0;
+    opacity: 0;
+    background: linear-gradient(270deg, rgba(239, 236, 227, 0), var(--cream-2) 85%);
+  }
+  .a-side.is-scrolled::before {
+    opacity: 1;
+  }
+  .a-seg button {
+    min-height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .a-reset,
+  .a-side nav a,
+  .a-tabs button,
+  .a-tabs .tab-link,
+  .a-btn,
+  .a-btn.sm,
+  .a-sel,
+  .a-pchips button,
+  .a-psearch input,
+  .a-pfields input,
+  .a-link,
+  .a-ck-item,
+  .a-phide,
+  .a-prow,
+  .a-brand {
+    min-height: 44px;
+  }
+  .a-reset,
+  .a-tabs button,
+  .a-tabs .tab-link,
+  .a-btn,
+  .a-btn.sm,
+  .a-pchips button,
+  .a-link,
+  .a-brand {
+    display: inline-flex;
+    align-items: center;
+  }
+  .a-btn,
+  .a-btn.sm {
+    justify-content: center;
+  }
+  .a-todo .go {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .a-main {
     padding: 16px 14px 18px;
@@ -911,6 +1002,9 @@
   }
   .a-todo .v {
     font-size: 42px;
+  }
+  .a-todo-preview .v {
+    min-height: 42px;
   }
   .a-kpi .v {
     font-size: 28px;
@@ -1137,7 +1231,8 @@
   border: 1px solid var(--line);
   background: #e7efe4;
 }
-.a-pmap-pin {
+.a-pmap-pin,
+.a-pmap g[role="button"] {
   cursor: pointer;
 }
 .a-pmap-legend {

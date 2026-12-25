@@ -663,3 +663,22 @@
   text-decoration-color: var(--gold);
   text-underline-offset: 0.18em;
 }
+
+@media (max-width: 767px) {
+  .ad-actions a {
+    min-height: 44px;
+  }
+  .sponsor-prompt a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    margin: -10px -4px;
+  }
+  .thanks a,
+  .pitch-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

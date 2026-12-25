@@ -12,7 +12,7 @@ const LATER: Record<string, { title: string; text: string }> = {
   },
   tiers: {
     title: "Sponsor tiers",
-    text: "Tiers by level (Varsity, JV, Freshman or all) with placement slots per tier. Names and amounts are placeholders.",
+    text: "Tiers by level (Varsity, JV, Freshman or all) with placement slots per tier. Tier names and amounts will be set with each school.",
   },
 };
 
@@ -31,7 +31,7 @@ export default async function LaterScreenPage({ params }: { params: Promise<{ sc
       <p className="a-eyebrow">/demo/admin · {info.title}</p>
       <h1>{info.title}</h1>
       <div className="a-note">
-        <b>Not part of this demo build yet.</b> {info.text} This screen is planned as a follow-up.
+        <span className="a-preview">Preview</span> <b>Planned for the full launch.</b> {info.text}
       </div>
       <p>
         <Link className="a-btn pri" href="/demo/admin">

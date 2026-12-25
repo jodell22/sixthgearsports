@@ -76,32 +76,6 @@ export function OverviewScreen() {
         action: "Open",
       };
     }),
-    {
-      key: "removal",
-      rank: 30,
-      title: "Removal request #R-014",
-      sub: "Parent request · JV roster",
-      type: "Removal",
-      waitingOn: "School",
-      age: "3 days",
-      tone: "gold",
-      href: "/demo/admin/removals",
-      primary: false,
-      action: "Review",
-    },
-    {
-      key: "roster",
-      rank: 40,
-      title: "JV football roster",
-      sub: "4 entries from public schedule",
-      type: "Roster",
-      waitingOn: "School",
-      age: "Since Sep 14",
-      tone: "grey",
-      href: "/demo/admin/rosters",
-      primary: false,
-      action: "Review",
-    },
   ];
   const items = all.sort((a, b) => a.rank - b.rank).slice(0, 5);
 
@@ -120,22 +94,6 @@ export function OverviewScreen() {
 
       <div className="a-todos">
         <div className="a-todo">
-          <div className="k">Rosters to review</div>
-          <div className="v">6</div>
-          <div className="d">Pre-filled entries waiting for the school</div>
-          <Link className="go" href="/demo/admin/rosters">
-            Open rosters review →
-          </Link>
-        </div>
-        <div className="a-todo">
-          <div className="k">Removal requests</div>
-          <div className="v">2</div>
-          <div className="d">From parents, oldest 3 days ago</div>
-          <Link className="go" href="/demo/admin/removals">
-            Open removal requests →
-          </Link>
-        </div>
-        <div className="a-todo">
           <div className="k">Sponsors waiting</div>
           <div className="v">{waiting.length}</div>
           <div className="d">“Become a sponsor” interest, not yet decided</div>
@@ -151,6 +109,22 @@ export function OverviewScreen() {
             Open selling groups →
           </Link>
         </div>
+        <Link className="a-todo a-todo-preview" href="/demo/admin/rosters">
+          <div className="k">Rosters to review</div>
+          <div className="v">
+            <span className="a-preview">Preview</span>
+          </div>
+          <div className="d">Pre-filled entries waiting for the school</div>
+          <span className="go">See what's planned →</span>
+        </Link>
+        <Link className="a-todo a-todo-preview" href="/demo/admin/removals">
+          <div className="k">Removal requests</div>
+          <div className="v">
+            <span className="a-preview">Preview</span>
+          </div>
+          <div className="d">From parents, oldest 3 days ago</div>
+          <span className="go">See what's planned →</span>
+        </Link>
       </div>
 
       <div className="a-cols">
