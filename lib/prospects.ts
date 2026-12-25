@@ -66,7 +66,8 @@ export const DEFAULT_CLAIM_OWNER: Record<GroupId, string> = {
 };
 
 export function ownerLabel(owner: ProspectOwner | null): string {
-  if (!owner) return "Unclaimed";
+  if (!owner || typeof owner !== "object" || typeof owner.name !== "string" || !owner.name.trim()) return "Unclaimed";
+  if (owner.group !== "boosters" && owner.group !== "cheer") return "Unclaimed";
   const group = owner.group === "boosters" ? "Boosters" : "Cheer";
   return `${owner.name}, ${group}`;
 }

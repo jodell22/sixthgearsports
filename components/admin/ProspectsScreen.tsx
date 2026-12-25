@@ -192,7 +192,7 @@ export function ProspectsScreen() {
         <section className="a-card a-panel a-plist" aria-labelledby="list-title">
           <div className="a-ph">
             <h2 id="list-title">Call list</h2>
-            <span className="a-m">{visible.length} shown · open first, then closer</span>
+            <span className="a-m">{visible.length} shown · open first, then category fit, then closer</span>
           </div>
           {visible.length === 0 ? (
             <p className="a-m">No prospects match these filters.</p>
@@ -258,8 +258,9 @@ function ProspectDetail({
   setClaimGroup: (g: GroupId) => void;
   detailRef: React.RefObject<HTMLDivElement | null>;
 }) {
-  const { state, dispatch } = useAdmin();
+  const { state, dispatch, resetSeqRef } = useAdmin();
   const pending = prospect.sponsor_id ? state.sponsors[prospect.sponsor_id] : null;
+  const bornResetSeq = useRef(resetSeqRef.current);
 
   return (
     <section className="a-card a-panel a-pdetail" aria-labelledby="detail-title" ref={detailRef} tabIndex={-1}>
@@ -309,6 +310,7 @@ function ProspectDetail({
             disabled={!editable}
             rows={3}
             onBlur={(e) => {
+              if (bornResetSeq.current !== resetSeqRef.current) return;
               if (e.target.value !== prospect.notes) dispatch({ type: "prospectUpdate", id: prospect.id, notes: e.target.value });
             }}
           />

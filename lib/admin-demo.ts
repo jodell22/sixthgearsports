@@ -145,7 +145,7 @@ export const EXTRA_BUSINESSES: Record<string, string> = {
 };
 
 export function sponsorCatalog(state: DemoState): SponsorInfo[] {
-  return [...SPONSOR_INFO, ...state.prospectSponsors];
+  return [...SPONSOR_INFO, ...state.prospectSponsors.filter((s) => s && typeof s.id === "string" && typeof s.name === "string")];
 }
 
 export function businessName(id: string, state?: DemoState): string {
@@ -565,7 +565,13 @@ function applyProspectPatch(state: DemoState, id: string, patch: Partial<Prospec
   if (enteringOnboard) {
     const owner = nextProspect.owner;
     if (!owner) return state;
-    if (!nextProspect.sponsor_id) {
+    const existingDraftId = nextProspect.sponsor_id;
+    if (existingDraftId?.startsWith("draft-") && sponsors[existingDraftId]?.decision === "declined") {
+      sponsors = {
+        ...sponsors,
+        [existingDraftId]: { ...sponsors[existingDraftId], decision: "waiting", decidedOn: null },
+      };
+    } else if (!nextProspect.sponsor_id) {
       const draftId = `draft-${id}`;
       nextProspect = { ...nextProspect, sponsor_id: draftId };
       if (!prospectSponsors.some((s) => s.id === draftId)) {
@@ -603,6 +609,20 @@ function applyProspectPatch(state: DemoState, id: string, patch: Partial<Prospec
   };
 }
 
+function parseOwner(value: unknown): ProspectOwner | null {
+  if (!value || typeof value !== "object") return null;
+  const owner = value as Partial<ProspectOwner>;
+  if (typeof owner.name !== "string" || !owner.name.trim()) return null;
+  if (owner.group !== "boosters" && owner.group !== "cheer") return null;
+  return { name: owner.name, group: owner.group };
+}
+
+function isSavedSponsorInfo(value: unknown): value is SponsorInfo {
+  if (!value || typeof value !== "object") return false;
+  const info = value as Partial<SponsorInfo>;
+  return typeof info.id === "string" && typeof info.name === "string" && typeof info.received === "string";
+}
+
 /** Parse saved state defensively: anything unexpected falls back to the seed. */
 export function parseSaved(raw: string | null): DemoState | null {
   if (!raw) return null;
@@ -616,11 +636,14 @@ export function parseSaved(raw: string | null): DemoState | null {
       const s = data.sponsors[id];
       if (!s || !Array.isArray(s.checks) || s.checks.length !== AD_CHECKS.length) return null;
     }
+    const prospects: Record<string, Prospect> = { ...seed.prospects };
     for (const id of Object.keys(seed.prospects)) {
       const p = data.prospects[id];
       if (!p || !isProspectStatus(p.status) || !isProspectCategory(p.category) || typeof p.distance_miles !== "number") return null;
+      prospects[id] = { ...seed.prospects[id], ...p, owner: parseOwner(p.owner) };
     }
-    return data as DemoState;
+    const prospectSponsors = data.prospectSponsors.filter(isSavedSponsorInfo);
+    return { ...(data as DemoState), prospects, prospectSponsors };
   } catch {
     return null;
   }

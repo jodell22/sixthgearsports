@@ -1094,12 +1094,12 @@
 .a-psearch input {
   min-width: 220px;
 }
-.a-phide {
-  flex-direction: row !important;
+.a-pfilters label.a-phide {
+  flex-direction: row;
   align-items: center;
-  gap: 8px !important;
-  font-weight: 600 !important;
-  color: var(--navy) !important;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--navy);
   padding-bottom: 4px;
 }
 .a-pchips {
