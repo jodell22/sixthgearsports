@@ -27,7 +27,7 @@ const EMPTY_GAME: ScheduleGame = {
   theme: "",
   result: "",
   source: "staff",
-  status: "confirmed",
+  status: "needs_review",
 };
 
 export function ScheduleScreen() {
@@ -246,7 +246,7 @@ export function ScheduleScreen() {
             <input value={editing.theme} onChange={(e) => setEditing({ ...editing, theme: e.target.value })} />
           </Field>
           <Field label="Result / score (optional)">
-            <input value={editing.result} onChange={(e) => setEditing({ ...editing, result: e.target.value })} placeholder="W 28–14" />
+            <input value={editing.result} onChange={(e) => setEditing({ ...editing, result: e.target.value })} placeholder="Optional" />
           </Field>
           <Field label="Status">
             <select value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value as GameStatus, source: e.target.value === "needs_review" ? "public" : editing.source })}>

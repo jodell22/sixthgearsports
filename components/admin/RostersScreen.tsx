@@ -337,7 +337,7 @@ export function RostersScreen() {
           onCancel={() => setPhotoFor(null)}
           onSave={(dataUrl) => {
             dispatch({ type: "rosterPhoto", id: photoFor.id, photoDataUrl: dataUrl });
-            announce(`Photo saved for ${photoFor.name}. Publish the roster to show it to fans.`);
+            announce(`Photo saved for ${photoFor.name.replace(/\.$/, "")}. Publish the roster to show it to fans.`);
             setPhotoFor(null);
           }}
           onRemove={() => {
@@ -481,11 +481,11 @@ function CsvDrawer({ team, onClose }: { team: TeamSide; onClose: () => void }) {
             disabled={valid.length === 0}
             onClick={() => {
               dispatch({ type: "rosterImport", players: csvPlayers(rows, team) });
-              announce(`Imported ${valid.length} players as Draft.`);
+              announce(`Imported ${valid.length} ${valid.length === 1 ? "player" : "players"} as Draft.`);
               onClose();
             }}
           >
-            Import {valid.length} valid players as Draft
+            Import {valid.length} valid {valid.length === 1 ? "player" : "players"} as Draft
           </button>
         </>
       }
@@ -502,6 +502,33 @@ function CsvDrawer({ team, onClose }: { team: TeamSide; onClose: () => void }) {
           Choose .csv file
         </button>
       </div>
+      <button
+        type="button"
+        className="a-drop"
+        onClick={() => fileRef.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.currentTarget.classList.add("is-over");
+        }}
+        onDragLeave={(e) => e.currentTarget.classList.remove("is-over")}
+        onDrop={async (e) => {
+          e.preventDefault();
+          e.currentTarget.classList.remove("is-over");
+          const file = e.dataTransfer.files?.[0];
+          if (!file) return;
+          if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") {
+            setFileError("Choose a .csv file.");
+            return;
+          }
+          if (file.size > 1024 * 1024) {
+            setFileError("That CSV is over 1 MB. Choose a smaller file.");
+            return;
+          }
+          load(await file.text());
+        }}
+      >
+        Drop a .csv here or choose a file
+      </button>
       <input
         ref={fileRef}
         className="a-vh"

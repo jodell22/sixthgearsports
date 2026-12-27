@@ -23,7 +23,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const search = useSearchParams();
   const claimsTab = pathname === "/demo/admin/sponsors" && search.get("tab") === "claims";
-  const { state, dispatch, resetDemo, notice, undoNotice } = useAdmin();
+  const { state, dispatch, resetDemo, notice, noticeError, undoNotice } = useAdmin();
   const navRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -173,7 +173,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
         <main className="a-main" id="content" tabIndex={-1}>
-          <p className="a-notice" role="status" aria-live="polite">
+          <p className={noticeError ? "a-notice is-error" : "a-notice"} role="status" aria-live="polite">
             {notice}
             {undoNotice ? (
               <button type="button" className="a-btn sm" onClick={undoNotice}>

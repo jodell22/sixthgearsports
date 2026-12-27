@@ -383,10 +383,10 @@ export function parseRosterCsv(text: string, teamPlayers: RosterPlayer[]): CsvRo
     const position = (idx.position >= 0 ? cols[idx.position] : cols[3] ?? "").trim().toUpperCase();
     const errors: string[] = [];
     const num = Number(jersey);
+    if (!name) errors.push("Enter a player name.");
     if (!jersey || !Number.isInteger(num) || num < 0 || num > 99) errors.push("Add a jersey number (0–99).");
     else if (used.has(jersey)) errors.push(`Jersey #${jersey} is already assigned to ${used.get(jersey)}.`);
     else if (seen.has(jersey)) errors.push(`Jersey #${jersey} is already assigned to ${seen.get(jersey)}.`);
-    if (!name) errors.push("Enter a player name.");
     if (!CLASS_YEARS.includes(classYear as ClassYear)) errors.push("Use Fr., So., Jr., or Sr.");
     if (!POSITIONS.includes(position as (typeof POSITIONS)[number])) errors.push("Use a position such as QB, RB, WR, or OL.");
     if (jersey && name && errors.length === 0) seen.set(jersey, name);
@@ -553,7 +553,7 @@ export function reduceGameDay(state: GameDayState, action: GameDayAction, today:
           ...state,
           rosters: markRosterDirty({ ...state.rosters, [side]: patchPlayer(state.rosters[side], action.id, patch) }),
         },
-        text: action.photoDataUrl ? `Photo saved for ${player.name}. Publish the roster to show it to fans.` : `Removed ${player.name}'s photo. Initials will show after you publish.`,
+        text: action.photoDataUrl ? `Photo saved for ${player.name.replace(/\.$/, "")}. Publish the roster to show it to fans.` : `Removed ${player.name}'s photo. Initials will show after you publish.`,
       };
     }
     case "rosterImport": {

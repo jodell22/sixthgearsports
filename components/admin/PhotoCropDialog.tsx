@@ -34,6 +34,7 @@ export function PhotoCropDialog({
   const imgRef = useRef<HTMLImageElement | null>(null);
   const dragRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const objectUrlRef = useRef<string | null>(null);
 
   const existing = player.photoDataUrl || player.photo || "";
   const [src, setSrc] = useState(existing);
@@ -46,6 +47,13 @@ export function PhotoCropDialog({
   const [preview, setPreview] = useState("");
 
   const hasPhoto = Boolean(player.photoDataUrl || player.photo);
+
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const measure = () => setStage(window.matchMedia("(max-width: 820px)").matches ? 220 : 260);
@@ -96,11 +104,14 @@ export function PhotoCropDialog({
       setError("That photo is over 5 MB. Choose a smaller image.");
       return;
     }
+    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     const url = URL.createObjectURL(file);
+    objectUrlRef.current = url;
     const img = new Image();
     img.onload = () => {
       if (img.naturalWidth < 256 || img.naturalHeight < 256) {
         URL.revokeObjectURL(url);
+        if (objectUrlRef.current === url) objectUrlRef.current = null;
         setError("Photo must be at least 256×256 px so it stays sharp on phones.");
         return;
       }
@@ -112,6 +123,7 @@ export function PhotoCropDialog({
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
+      if (objectUrlRef.current === url) objectUrlRef.current = null;
       setError("Please choose a JPG, PNG, or WebP photo.");
     };
     img.src = url;
@@ -222,7 +234,7 @@ export function PhotoCropDialog({
             </h2>
             <p>Drag to center face · Eyes near the gold dashed line</p>
           </div>
-          <button type="button" className="a-icon-btn" aria-label="Close" onClick={onCancel}>
+          <button type="button" className="a-close" aria-label="Close" onClick={onCancel}>
             ×
           </button>
         </div>
@@ -328,7 +340,7 @@ export function PhotoCropDialog({
         </div>
         <div className="a-crop-f">
           <span className="a-m">
-            Zoom: {zoom.toFixed(2)}× · Output: 512×512 WebP
+            Zoom: {zoom.toFixed(2)}× · Saved at 512×512
           </span>
           <div className="a-acts">
             <button type="button" className="a-btn" onClick={onCancel}>

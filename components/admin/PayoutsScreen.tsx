@@ -151,10 +151,10 @@ export function PayoutsScreen() {
                     <td data-label="Deal (sample)" className="num">
                       {money(d.amount)}
                     </td>
-                    <td data-label="Group share (70%)" className="num a-b">
+                    <td data-label="Group share" className="num a-b">
                       {money(d.groupShare)}
                     </td>
-                    <td data-label="Sixth Gear share (30%)" className="num">
+                    <td data-label="Sixth Gear share" className="num">
                       {money(d.sixthGearShare)}
                     </td>
                     <td data-label="Status">

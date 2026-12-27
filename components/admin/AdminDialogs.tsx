@@ -75,7 +75,7 @@ export function SideDrawer({
       <div className="a-drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
         <div className="a-drawer-h">
           <h2 id={titleId}>{title}</h2>
-          <button ref={closeRef} type="button" className="a-icon-btn" aria-label="Close" onClick={onClose}>
+          <button ref={closeRef} type="button" className="a-close" aria-label="Close" onClick={onClose}>
             ×
           </button>
         </div>

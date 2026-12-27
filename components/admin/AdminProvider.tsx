@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type MutableRefObject } from "react";
-import { STORAGE_KEY, parseSaved, reducer, seedState, type Action, type DemoState } from "@/lib/admin-demo";
+import { LEGACY_STORAGE_KEYS, STORAGE_KEY, parseSaved, reducer, seedState, type Action, type DemoState } from "@/lib/admin-demo";
 
 type Ctx = {
   state: DemoState;
@@ -14,6 +14,7 @@ type Ctx = {
   /** Synchronous reset generation, readable during unmount/blur after Reset demo. */
   resetSeqRef: MutableRefObject<number>;
   notice: string;
+  noticeError: boolean;
   undoNotice: (() => void) | null;
   announce: (text: string, undoState?: DemoState) => void;
 };
@@ -44,6 +45,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, seedState);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState("");
+  const [noticeError, setNoticeError] = useState(false);
   const [undoState, setUndoState] = useState<DemoState | null>(null);
   const [resetSeq, setResetSeq] = useState(0);
   const resetSeqRef = useRef(0);
@@ -82,10 +84,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stripPhotos(state)));
         if (!quotaWarned.current) {
           quotaWarned.current = true;
+          setNoticeError(true);
           setNotice("This browser is out of storage. Photos stay for this visit only and clear when you leave.");
         }
       } catch {
-        // Ignore storage errors. The demo still works for this page view.
+        setUndoState(null);
+        setNoticeError(true);
+        setNotice("This browser could not save the demo. Changes stay on this page only.");
       }
     }
   }, [state, ready]);
@@ -94,12 +99,14 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     if (!notice) return;
     const t = window.setTimeout(() => {
       setNotice("");
+      setNoticeError(false);
       setUndoState(null);
     }, 6000);
     return () => window.clearTimeout(t);
   }, [notice]);
 
   const announce = useCallback((text: string, previous?: DemoState) => {
+    setNoticeError(false);
     setNotice(text);
     setUndoState(previous ?? null);
   }, []);
@@ -108,12 +115,14 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     if (!undoState) return;
     dispatch({ type: "load", state: undoState });
     setUndoState(null);
+    setNoticeError(false);
     setNotice("Undone.");
   }, [undoState]);
 
   const resetDemo = useCallback(() => {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      for (const key of LEGACY_STORAGE_KEYS) window.localStorage.removeItem(key);
     } catch {
       // Ignore storage errors.
     }
@@ -121,12 +130,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     resetSeqRef.current += 1;
     setResetSeq(resetSeqRef.current);
     setUndoState(null);
+    setNoticeError(false);
     setNotice("Demo reset. Sample data and the Sixth Gear view are back.");
   }, []);
 
   return (
     <AdminContext.Provider
-      value={{ state, dispatch, ready, resetDemo, resetSeq, resetSeqRef, notice, undoNotice: undoState ? undoNotice : null, announce }}
+      value={{ state, dispatch, ready, resetDemo, resetSeq, resetSeqRef, notice, noticeError, undoNotice: undoState ? undoNotice : null, announce }}
     >
       {children}
     </AdminContext.Provider>
