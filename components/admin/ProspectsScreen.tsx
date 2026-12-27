@@ -166,6 +166,19 @@ export function ProspectsScreen() {
           <input type="checkbox" checked={hideClosed} onChange={(e) => setHideClosed(e.target.checked)} />
           Hide onboarded and declined
         </label>
+        <button
+          type="button"
+          className="a-btn"
+          onClick={() => {
+            setRadius(DEFAULT_RADIUS);
+            setCategories([...PROSPECT_CATEGORIES]);
+            setStatusFilter("all");
+            setQuery("");
+            setHideClosed(false);
+          }}
+        >
+          Reset filters
+        </button>
       </div>
 
       <div className="a-pchips" role="group" aria-label="Categories">

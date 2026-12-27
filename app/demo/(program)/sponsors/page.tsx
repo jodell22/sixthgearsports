@@ -5,7 +5,7 @@ import { SPONSOR_MAIL, SPONSORS } from "@/lib/demo-data";
 export const metadata: Metadata = {
   title: "Advertise in the game program",
   description:
-    "Local businesses can advertise in a high-school digital game program. Fans see the ad in the stands and can tap to call or visit. From $200 per season.",
+    "Local businesses can advertise in a high-school digital game program. Fans see the ad in the stands and can contact the business or visit. From $200 per season.",
   alternates: { canonical: "/demo/sponsors" },
 };
 
@@ -15,7 +15,7 @@ const REASONS = [
     body: "The ad sits in the program people already open for the roster, the score, and the schedule. It is on the phone in their hand, not on a stack of paper left on the bleachers.",
   },
   {
-    title: "Tap to call and tap to visit",
+    title: "Contact and visit",
     body: "Each ad can show the offer and a website. Fans contact the business through the booster club, or tap Visit to see the sample site. No app to install.",
   },
   {

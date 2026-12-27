@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { gradeLabel, type Player } from "@/lib/demo-data";
 import { PlayerPhoto } from "@/components/demo/PlayerPhoto";
+import { useAdmin } from "@/components/admin/AdminProvider";
 
 export function RosterBoard({
   home,
@@ -11,9 +12,10 @@ export function RosterBoard({
   home: Player[];
   away: Player[];
 }) {
+  const { state } = useAdmin();
   const [side, setSide] = useState<"home" | "away">("home");
   const players = side === "home" ? home : away;
-  const label = side === "home" ? "Riverside High Hawks" : "Lincoln Valley Lions";
+  const label = side === "home" ? `${state.branding.schoolName} ${state.branding.mascot}` : "Lincoln Valley Lions";
 
   return (
     <div>
@@ -44,6 +46,7 @@ export function RosterBoard({
             <span className="roster-name">
               {player.name}
               <span>{player.classYear ?? gradeLabel(player.grade)}</span>
+              {player.extra ? <span className="roster-extra">{player.extra}</span> : null}
             </span>
             <span className="roster-pos">{player.position}</span>
           </li>

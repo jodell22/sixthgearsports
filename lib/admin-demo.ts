@@ -13,10 +13,11 @@ import {
   type ProspectOwner,
   type ProspectStatus,
 } from "./prospects";
-import { isGameDayAction, reduceGameDay, seedGameDay, type GameDayAction, type GameDayState } from "./game-day";
+import { isGameDayAction, normalizePlayer, reduceGameDay, seedGameDay, type GameDayAction, type GameDayState, type RosterPlayer } from "./game-day";
+import { DEFAULT_BRANDING, isBranding } from "./branding";
 
-export const STORAGE_KEY = "sgs-admin-demo:v4";
-export const LEGACY_STORAGE_KEYS = ["sgs-admin-demo:v1", "sgs-admin-demo:v2", "sgs-admin-demo:v3"];
+export const STORAGE_KEY = "sgs-admin-demo:v5";
+export const LEGACY_STORAGE_KEYS = ["sgs-admin-demo:v1", "sgs-admin-demo:v2", "sgs-admin-demo:v3", "sgs-admin-demo:v4"];
 
 /** The demo's fixed "today": the Week 3 "Tonight" game in the sample program. */
 export const TODAY = "2026-09-18";
@@ -198,7 +199,7 @@ export type PayoutState = { status: PayoutStatus; date: string | null };
 export type ActivityItem = { text: string; when: string };
 
 export type DemoState = {
-  v: 3;
+  v: 4;
   role: RoleId;
   sponsors: Record<string, SponsorState>;
   claims: Claim[];
@@ -211,7 +212,7 @@ export type DemoState = {
 
 export function seedState(): DemoState {
   return {
-    v: 3,
+    v: 4,
     role: "sixthgear",
     sponsors: {
       summit: sp("gold", "varsity", "waiting", [true, true, true, true, false]),
@@ -380,6 +381,10 @@ export function canEditSchedule(role: RoleId): boolean {
 }
 
 export function canEditRosters(role: RoleId): boolean {
+  return role === "school" || role === "boosters" || role === "sixthgear";
+}
+
+export function canEditBranding(role: RoleId): boolean {
   return role === "school" || role === "sixthgear";
 }
 
@@ -718,8 +723,8 @@ function isGame(value: unknown): boolean {
 
 function isPlayer(value: unknown): boolean {
   if (!isRecord(value)) return false;
-  const classOk = value.classYear === "Fr." || value.classYear === "So." || value.classYear === "Jr." || value.classYear === "Sr.";
-  const statusOk = value.status === "published" || value.status === "draft" || value.status === "hidden";
+  const classOk = value.classYear === "" || value.classYear === "Fr." || value.classYear === "So." || value.classYear === "Jr." || value.classYear === "Sr.";
+  const statusOk = value.status === "published" || value.status === "reviewed" || value.status === "draft" || value.status === "hidden";
   const sourceOk = value.source === "seed" || value.source === "staff" || value.source === "csv";
   return (
     isString(value.id) &&
@@ -732,8 +737,17 @@ function isPlayer(value: unknown): boolean {
     sourceOk &&
     (value.photo === undefined || isString(value.photo)) &&
     (value.photoDataUrl === undefined || value.photoDataUrl === null || isString(value.photoDataUrl)) &&
-    (value.hidePhoto === undefined || typeof value.hidePhoto === "boolean")
+    (value.hidePhoto === undefined || typeof value.hidePhoto === "boolean") &&
+    (value.firstName === undefined || isString(value.firstName)) &&
+    (value.lastName === undefined || isString(value.lastName)) &&
+    (value.height === undefined || isString(value.height)) &&
+    (value.funFact === undefined || isString(value.funFact))
   );
+}
+
+function normalizePlayers(list: unknown): RosterPlayer[] | null {
+  if (!Array.isArray(list) || !list.every(isPlayer)) return null;
+  return (list as RosterPlayer[]).map((p) => normalizePlayer(p));
 }
 
 function isRemoval(value: unknown): boolean {
@@ -786,15 +800,20 @@ export function parseSaved(raw: string | null): DemoState | null {
   try {
     const data = JSON.parse(raw) as Partial<DemoState>;
     const seed = seedState();
-    if (data.v !== 3 || !isRecord(data.sponsors) || !Array.isArray(data.claims) || !isRecord(data.payouts) || !Array.isArray(data.activity)) return null;
+    if (data.v !== 4 || !isRecord(data.sponsors) || !Array.isArray(data.claims) || !isRecord(data.payouts) || !Array.isArray(data.activity)) return null;
     if (!Array.isArray(data.schedule) || !data.schedule.every(isGame) || typeof data.scheduleImportedLate !== "boolean") return null;
-    if (!isRecord(data.rosters) || !Array.isArray(data.rosters.home) || !data.rosters.home.every(isPlayer) || !Array.isArray(data.rosters.away) || !data.rosters.away.every(isPlayer)) return null;
-    if (!Array.isArray(data.rosters.publishedHome) || !data.rosters.publishedHome.every(isPlayer) || !Array.isArray(data.rosters.publishedAway) || !data.rosters.publishedAway.every(isPlayer)) return null;
+    if (!isRecord(data.rosters)) return null;
+    const home = normalizePlayers(data.rosters.home);
+    const away = normalizePlayers(data.rosters.away);
+    const publishedHome = normalizePlayers(data.rosters.publishedHome);
+    const publishedAway = normalizePlayers(data.rosters.publishedAway);
+    if (!home || !away || !publishedHome || !publishedAway) return null;
     if (data.rosters.publishStatus !== "draft" && data.rosters.publishStatus !== "reviewed" && data.rosters.publishStatus !== "published") return null;
     if (data.rosters.publishedOn !== null && !isString(data.rosters.publishedOn)) return null;
     if (!Array.isArray(data.rosters.removalRequests) || !data.rosters.removalRequests.every(isRemoval)) return null;
     if (!isRecord(data.concessions) || !Array.isArray(data.concessions.stands) || !data.concessions.stands.every(isStand) || !Array.isArray(data.concessions.menu) || !data.concessions.menu.every(isMenuItem)) return null;
     if (!Array.isArray(data.gameDayInfo) || !data.gameDayInfo.every(isInfoCard)) return null;
+    const branding = isBranding(data.branding) ? data.branding : { ...DEFAULT_BRANDING };
     if (!data.claims.every(isClaim) || !data.activity.every(isActivity)) return null;
     if (!Object.values(data.payouts).every(isPayout) || !Object.values(data.sponsors).every(isSponsorState)) return null;
     if (!isRecord(data.prospects) || !Array.isArray(data.prospectSponsors) || !data.prospectSponsors.every(isSavedSponsorInfo)) return null;
@@ -808,7 +827,13 @@ export function parseSaved(raw: string | null): DemoState | null {
       if (!p || !isProspectStatus(p.status) || !isProspectCategory(p.category) || typeof p.distance_miles !== "number") return null;
       prospects[id] = { ...seed.prospects[id], ...p, owner: parseOwner(p.owner) };
     }
-    return { ...(data as DemoState), prospects, prospectSponsors: data.prospectSponsors };
+    return {
+      ...(data as DemoState),
+      prospects,
+      prospectSponsors: data.prospectSponsors,
+      branding,
+      rosters: { ...data.rosters, home, away, publishedHome, publishedAway },
+    };
   } catch {
     return null;
   }

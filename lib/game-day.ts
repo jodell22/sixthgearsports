@@ -4,11 +4,12 @@
  */
 
 import { AWAY_ROSTER, HOME_ROSTER, playerSlug, type Player } from "./demo-data";
+import { DEFAULT_BRANDING, type BrandingState } from "./branding";
 
 export type ClassYear = "Fr." | "So." | "Jr." | "Sr.";
 export type GameStatus = "needs_review" | "confirmed";
 export type GameSource = "public" | "staff";
-export type PlayerStatus = "published" | "draft" | "hidden";
+export type PlayerStatus = "published" | "reviewed" | "draft" | "hidden";
 export type RosterPublish = "draft" | "reviewed" | "published";
 export type TeamSide = "home" | "away";
 export type RemovalKind = "hide_photo" | "remove_player";
@@ -17,6 +18,17 @@ export type MenuCategory = "Hot Food" | "Snacks" | "Drinks" | "Treats";
 export type DietaryTag = "Vegetarian" | "Gluten-free" | "Contains nuts";
 
 export const POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "K"] as const;
+export const POSITION_LABEL: Record<(typeof POSITIONS)[number], string> = {
+  QB: "Quarterback",
+  RB: "Running back",
+  WR: "Wide receiver",
+  TE: "Tight end",
+  OL: "Offensive line",
+  DL: "Defensive line",
+  LB: "Linebacker",
+  DB: "Defensive back",
+  K: "Kicker",
+};
 export const CLASS_YEARS: ClassYear[] = ["Fr.", "So.", "Jr.", "Sr."];
 export const MENU_CATEGORIES: MenuCategory[] = ["Hot Food", "Snacks", "Drinks", "Treats"];
 export const DIETARY_TAGS: DietaryTag[] = ["Vegetarian", "Gluten-free", "Contains nuts"];
@@ -41,12 +53,16 @@ export type RosterPlayer = {
   team: TeamSide;
   number: string;
   name: string;
-  classYear: ClassYear;
+  firstName: string;
+  lastName: string;
+  classYear: ClassYear | "";
   position: string;
   status: PlayerStatus;
   photo?: string;
   photoDataUrl?: string | null;
   hidePhoto?: boolean;
+  height: string;
+  funFact: string;
   source: "seed" | "staff" | "csv";
 };
 
@@ -108,6 +124,7 @@ export type GameDayState = {
     menu: MenuItem[];
   };
   gameDayInfo: InfoCard[];
+  branding: BrandingState;
 };
 
 export const SAMPLE_CSV = `jersey,name,class_year,position
@@ -145,25 +162,53 @@ function classFromGrade(grade: number): ClassYear {
   return "Sr.";
 }
 
-export function classLabel(year: ClassYear): string {
+export function classLabel(year: ClassYear | ""): string {
   if (year === "Fr.") return "Freshman";
   if (year === "So.") return "Sophomore";
   if (year === "Jr.") return "Junior";
-  return "Senior";
+  if (year === "Sr.") return "Senior";
+  return "";
 }
 
+export function splitPlayerName(name: string): { firstName: string; lastName: string } {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return { firstName: "", lastName: "" };
+  if (parts.length === 1) return { firstName: parts[0], lastName: "" };
+  return { firstName: parts[0], lastName: parts.slice(1).join(" ") };
+}
+
+export function displayPlayerName(firstName: string, lastName: string): string {
+  return [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
+}
+
+export function positionOption(position: string): string {
+  const label = POSITION_LABEL[position as (typeof POSITIONS)[number]];
+  return label ? `${position} · ${label}` : position;
+}
+
+const SEED_EXTRAS: Record<string, { height: string; funFact: string }> = {
+  "Casey Nguyen": { height: "5′10″", funFact: "Hasn't fumbled inside the 10 all season." },
+  "Harper Singh": { height: "5′9″", funFact: "Team captain two seasons running." },
+};
+
 function seedPlayer(player: Player, team: TeamSide, number = player.number): RosterPlayer {
+  const names = splitPlayerName(player.name);
+  const extra = SEED_EXTRAS[player.name];
   return {
     id: `${team}-${playerSlug(player.name)}`,
     team,
     number,
     name: player.name,
+    firstName: names.firstName,
+    lastName: names.lastName,
     classYear: classFromGrade(player.grade),
     position: player.position,
     status: "published",
     photo: player.photo,
     photoDataUrl: null,
     hidePhoto: false,
+    height: extra?.height ?? "",
+    funFact: extra?.funFact ?? "",
     source: "seed",
   };
 }
@@ -181,10 +226,14 @@ export function seedGameDay(): GameDayState {
       team: "home",
       number: "14",
       name: "Devon M.",
+      firstName: "Devon",
+      lastName: "M.",
       classYear: "Jr.",
       position: "WR",
       status: "draft",
       photoDataUrl: null,
+      height: "",
+      funFact: "",
       source: "csv",
     },
     {
@@ -192,10 +241,14 @@ export function seedGameDay(): GameDayState {
       team: "home",
       number: "52",
       name: "Carter B.",
+      firstName: "Carter",
+      lastName: "B.",
       classYear: "So.",
       position: "OL",
       status: "draft",
       photoDataUrl: null,
+      height: "",
+      funFact: "",
       source: "csv",
     },
   ];
@@ -305,6 +358,7 @@ export function seedGameDay(): GameDayState {
         ],
       },
     ],
+    branding: { ...DEFAULT_BRANDING },
   };
 }
 
@@ -334,7 +388,51 @@ export function rosterBadgeCount(rosters: GameDayState["rosters"]): number {
 }
 
 export function fanPlayers(list: RosterPlayer[]): RosterPlayer[] {
-  return list.filter((p) => p.status !== "hidden" && p.status !== "draft");
+  return list.filter((p) => p.status === "published");
+}
+
+export function fanExtraLine(player: Pick<RosterPlayer, "height" | "funFact">): string {
+  const height = player.height.trim();
+  const fact = player.funFact.trim();
+  if (height && fact) return `${height} · "${fact}"`;
+  if (height) return height;
+  if (fact) return `"${fact}"`;
+  return "";
+}
+
+export function normalizeJersey(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (!/^\d+$/.test(trimmed)) return trimmed;
+  return String(Number(trimmed));
+}
+
+export function parseHeight(raw: string): { ok: true; value: string } | { ok: false } {
+  const text = raw.trim();
+  if (!text) return { ok: true, value: "" };
+  const match = /^(\d)\s*(?:['′]|-)\s*(\d{1,2})\s*(?:["″]|'')?$/.exec(text);
+  if (!match) return { ok: false };
+  const feet = Number(match[1]);
+  const inches = Number(match[2]);
+  if (!Number.isInteger(feet) || !Number.isInteger(inches) || inches > 11) return { ok: false };
+  const total = feet * 12 + inches;
+  if (total < 48 || total > 90) return { ok: false };
+  return { ok: true, value: `${feet}′${inches}″` };
+}
+
+export function normalizePlayer(player: RosterPlayer): RosterPlayer {
+  const names = player.firstName || player.lastName ? { firstName: player.firstName ?? "", lastName: player.lastName ?? "" } : splitPlayerName(player.name);
+  const firstName = names.firstName;
+  const lastName = names.lastName;
+  return {
+    ...player,
+    firstName,
+    lastName,
+    name: displayPlayerName(firstName, lastName) || player.name,
+    classYear: player.classYear ?? "",
+    height: player.height ?? "",
+    funFact: player.funFact ?? "",
+  };
 }
 
 export function gameWhen(game: ScheduleGame): string {
@@ -417,17 +515,24 @@ function splitCsvLine(line: string): string[] {
 export function csvPlayers(rows: CsvRow[], team: TeamSide): RosterPlayer[] {
   return rows
     .filter((r) => r.errors.length === 0)
-    .map((r) => ({
-      id: `${team}-csv-${r.jersey}-${playerSlug(r.name)}-${r.line}`,
-      team,
-      number: r.jersey,
-      name: r.name,
-      classYear: r.classYear as ClassYear,
-      position: r.position,
-      status: "draft" as const,
-      photoDataUrl: null,
-      source: "csv" as const,
-    }));
+    .map((r) => {
+      const names = splitPlayerName(r.name);
+      return {
+        id: `${team}-csv-${r.jersey}-${playerSlug(r.name)}-${r.line}`,
+        team,
+        number: normalizeJersey(r.jersey),
+        name: r.name,
+        firstName: names.firstName,
+        lastName: names.lastName,
+        classYear: r.classYear as ClassYear,
+        position: r.position,
+        status: "draft" as const,
+        photoDataUrl: null,
+        height: "",
+        funFact: "",
+        source: "csv" as const,
+      };
+    });
 }
 
 export function markRosterDirty<T extends { publishStatus: RosterPublish }>(rosters: T): T {
@@ -461,7 +566,9 @@ export type GameDayAction =
   | { type: "menuSave"; item: MenuItem }
   | { type: "menuSoldOut"; id: string; soldOut: boolean }
   | { type: "menuRemove"; id: string }
-  | { type: "gameDayInfoSave"; info: InfoCard[] };
+  | { type: "gameDayInfoSave"; info: InfoCard[] }
+  | { type: "brandingSave"; branding: BrandingState }
+  | { type: "brandingReset" };
 
 export function isGameDayAction(action: { type: string }): action is GameDayAction {
   return (
@@ -470,7 +577,9 @@ export function isGameDayAction(action: { type: string }): action is GameDayActi
     action.type.startsWith("removal") ||
     action.type.startsWith("stand") ||
     action.type.startsWith("menu") ||
-    action.type === "gameDayInfoSave"
+    action.type === "gameDayInfoSave" ||
+    action.type === "brandingSave" ||
+    action.type === "brandingReset"
   );
 }
 
@@ -515,14 +624,19 @@ export function reduceGameDay(state: GameDayState, action: GameDayAction, today:
       };
     }
     case "rosterSavePlayer": {
-      const player = action.player;
+      const player = normalizePlayer(action.player);
       const side = player.team;
       const list = state.rosters[side];
       const exists = list.some((p) => p.id === player.id);
       const nextList = exists ? list.map((p) => (p.id === player.id ? player : p)) : [...list, player];
+      const publishedLive = exists && player.status === "published" && state.rosters.publishStatus === "published";
       return {
-        state: { ...state, rosters: markRosterDirty({ ...state.rosters, [side]: nextList }) },
-        text: exists ? `${player.name} updated. Review and publish to show this on the fan program.` : `${player.name} added as Draft.`,
+        state: { ...state, rosters: publishedLive ? { ...state.rosters, [side]: nextList, publishedHome: side === "home" ? nextList.map((p) => ({ ...p })) : state.rosters.publishedHome, publishedAway: side === "away" ? nextList.map((p) => ({ ...p })) : state.rosters.publishedAway } : markRosterDirty({ ...state.rosters, [side]: nextList }) },
+        text: publishedLive
+          ? `Saved ${player.name}. The fan program is updated.`
+          : exists
+            ? `Saved ${player.name}. Publish the roster to show changes to fans.`
+            : `${player.name} added as Draft.`,
       };
     }
     case "rosterHide": {
@@ -538,7 +652,7 @@ export function reduceGameDay(state: GameDayState, action: GameDayAction, today:
       };
       return {
         state: { ...state, rosters: action.hidden ? rosters : markRosterDirty(rosters) },
-        text: action.hidden ? `Hid ${player.name} from the fan roster.` : `Restored ${player.name}.`,
+        text: action.hidden ? `Removed ${player.name} from the roster. You can undo this right after.` : `Restored ${player.name}.`,
       };
     }
     case "rosterPhoto": {
@@ -566,11 +680,15 @@ export function reduceGameDay(state: GameDayState, action: GameDayAction, today:
     }
     case "rosterMarkReviewed": {
       if (state.rosters.publishStatus !== "draft") return null;
-      return { state: { ...state, rosters: { ...state.rosters, publishStatus: "reviewed" } }, text: "Roster marked reviewed. Publish when you are ready." };
+      const review = (list: RosterPlayer[]) => list.map((p) => (p.status === "draft" ? { ...p, status: "reviewed" as const } : p));
+      return {
+        state: { ...state, rosters: { ...state.rosters, home: review(state.rosters.home), away: review(state.rosters.away), publishStatus: "reviewed" } },
+        text: "Roster marked reviewed. Publish when you are ready.",
+      };
     }
     case "rosterPublish": {
       const publishList = (list: RosterPlayer[]) =>
-        list.map((p) => (p.status === "draft" ? { ...p, status: "published" as const } : p));
+        list.map((p) => (p.status === "reviewed" ? { ...p, status: "published" as const } : p));
       const home = publishList(state.rosters.home);
       const away = publishList(state.rosters.away);
       return {
@@ -666,6 +784,10 @@ export function reduceGameDay(state: GameDayState, action: GameDayAction, today:
     }
     case "gameDayInfoSave":
       return { state: { ...state, gameDayInfo: action.info }, text: "Game Day Info saved to the fan program." };
+    case "brandingSave":
+      return { state: { ...state, branding: action.branding }, text: "Branding saved. The admin, fan program and player cards are updated." };
+    case "brandingReset":
+      return { state: { ...state, branding: { ...DEFAULT_BRANDING } }, text: "School branding restored to Riverside navy and gold." };
   }
 }
 
