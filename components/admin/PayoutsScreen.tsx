@@ -20,7 +20,7 @@ const STATUS_LABEL: Record<PayoutStatus, string> = { pending: "Pending", schedul
 const STATUS_TONE: Record<PayoutStatus, string> = { pending: "grey", scheduled: "gold", paid: "green" };
 
 export function PayoutsScreen() {
-  const { state, dispatch } = useAdmin();
+  const { state, dispatch, announce } = useAdmin();
   const [tab, setTab] = useState<"all" | PayoutStatus>("all");
   const [groupPick, setGroupPick] = useState<"all" | GroupId>("all");
   const own = roleGroup(state.role);
@@ -58,14 +58,13 @@ export function PayoutsScreen() {
           </p>
         </div>
         <div className="a-filters">
-          <select className="a-sel" aria-label="Season" defaultValue="fall-2026">
-            <option value="fall-2026">Season: Fall 2026</option>
-          </select>
+          <span className="a-pill grey">Season: Fall 2026</span>
           <select
             className="a-sel"
             aria-label="Group"
             value={group}
             disabled={own !== null}
+            title={own ? "Filtered to your group" : undefined}
             onChange={(e) => setGroupPick(e.target.value as "all" | GroupId)}
           >
             <option value="all">Group: All</option>
@@ -83,12 +82,12 @@ export function PayoutsScreen() {
           <div className="d">Total sponsorship value, sample</div>
         </div>
         <div className="a-kpi dark">
-          <div className="k">Group share</div>
+          <div className="k">Group share (70%)</div>
           <div className="v">{money(groupShare)}</div>
           <div className="d">Goes to the group that landed each deal</div>
         </div>
         <div className="a-kpi">
-          <div className="k">Sixth Gear share</div>
+          <div className="k">Sixth Gear share (30%)</div>
           <div className="v">{money(sgShare)}</div>
           <div className="d">Sample</div>
         </div>
@@ -125,8 +124,8 @@ export function PayoutsScreen() {
                   <th className="num">
                     Deal <span className="a-sample a-mini">sample</span>
                   </th>
-                  <th className="num">Group 70%</th>
-                  <th className="num">Sixth Gear 30%</th>
+                  <th className="num">Group share (70%)</th>
+                  <th className="num">Sixth Gear share (30%)</th>
                   <th>Status</th>
                   <th>
                     Payout date <span className="a-sample a-mini">placeholder</span>
@@ -152,10 +151,10 @@ export function PayoutsScreen() {
                     <td data-label="Deal (sample)" className="num">
                       {money(d.amount)}
                     </td>
-                    <td data-label="Group share 70%" className="num a-b">
+                    <td data-label="Group share" className="num a-b">
                       {money(d.groupShare)}
                     </td>
-                    <td data-label="Sixth Gear 30%" className="num">
+                    <td data-label="Sixth Gear share" className="num">
                       {money(d.sixthGearShare)}
                     </td>
                     <td data-label="Status">
@@ -165,7 +164,14 @@ export function PayoutsScreen() {
                     {canManage && (
                       <td className="a-end">
                         {d.status === "paid" ? null : (
-                          <button type="button" className="a-btn sm" onClick={() => dispatch({ type: "advancePayout", id: d.id })}>
+                          <button
+                            type="button"
+                            className="a-btn sm"
+                            onClick={() => {
+                              dispatch({ type: "advancePayout", id: d.id });
+                              announce(d.status === "pending" ? `Payout scheduled for ${d.name}.` : `Payout marked paid for ${d.name}.`);
+                            }}
+                          >
                             {d.status === "pending" ? "Schedule" : "Mark paid"}
                           </button>
                         )}
@@ -182,10 +188,10 @@ export function PayoutsScreen() {
                   <td className="num a-b" data-label="Deal (sample)">
                     {money(sum(rows, (d) => d.amount))}
                   </td>
-                  <td className="num a-b" data-label="Group share 70%">
+                  <td className="num a-b" data-label="Group share (70%)">
                     {money(sum(rows, (d) => d.groupShare))}
                   </td>
-                  <td className="num a-b" data-label="Sixth Gear 30%">
+                  <td className="num a-b" data-label="Sixth Gear share (30%)">
                     {money(sum(rows, (d) => d.sixthGearShare))}
                   </td>
                   <td className="a-hide-m" />
@@ -211,7 +217,7 @@ export function PayoutsScreen() {
                 <tr>
                   <th>Group</th>
                   <th className="num">Deals</th>
-                  <th className="num">70% share</th>
+                  <th className="num">Group share (70%)</th>
                 </tr>
               </thead>
               <tbody>

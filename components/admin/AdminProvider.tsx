@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type MutableRefObject } from "react";
-import { STORAGE_KEY, parseSaved, reducer, seedState, type Action, type DemoState } from "@/lib/admin-demo";
+import { LEGACY_STORAGE_KEYS, STORAGE_KEY, parseSaved, reducer, seedState, type Action, type DemoState } from "@/lib/admin-demo";
 
 type Ctx = {
   state: DemoState;
@@ -14,6 +14,9 @@ type Ctx = {
   /** Synchronous reset generation, readable during unmount/blur after Reset demo. */
   resetSeqRef: MutableRefObject<number>;
   notice: string;
+  noticeError: boolean;
+  undoNotice: (() => void) | null;
+  announce: (text: string, undoState?: DemoState) => void;
 };
 
 const AdminContext = createContext<Ctx | null>(null);
@@ -24,12 +27,29 @@ export function useAdmin(): Ctx {
   return ctx;
 }
 
+function stripPhotos(state: DemoState): DemoState {
+  const strip = (list: DemoState["rosters"]["home"]) => list.map((p) => ({ ...p, photoDataUrl: null }));
+  return {
+    ...state,
+    rosters: {
+      ...state.rosters,
+      home: strip(state.rosters.home),
+      away: strip(state.rosters.away),
+      publishedHome: strip(state.rosters.publishedHome),
+      publishedAway: strip(state.rosters.publishedAway),
+    },
+  };
+}
+
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, seedState);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState("");
+  const [noticeError, setNoticeError] = useState(false);
+  const [undoState, setUndoState] = useState<DemoState | null>(null);
   const [resetSeq, setResetSeq] = useState(0);
   const resetSeqRef = useRef(0);
+  const quotaWarned = useRef(false);
 
   // Read saved demo state once, after hydration, so the server HTML matches the first client render.
   useEffect(() => {
@@ -42,33 +62,87 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     setReady(true);
   }, []);
 
+  // Another tab (fan program or admin) may have saved. Stay in sync without a server.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY) return;
+      const saved = parseSaved(event.newValue);
+      if (saved) dispatch({ type: "load", state: saved });
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   // Save every change. Only this browser holds it; nothing is sent to a server.
   useEffect(() => {
     if (!ready) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      quotaWarned.current = false;
     } catch {
-      // Ignore storage errors.
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stripPhotos(state)));
+        if (!quotaWarned.current) {
+          quotaWarned.current = true;
+          setNoticeError(true);
+          setNotice("This browser is out of storage. Photos stay for this visit only and clear when you leave.");
+        }
+      } catch {
+        setUndoState(null);
+        setNoticeError(true);
+        setNotice("This browser could not save the demo. Changes stay on this page only.");
+      }
     }
   }, [state, ready]);
 
   useEffect(() => {
     if (!notice) return;
-    const t = window.setTimeout(() => setNotice(""), 4000);
+    const t = window.setTimeout(() => {
+      setNotice("");
+      setNoticeError(false);
+      setUndoState(null);
+    }, 6000);
     return () => window.clearTimeout(t);
   }, [notice]);
+
+  const announce = useCallback((text: string, previous?: DemoState) => {
+    setNoticeError(false);
+    setNotice(text);
+    setUndoState(previous ?? null);
+  }, []);
+
+  const undoNotice = useCallback(() => {
+    if (!undoState) return;
+    dispatch({ type: "load", state: undoState });
+    setUndoState(null);
+    setNoticeError(false);
+    setNotice("Undone.");
+  }, [undoState]);
 
   const resetDemo = useCallback(() => {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      for (const key of LEGACY_STORAGE_KEYS) window.localStorage.removeItem(key);
     } catch {
       // Ignore storage errors.
     }
     dispatch({ type: "reset" });
     resetSeqRef.current += 1;
     setResetSeq(resetSeqRef.current);
+    setUndoState(null);
+    setNoticeError(false);
     setNotice("Demo reset. Sample data and the Sixth Gear view are back.");
   }, []);
 
-  return <AdminContext.Provider value={{ state, dispatch, ready, resetDemo, resetSeq, resetSeqRef, notice }}>{children}</AdminContext.Provider>;
+  return (
+    <AdminContext.Provider
+      value={{ state, dispatch, ready, resetDemo, resetSeq, resetSeqRef, notice, noticeError, undoNotice: undoState ? undoNotice : null, announce }}
+    >
+      {children}
+    </AdminContext.Provider>
+  );
+}
+
+export function demoIsDirty(state: DemoState): boolean {
+  return JSON.stringify(state) !== JSON.stringify(seedState());
 }

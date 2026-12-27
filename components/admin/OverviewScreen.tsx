@@ -8,6 +8,7 @@ import {
   ROLES,
   TODAY,
   businessName,
+  canEditSchedule,
   claimDaysLeft,
   daysBetween,
   dealRows,
@@ -16,6 +17,14 @@ import {
   plural,
   waitingSponsors,
 } from "@/lib/admin-demo";
+import {
+  allRosterPlayers,
+  gameDayInfoComplete,
+  needsReviewGames,
+  opponentLabel,
+  pendingRemovals,
+  playersNeedingPhotos,
+} from "@/lib/game-day";
 
 type Item = {
   key: string;
@@ -23,26 +32,66 @@ type Item = {
   title: string;
   sub: string;
   type: string;
-  waitingOn: string;
-  age: string;
-  tone: "gold" | "burg" | "grey";
+  status: string;
+  tone: "gold" | "burg" | "grey" | "green";
   href: string;
-  primary: boolean;
   action: string;
+  confirmId?: string;
 };
 
 export function OverviewScreen() {
-  const { state } = useAdmin();
+  const { state, dispatch, announce } = useAdmin();
   const roleLabel = ROLES.find((r) => r.id === state.role)?.label ?? "";
+  const canConfirm = canEditSchedule(state.role);
 
   const waiting = waitingSponsors(state);
   const expiring = expiringClaims(state);
+  const review = needsReviewGames(state.schedule);
+  const players = allRosterPlayers(state.rosters);
+  const missing = playersNeedingPhotos(state.rosters);
+  const removals = pendingRemovals(state.rosters);
+  const soldOut = state.concessions.menu.filter((m) => m.soldOut).length;
   const deals = dealRows(state);
   const totalValue = deals.reduce((n, d) => n + d.amount, 0);
   const groupTotal = deals.reduce((n, d) => n + d.groupShare, 0);
   const paidTotal = deals.filter((d) => d.status === "paid").reduce((n, d) => n + d.groupShare, 0);
+  const rosterLive = state.rosters.publishStatus === "published";
+
+  const firstGame = review[0];
+  const firstRemoval = removals[0];
 
   const all: Item[] = [
+    ...(firstGame
+      ? [
+          {
+            key: "g-" + firstGame.id,
+            rank: 5,
+            title: `${firstGame.week} ${opponentLabel(firstGame)}`,
+            sub: "Imported from public schedule",
+            type: "Game Day",
+            status: "Needs review",
+            tone: "gold" as const,
+            href: "/demo/admin/schedule",
+            action: canConfirm ? "Confirm" : "Review",
+            confirmId: canConfirm ? firstGame.id : undefined,
+          },
+        ]
+      : []),
+    ...(firstRemoval
+      ? [
+          {
+            key: "r-" + firstRemoval.id,
+            rank: 8,
+            title: `Removal request #${firstRemoval.id} · ${firstRemoval.playerLabel}`,
+            sub: firstRemoval.detail,
+            type: "Rosters",
+            status: firstRemoval.status === "waiting" ? "Waiting" : "Pending",
+            tone: "gold" as const,
+            href: "/demo/admin/rosters?tab=removals",
+            action: "Review",
+          },
+        ]
+      : []),
     ...waiting.map((s): Item => {
       const tier = state.sponsors[s.id];
       const days = daysBetween(s.received, TODAY);
@@ -51,12 +100,10 @@ export function OverviewScreen() {
         rank: s.rank,
         title: s.name,
         sub: s.prospectId ? `Prospect onboard · ${s.category ?? "Sponsor"}` : `Interest form · ${LEVELS[tier.level].long}`,
-        type: "Sponsor",
-        waitingOn: s.waitingOn,
-        age: plural(days, "day"),
+        type: "Sponsors",
+        status: plural(days, "day"),
         tone: days >= 2 ? "gold" : "grey",
         href: "/demo/admin/sponsors",
-        primary: true,
         action: "Review",
       };
     }),
@@ -67,19 +114,16 @@ export function OverviewScreen() {
         rank: left <= 2 ? 20 : 60 + left,
         title: businessName(c.id, state),
         sub: `Claimed by ${GROUPS[c.group].short}`,
-        type: "Claim",
-        waitingOn: GROUPS[c.group].short,
-        age: `Expires in ${plural(left, "day")}`,
+        type: "Claims",
+        status: `Expires in ${plural(left, "day")}`,
         tone: left <= 2 ? "burg" : "gold",
-        href: "/demo/admin/sponsors#claims",
-        primary: false,
+        href: "/demo/admin/sponsors?tab=claims",
         action: "Open",
       };
     }),
   ];
-  const items = all.sort((a, b) => a.rank - b.rank).slice(0, 5);
-
-  const recent = state.activity.slice(0, 3);
+  const items = all.sort((a, b) => a.rank - b.rank).slice(0, 6);
+  const recent = state.activity.slice(0, 4);
 
   return (
     <>
@@ -87,16 +131,20 @@ export function OverviewScreen() {
         <div>
           <p className="a-eyebrow">/demo/admin · Overview</p>
           <h1>Today’s to-dos</h1>
-          <p className="a-sub">Everything waiting on someone at Riverside High, in one place. Viewing as {roleLabel}.</p>
+          <p className="a-sub">
+            Friday, Sep 18, 2026 · Game Day vs. Lincoln Valley (7:00 PM) · Viewing as {roleLabel}.
+          </p>
         </div>
-        <span className="a-sample">Sample data</span>
+        <Link className="a-btn pri" href="/demo">
+          Preview fan program ↗
+        </Link>
       </div>
 
       <div className="a-todos">
         <div className="a-todo">
           <div className="k">Sponsors waiting</div>
           <div className="v">{waiting.length}</div>
-          <div className="d">“Become a sponsor” interest, not yet decided</div>
+          <div className="d">Interest form inquiries</div>
           <Link className="go" href="/demo/admin/sponsors">
             Open sponsor queue →
           </Link>
@@ -104,27 +152,44 @@ export function OverviewScreen() {
         <div className="a-todo warn">
           <div className="k">Claims expiring soon</div>
           <div className="v">{expiring.length}</div>
-          <div className="d">Business claims ending within 7 days</div>
-          <Link className="go" href="/demo/admin/sponsors#claims">
+          <div className="d">Ending within 7 days</div>
+          <Link className="go" href="/demo/admin/sponsors?tab=claims">
             Open selling groups →
           </Link>
         </div>
-        <Link className="a-todo a-todo-preview" href="/demo/admin/rosters">
-          <div className="k">Rosters to review</div>
-          <div className="v">
-            <span className="a-preview">Preview</span>
+        <div className="a-todo">
+          <div className="k">Schedule needs review</div>
+          <div className="v">{review.length}</div>
+          <div className="d">Imported public games awaiting staff confirmation</div>
+          <Link className="go" href="/demo/admin/schedule">
+            Review schedule →
+          </Link>
+        </div>
+        <div className="a-todo">
+          <div className="k">Game Day roster</div>
+          <div className="v roster-chip">
+            <span className={`a-chip ${rosterLive ? "ok" : "wait"}`}>{rosterLive ? "Published" : "Draft changes"}</span>
           </div>
-          <div className="d">Pre-filled entries waiting for the school</div>
-          <span className="go">See what's planned →</span>
-        </Link>
-        <Link className="a-todo a-todo-preview" href="/demo/admin/removals">
-          <div className="k">Removal requests</div>
-          <div className="v">
-            <span className="a-preview">Preview</span>
+          <div className="d">
+            {players.length} players · {missing.length} need photos · {removals.length} removal requests
           </div>
-          <div className="d">From parents, oldest 3 days ago</div>
-          <span className="go">See what's planned →</span>
-        </Link>
+          <Link className="go" href="/demo/admin/rosters">
+            Open roster builder →
+          </Link>
+        </div>
+      </div>
+
+      <div className="a-ready">
+        <strong>Tonight’s readiness</strong>
+        <span>Schedule: {review.length} to confirm</span>
+        <span>
+          Roster: {rosterLive ? "Published" : "Draft changes"} ({missing.length} photos needed)
+        </span>
+        <span>
+          Concessions: {state.concessions.stands.length} stands · {soldOut} sold out
+        </span>
+        <span>Game Day Info: {gameDayInfoComplete(state.gameDayInfo) ? "Complete" : "Needs details"}</span>
+        <Link href="/demo">Preview fan program ↗</Link>
       </div>
 
       <div className="a-cols">
@@ -140,9 +205,8 @@ export function OverviewScreen() {
               <thead>
                 <tr>
                   <th>Item</th>
-                  <th>Type</th>
-                  <th>Waiting on</th>
-                  <th>Age / due</th>
+                  <th>Area</th>
+                  <th>Status</th>
                   <th>
                     <span className="a-vh">Action</span>
                   </th>
@@ -155,15 +219,27 @@ export function OverviewScreen() {
                       <span className="a-b">{it.title}</span>
                       <div className="a-m">{it.sub}</div>
                     </td>
-                    <td data-label="Type">{it.type}</td>
-                    <td data-label="Waiting on">{it.waitingOn}</td>
-                    <td data-label="Age / due">
-                      <span className={`a-pill ${it.tone}`}>{it.age}</span>
+                    <td data-label="Area">{it.type}</td>
+                    <td data-label="Status">
+                      <span className={`a-pill ${it.tone}`}>{it.status}</span>
                     </td>
                     <td className="a-end">
-                      <Link className={`a-btn sm${it.primary ? " pri" : ""}`} href={it.href}>
-                        {it.action}
-                      </Link>
+                      {it.confirmId ? (
+                        <button
+                          type="button"
+                          className="a-btn sm pri"
+                          onClick={() => {
+                            dispatch({ type: "scheduleConfirm", id: it.confirmId! });
+                            announce(`${it.title} confirmed.`);
+                          }}
+                        >
+                          Confirm
+                        </button>
+                      ) : (
+                        <Link className="a-btn sm pri" href={it.href}>
+                          {it.action}
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -196,6 +272,9 @@ export function OverviewScreen() {
                 <span className="a-b">{money(paidTotal)}</span>
               </li>
             </ul>
+            <Link className="go" href="/demo/admin/payouts">
+              Open payouts →
+            </Link>
           </section>
           <section className="a-card a-panel" aria-labelledby="recent-title">
             <h2 id="recent-title">Recent activity</h2>

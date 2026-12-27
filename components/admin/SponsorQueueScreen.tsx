@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAdmin } from "./AdminProvider";
 import { ClaimPicker } from "./ClaimPicker";
 import {
@@ -50,7 +50,7 @@ function groupCell(status: ClaimStatus, groupShort: string) {
 }
 
 export function SponsorQueueScreen() {
-  const { state, dispatch } = useAdmin();
+  const { state, dispatch, announce } = useAdmin();
   const seed = useMemo(() => seedState(), []);
   const [tab, setTab] = useState<Decision>("waiting");
   const [picked, setPicked] = useState("summit");
@@ -68,6 +68,13 @@ export function SponsorQueueScreen() {
   const selected = waiting.find((s) => s.id === picked) ?? waiting[0];
   const sel = selected ? state.sponsors[selected.id] : null;
   const selGroup = selected ? sponsorGroup(state, selected.id) : null;
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tab") === "claims" || window.location.hash === "#claims") {
+      document.getElementById("claims")?.scrollIntoView({ block: "start" });
+    }
+  }, []);
 
   return (
     <>
@@ -95,7 +102,7 @@ export function SponsorQueueScreen() {
             {text}
           </button>
         ))}
-        <Link className="tab-link" href="#claims">
+        <Link className="tab-link" href="/demo/admin/sponsors?tab=claims">
           {`Business claims · ${state.claims.length}`}
         </Link>
       </div>
@@ -109,9 +116,17 @@ export function SponsorQueueScreen() {
 
       <section className="a-card a-panel a-queue" aria-label={`${tab} sponsors`}>
         {shown.length === 0 ? (
-          <p className="a-m">
-            {tab === "waiting" ? "No sponsors are waiting. Use “Reset demo” to bring the sample queue back." : "Nothing here yet."}
-          </p>
+          <div className="a-empty">
+            <p className="a-b">{tab === "waiting" ? "All caught up." : "Nothing here yet."}</p>
+            <p className="a-m">
+              {tab === "waiting" ? "Check Prospects to invite more local businesses." : "Decisions you make will show up in this list."}
+            </p>
+            {tab === "waiting" ? (
+              <Link className="a-btn pri" href="/demo/admin/prospects">
+                Open prospects
+              </Link>
+            ) : null}
+          </div>
         ) : (
           <table className="a-table a-qt a-stack">
             <thead>
@@ -208,21 +223,35 @@ export function SponsorQueueScreen() {
                               className="a-btn sm pri"
                               disabled={!decider || !st.tier}
                               title={!decider ? "Sixth Gear or the school approves" : !st.tier ? "Choose a tier first" : undefined}
-                              onClick={() => dispatch({ type: "decide", id: s.id, decision: "approved" })}
+                              onClick={() => {
+                                dispatch({ type: "decide", id: s.id, decision: "approved" });
+                                announce(`${s.name} approved.`);
+                              }}
                             >
                               Approve
                             </button>
+                            {!decider ? <span className="a-m">School or Sixth Gear approves</span> : null}
                             <button
                               type="button"
                               className="a-btn sm"
                               disabled={!decider}
-                              onClick={() => dispatch({ type: "decide", id: s.id, decision: "declined" })}
+                              onClick={() => {
+                                dispatch({ type: "decide", id: s.id, decision: "declined" });
+                                announce(`${s.name} declined.`);
+                              }}
                             >
                               Decline
                             </button>
                           </>
                         ) : decider && st.decision !== (seed.sponsors[s.id]?.decision ?? "waiting") ? (
-                          <button type="button" className="a-btn sm" onClick={() => dispatch({ type: "decide", id: s.id, decision: "waiting" })}>
+                          <button
+                            type="button"
+                            className="a-btn sm"
+                            onClick={() => {
+                              dispatch({ type: "decide", id: s.id, decision: "waiting" });
+                              announce(`${s.name} moved back to the waiting list.`);
+                            }}
+                          >
                             Undo
                           </button>
                         ) : (
@@ -260,7 +289,10 @@ export function SponsorQueueScreen() {
                   type="button"
                   className="a-btn sm a-ml"
                   disabled={!decider}
-                  onClick={() => dispatch({ type: "confirmGroup", id: selected.id })}
+                  onClick={() => {
+                    dispatch({ type: "confirmGroup", id: selected.id });
+                    announce(`Selling group confirmed for ${selected.name}.`);
+                  }}
                 >
                   Confirm group: {GROUPS[selGroup.group].short}
                 </button>
@@ -280,7 +312,7 @@ export function SponsorQueueScreen() {
 }
 
 function ClaimsPanel() {
-  const { state, dispatch } = useAdmin();
+  const { state, dispatch, announce } = useAdmin();
   const role = state.role;
 
   function timeLeft(c: Claim) {
@@ -346,10 +378,24 @@ function ClaimsPanel() {
                   <span className="a-acts">
                     {active && mine && (
                       <>
-                        <button type="button" className="a-btn sm pri" onClick={() => dispatch({ type: "advanceClaim", id: c.id })}>
+                        <button
+                          type="button"
+                          className="a-btn sm pri"
+                          onClick={() => {
+                            dispatch({ type: "advanceClaim", id: c.id });
+                            announce(c.status === "claimed" ? `${businessName(c.id, state)} marked pitched.` : `${businessName(c.id, state)} marked landed.`);
+                          }}
+                        >
                           {c.status === "claimed" ? "Mark pitched" : "Mark landed"}
                         </button>
-                        <button type="button" className="a-btn sm" onClick={() => dispatch({ type: "release", id: c.id })}>
+                        <button
+                          type="button"
+                          className="a-btn sm"
+                          onClick={() => {
+                            dispatch({ type: "release", id: c.id });
+                            announce(`${businessName(c.id, state)} released.`);
+                          }}
+                        >
                           Release
                         </button>
                       </>

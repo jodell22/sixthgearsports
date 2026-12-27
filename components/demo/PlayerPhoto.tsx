@@ -7,10 +7,9 @@ const PHOTO_SIZE = 48;
 
 export function PlayerPhoto({
   player,
-  team,
 }: {
   player: Player;
-  team: "home" | "away";
+  team?: "home" | "away";
 }) {
   const imgRef = useRef<HTMLImageElement>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -19,7 +18,6 @@ export function PlayerPhoto({
 
   useEffect(() => {
     const img = imgRef.current;
-    // Catch failures that fired before hydration attached onError.
     if (img && img.complete && img.naturalWidth === 0) {
       setFailedSrc(player.photo ?? null);
     }
@@ -28,7 +26,6 @@ export function PlayerPhoto({
   if (showPhoto && player.photo) {
     return (
       <span className="roster-photo">
-        {/* next.config sets images.unoptimized; a plain img keeps static export simple. */}
         <img
           ref={imgRef}
           src={player.photo}
@@ -44,12 +41,8 @@ export function PlayerPhoto({
   }
 
   return (
-    <span
-      className={`roster-photo roster-photo-fallback roster-photo-fallback--${team}`}
-      role="img"
-      aria-label={alt}
-    >
-      <span aria-hidden="true">{playerInitials(player.name)}</span>
+    <span className="roster-photo roster-photo-fallback" aria-hidden="true">
+      <span>{playerInitials(player.name)}</span>
     </span>
   );
 }

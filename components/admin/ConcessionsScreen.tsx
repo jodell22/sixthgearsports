@@ -1,0 +1,279 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { canEditConcessions } from "@/lib/admin-demo";
+import { DIETARY_TAGS, MENU_CATEGORIES, PAYMENT_OPTIONS, type ConcessionStand, type DietaryTag, type MenuCategory, type MenuItem } from "@/lib/game-day";
+import { useAdmin } from "./AdminProvider";
+import { ConfirmDialog, Field, SideDrawer } from "./AdminDialogs";
+
+export function ConcessionsScreen() {
+  const { state, dispatch, announce } = useAdmin();
+  const canEdit = canEditConcessions(state.role);
+  const [category, setCategory] = useState<"All" | MenuCategory>("All");
+  const [standEdit, setStandEdit] = useState<ConcessionStand | null>(null);
+  const [itemEdit, setItemEdit] = useState<MenuItem | null>(null);
+  const [removing, setRemoving] = useState<MenuItem | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const menu = state.concessions.menu;
+  const rows = useMemo(() => (category === "All" ? menu : menu.filter((m) => m.category === category)), [menu, category]);
+
+  function saveStand() {
+    if (!standEdit) return;
+    const next: Record<string, string> = {};
+    if (!standEdit.name.trim()) next.name = "Enter a stand name.";
+    if (!standEdit.location.trim()) next.location = "Enter a location.";
+    if (!standEdit.hours.trim()) next.hours = "Enter hours.";
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    dispatch({ type: "standSave", stand: standEdit });
+    announce(`${standEdit.name} saved.`);
+    setStandEdit(null);
+  }
+
+  function saveItem() {
+    if (!itemEdit) return;
+    const next: Record<string, string> = {};
+    if (!itemEdit.name.trim()) next.name = "Enter an item name.";
+    if (!/^\$?\d+(\.\d{2})?$/.test(itemEdit.price.trim())) next.price = "Enter a sample price like $3.00.";
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    const price = itemEdit.price.startsWith("$") ? itemEdit.price : `$${itemEdit.price}`;
+    dispatch({ type: "menuSave", item: { ...itemEdit, name: itemEdit.name.trim(), price } });
+    announce(`${itemEdit.name.trim()} saved.`);
+    setItemEdit(null);
+  }
+
+  return (
+    <>
+      <div className="a-page-h">
+        <div>
+          <p className="a-eyebrow">/demo/admin · Game Day</p>
+          <h1>Concessions</h1>
+          <p className="a-sub">Stands, hours, payment options, and live menu prices shown to fans at the stadium.</p>
+        </div>
+        <div className="a-head-acts">
+          {canEdit ? (
+            <>
+              <button
+                type="button"
+                className="a-btn"
+                onClick={() => {
+                  setErrors({});
+                  setStandEdit({ id: `stand-${Date.now()}`, name: "", location: "", hours: "", payments: ["Card / Tap to Pay"], note: "", open: true });
+                }}
+              >
+                + Add stand
+              </button>
+              <button
+                type="button"
+                className="a-btn pri"
+                onClick={() => {
+                  setErrors({});
+                  setItemEdit({ id: `item-${Date.now()}`, name: "", category: "Snacks", price: "$2.00", dietary: [], soldOut: false });
+                }}
+              >
+                + Add menu item
+              </button>
+            </>
+          ) : null}
+          <Link className="a-text-link" href="/demo#info">
+            Preview in fan program ↗
+          </Link>
+        </div>
+      </div>
+
+      {!canEdit ? <p className="a-note">Viewing as Cheer — switch to School or Booster club to edit concessions.</p> : null}
+
+      <div className="a-stand-grid">
+        {state.concessions.stands.map((stand) => (
+          <article key={stand.id} className="a-card a-panel">
+            <div className="a-ph">
+              <h2>{stand.name}</h2>
+              {canEdit ? (
+                <button type="button" className={`a-switch${stand.open ? " on" : ""}`} aria-pressed={stand.open} onClick={() => { dispatch({ type: "standToggle", id: stand.id }); announce(`${stand.name} marked ${stand.open ? "closed" : "open"}.`); }}>
+                  {stand.open ? "Open tonight" : "Closed"}
+                </button>
+              ) : (
+                <span className={`a-chip ${stand.open ? "ok" : "draft"}`}>{stand.open ? "Open tonight" : "Closed"}</span>
+              )}
+            </div>
+            <p className="a-m">{stand.location}</p>
+            <p>{stand.hours}</p>
+            <div className="a-pay-pills">
+              {stand.payments.map((p) => (
+                <span key={p} className="a-pill grey">
+                  {p}
+                </span>
+              ))}
+            </div>
+            {stand.note ? <p className="a-m a-mt">{stand.note}</p> : null}
+            {canEdit ? (
+              <button type="button" className="a-btn sm a-mt" onClick={() => { setErrors({}); setStandEdit({ ...stand, payments: [...stand.payments] }); }}>
+                Edit
+              </button>
+            ) : null}
+          </article>
+        ))}
+      </div>
+
+      <div className="a-tabs a-mt" role="tablist" aria-label="Menu categories">
+        {(["All", ...MENU_CATEGORIES] as ("All" | MenuCategory)[]).map((c) => {
+          const count = c === "All" ? menu.length : menu.filter((m) => m.category === c).length;
+          return (
+            <button key={c} type="button" role="tab" aria-selected={category === c} className={category === c ? "on" : ""} onClick={() => setCategory(c)}>
+              {c} ({count})
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="a-card">
+        <table className="a-table a-stack">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Sample price</th>
+              <th>Dietary</th>
+              <th>Sold out</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((item) => (
+              <tr key={item.id}>
+                <td data-label="Item">
+                  <span className="a-b">{item.name}</span> {item.soldOut ? <span className="a-chip bad">Sold out</span> : null}
+                </td>
+                <td data-label="Category">{item.category}</td>
+                <td data-label="Sample price">{item.price}</td>
+                <td data-label="Dietary">{item.dietary.length ? item.dietary.map((d) => <span key={d} className="a-pill grey">{d}</span>) : "—"}</td>
+                <td data-label="Sold out">
+                  <button
+                    type="button"
+                    className={`a-switch${item.soldOut ? " on sold" : ""}`}
+                    aria-pressed={item.soldOut}
+                    disabled={!canEdit}
+                    onClick={() => {
+                      dispatch({ type: "menuSoldOut", id: item.id, soldOut: !item.soldOut });
+                      announce(item.soldOut ? `${item.name} is available again.` : `${item.name} marked sold out.`);
+                    }}
+                  >
+                    {item.soldOut ? "Sold out" : "Available"}
+                  </button>
+                </td>
+                <td className="a-end">
+                  {canEdit ? (
+                    <span className="a-acts">
+                      <button type="button" className="a-btn sm" onClick={() => { setErrors({}); setItemEdit({ ...item, dietary: [...item.dietary] }); }}>
+                        Edit
+                      </button>
+                      <button type="button" className="a-btn sm danger" onClick={() => setRemoving(item)}>
+                        Remove
+                      </button>
+                    </span>
+                  ) : (
+                    <span className="a-m">View only</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {standEdit ? (
+        <SideDrawer
+          title={state.concessions.stands.some((s) => s.id === standEdit.id) ? "Edit stand" : "Add stand"}
+          onClose={() => setStandEdit(null)}
+          footer={
+            <>
+              <button type="button" className="a-btn" onClick={() => setStandEdit(null)}>Cancel</button>
+              <button type="button" className="a-btn pri" onClick={saveStand}>Save</button>
+            </>
+          }
+        >
+          <Field label="Stand name" error={errors.name}><input value={standEdit.name} onChange={(e) => setStandEdit({ ...standEdit, name: e.target.value })} /></Field>
+          <Field label="Location" error={errors.location}><input value={standEdit.location} onChange={(e) => setStandEdit({ ...standEdit, location: e.target.value })} /></Field>
+          <Field label="Hours" error={errors.hours}><input value={standEdit.hours} onChange={(e) => setStandEdit({ ...standEdit, hours: e.target.value })} /></Field>
+          <Field label="Booster note"><input value={standEdit.note} onChange={(e) => setStandEdit({ ...standEdit, note: e.target.value })} /></Field>
+          <fieldset className="a-field">
+            <span>Payments</span>
+            {PAYMENT_OPTIONS.map((p) => (
+              <label key={p} className="a-check">
+                <input
+                  type="checkbox"
+                  checked={standEdit.payments.includes(p)}
+                  onChange={() =>
+                    setStandEdit({
+                      ...standEdit,
+                      payments: standEdit.payments.includes(p) ? standEdit.payments.filter((x) => x !== p) : [...standEdit.payments, p],
+                    })
+                  }
+                />
+                {p}
+              </label>
+            ))}
+          </fieldset>
+        </SideDrawer>
+      ) : null}
+
+      {itemEdit ? (
+        <SideDrawer
+          title={state.concessions.menu.some((m) => m.id === itemEdit.id) ? "Edit menu item" : "Add menu item"}
+          onClose={() => setItemEdit(null)}
+          footer={
+            <>
+              <button type="button" className="a-btn" onClick={() => setItemEdit(null)}>Cancel</button>
+              <button type="button" className="a-btn pri" onClick={saveItem}>Save</button>
+            </>
+          }
+        >
+          <Field label="Item" error={errors.name}><input value={itemEdit.name} onChange={(e) => setItemEdit({ ...itemEdit, name: e.target.value })} /></Field>
+          <Field label="Category">
+            <select value={itemEdit.category} onChange={(e) => setItemEdit({ ...itemEdit, category: e.target.value as MenuCategory })}>
+              {MENU_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </Field>
+          <Field label="Sample price" error={errors.price}><input value={itemEdit.price} onChange={(e) => setItemEdit({ ...itemEdit, price: e.target.value })} /></Field>
+          <fieldset className="a-field">
+            <span>Dietary tags</span>
+            {DIETARY_TAGS.map((tag) => (
+              <label key={tag} className="a-check">
+                <input
+                  type="checkbox"
+                  checked={itemEdit.dietary.includes(tag)}
+                  onChange={() =>
+                    setItemEdit({
+                      ...itemEdit,
+                      dietary: itemEdit.dietary.includes(tag) ? itemEdit.dietary.filter((d) => d !== tag) : [...itemEdit.dietary, tag as DietaryTag],
+                    })
+                  }
+                />
+                {tag}
+              </label>
+            ))}
+          </fieldset>
+        </SideDrawer>
+      ) : null}
+
+      {removing ? (
+        <ConfirmDialog
+          title={`Remove ${removing.name} from the menu?`}
+          body="You can undo this right after."
+          confirmLabel="Remove item"
+          danger
+          onCancel={() => setRemoving(null)}
+          onConfirm={() => {
+            const before = state;
+            dispatch({ type: "menuRemove", id: removing.id });
+            announce(`Removed ${removing.name} from the menu. You can undo this right after.`, before);
+            setRemoving(null);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}

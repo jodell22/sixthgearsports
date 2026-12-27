@@ -1,12 +1,11 @@
 export type Sponsor = {
   id: string;
+  /** Matching id in the admin sponsor queue. */
+  adminId: string;
   name: string;
-  tagline: string;
-  offer: string;
-  phone: string;
-  phoneHref: string;
-  siteLabel: string;
-  siteHref: string;
+  tagline?: string;
+  offer?: string;
+  siteLabel?: string;
   accent: string;
 };
 
@@ -15,8 +14,9 @@ export type Player = {
   name: string;
   position: string;
   grade: number;
-  /** Public path to a square headshot, e.g. "/demo/players/home-12-jordan-hale.jpg". */
+  /** Public path or in-browser data URL for a square headshot. */
   photo?: string;
+  classYear?: string;
 };
 
 /** Map the existing grade (9-12) to the class-year word shown on roster cards. */
@@ -47,90 +47,74 @@ export function playerInitials(name: string): string {
 export const SPONSORS: Sponsor[] = [
   {
     id: "pizza",
+    adminId: "riverbend",
     name: "Riverbend Pizza",
     tagline: "Hot slices after the final whistle.",
     offer: "Show this screen for 10% off a large pizza.",
-    phone: "(555) 010-0142",
-    phoneHref: "tel:+15550100142",
-    siteLabel: "riverbendpizza.example",
-    siteHref: "https://example.com/?sponsor=riverbend-pizza",
+    siteLabel: "riverbendpizza.com",
     accent: "#9a3412",
   },
   {
     id: "auto",
+    adminId: "hale",
     name: "Hale Auto Care",
     tagline: "Oil changes that finish before overtime.",
     offer: "Show this screen for $20 off an oil change.",
-    phone: "(555) 010-0188",
-    phoneHref: "tel:+15550100188",
-    siteLabel: "haleautocare.example",
-    siteHref: "https://example.com/?sponsor=hale-auto",
+    siteLabel: "haleautocare.com",
     accent: "#1d4e4a",
   },
   {
     id: "dentist",
+    adminId: "brightsmile",
     name: "Bright Smile Dental",
     tagline: "Game-day grins, weekday checkups.",
     offer: "Show this screen for a free new-patient exam.",
-    phone: "(555) 010-0136",
-    phoneHref: "tel:+15550100136",
-    siteLabel: "brightsmile.example",
-    siteHref: "https://example.com/?sponsor=bright-smile",
+    siteLabel: "brightsmile.com",
     accent: "#0f6e8c",
   },
   {
     id: "credit",
+    adminId: "hawksnest",
     name: "Hawks Nest Credit Union",
     tagline: "A local credit union for the home side.",
     offer: "Show this screen to skip the new-member fee.",
-    phone: "(555) 010-0174",
-    phoneHref: "tel:+15550100174",
-    siteLabel: "hawksnestcu.example",
-    siteHref: "https://example.com/?sponsor=hawks-nest",
+    siteLabel: "hawksnestcu.com",
     accent: "#1b3653",
   },
   {
     id: "coffee",
+    adminId: "kickoff",
     name: "Kickoff Coffee",
     tagline: "Fuel for Friday night.",
     offer: "Show this screen for a free small coffee with any pastry.",
-    phone: "(555) 010-0119",
-    phoneHref: "tel:+15550100119",
-    siteLabel: "kickoffcoffee.example",
-    siteHref: "https://example.com/?sponsor=kickoff-coffee",
+    siteLabel: "kickoffcoffee.com",
     accent: "#6b3a1f",
   },
   {
     id: "realtor",
+    adminId: "fieldstone",
     name: "Fieldstone Realty",
     tagline: "Find your next home field.",
     offer: "Show this screen for a free home-value estimate.",
-    phone: "(555) 010-0160",
-    phoneHref: "tel:+15550100160",
-    siteLabel: "fieldstone.example",
-    siteHref: "https://example.com/?sponsor=fieldstone",
+    siteLabel: "fieldstone.com",
     accent: "#3f4a32",
   },
   {
     id: "gear",
+    adminId: "northline",
     name: "Northline Sporting Goods",
     tagline: "Gear up for the Hawks.",
     offer: "Show this screen for $10 off a $50 purchase.",
-    phone: "(555) 010-0127",
-    phoneHref: "tel:+15550100127",
-    siteLabel: "northlinegear.example",
-    siteHref: "https://example.com/?sponsor=northline",
+    siteLabel: "northlinegear.com",
     accent: "#7a1f2b",
   },
   {
     id: "clinic",
+    adminId: "lantern",
     name: "Lantern Family Clinic",
     tagline: "Walk-in care after the game.",
     offer: "Show this screen for $15 off a sports physical.",
-    phone: "(555) 010-0155",
-    phoneHref: "tel:+15550100155",
-    siteLabel: "lanternclinic.example",
-    siteHref: "https://example.com/?sponsor=lantern-clinic",
+    siteLabel: "lanternclinic.com",
     accent: "#14532d",
   },
 ];

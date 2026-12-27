@@ -190,10 +190,10 @@ export default function HomePage() {
           </p>
           <div className="hero-actions">
             <a className="button" href="/demo">
-              Explore the Demo
+              See fan program
             </a>
-            <a className="button button-ghost" href="#how">
-              How It Will Work
+            <a className="button button-ghost" href="/demo/admin">
+              See AD admin demo
             </a>
           </div>
         </div>
@@ -378,14 +378,13 @@ export default function HomePage() {
             <p>
               The school pays nothing for the sponsorship-supported program.
               Booster clubs sell new digital placements to local businesses.
-              Of that revenue, 70% goes to the booster club and 30% to Sixth
-              Gear Sports, which builds, hosts and supports the program.
+              Sixth Gear Sports builds, hosts and supports the program.
             </p>
             <p>
               For example, eight digital placements at $200 each come to
-              $1,600: $1,120 for the booster club and $480 for Sixth Gear
-              Sports. That is an illustration, not a promise of earnings, and
-              the school or booster club sets its own sponsor prices.
+              $1,600 in sample sponsor revenue. That is an illustration, not a
+              promise of earnings, and the school or booster club sets its own
+              sponsor prices.
             </p>
             <p>
               The split applies to new digital placements only, so existing
