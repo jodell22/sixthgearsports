@@ -635,22 +635,33 @@ export function PlayerCard({
               <span className="pc-lbl">Live fan program preview</span>
               <span className="pc-hint">Updates as you type</span>
             </div>
-            <div className="pc-fan">
-              <span className={`pc-fan-photo${fanPhoto ? "" : " init"}`}>
-                {fanPhoto ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={fanPhoto} alt="" />
-                ) : (
-                  <span aria-hidden="true">{initials}</span>
-                )}
-              </span>
-              <span className="pc-fan-num">{normalizeJersey(draft.number) || "—"}</span>
-              <span>
-                <strong>{displayName}</strong>
-                <span className="a-m">{gradeLine}</span>
-                {extra ? <span className="pc-extra">{extra}</span> : null}
-              </span>
-              <span className="pc-fan-pos">{draft.position || "—"}</span>
+            <div className="pc-fan id-mini">
+              <header className="id-mini-h">
+                <SchoolLogo branding={branding} className="id-mini-logo" />
+                <div>
+                  <small>Player card</small>
+                  <strong>{teamName}</strong>
+                </div>
+                <span className="id-mini-season">Fall 2026</span>
+              </header>
+              <div className="id-mini-b">
+                <LogoWatermark branding={branding} className="id-mini-wm" />
+                <span className={`pc-fan-photo roster-photo${fanPhoto ? "" : " init"}`}>
+                  {fanPhoto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={fanPhoto} alt="" />
+                  ) : (
+                    <span aria-hidden="true">{initials}</span>
+                  )}
+                </span>
+                <span className="pc-fan-num roster-num">{normalizeJersey(draft.number) || "—"}</span>
+                <span className="roster-name">
+                  <strong>{displayName}</strong>
+                  <span className="a-m">{gradeLine}</span>
+                  {extra ? <span className="pc-extra">{extra}</span> : null}
+                </span>
+                <span className="pc-fan-pos roster-pos">{draft.position || "—"}</span>
+              </div>
             </div>
 
             <div className="pc-fields">

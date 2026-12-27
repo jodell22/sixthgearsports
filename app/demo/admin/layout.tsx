@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/AdminShell";
 import "./admin.css";
+import "../sideline.css";
 
 export const metadata: Metadata = {
   title: "Sample admin — Sixth Gear Sports demo",

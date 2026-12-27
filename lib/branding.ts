@@ -113,6 +113,14 @@ export type BrandTokens = {
   button: string;
   onButton: string;
   labelOnPrimary: string;
+  primaryInk: string;
+  accentInk: string;
+  tint: string;
+  tint2: string;
+  line: string;
+  edgeStrong: string;
+  heroMuted: string;
+  buttonLight: boolean;
   headerReadable: boolean;
   buttonReadable: boolean;
   labelsReadable: boolean;
@@ -121,6 +129,35 @@ export type BrandTokens = {
   summary: string;
   canSave: boolean;
 };
+
+function rgb(hex: string): [number, number, number] {
+  const n = normalizeHex(hex) ?? "#000000";
+  return [parseInt(n.slice(1, 3), 16), parseInt(n.slice(3, 5), 16), parseInt(n.slice(5, 7), 16)];
+}
+
+function toHex(r: number, g: number, b: number): string {
+  return `#${[r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+}
+
+/** Mix `from` toward `toward`. `amount` is the share of `toward` (0–1). */
+export function mixHex(from: string, toward: string, amount: number): string {
+  const a = rgb(from);
+  const b = rgb(toward);
+  return toHex(a[0] + (b[0] - a[0]) * amount, a[1] + (b[1] - a[1]) * amount, a[2] + (b[2] - a[2]) * amount);
+}
+
+function darkenUntil(hex: string, ok: (color: string) => boolean): string {
+  let current = normalizeHex(hex) ?? hex;
+  for (let i = 0; i < 60; i++) {
+    if (ok(current)) return current;
+    current = mixHex(current, "#000000", 0.02);
+  }
+  return current;
+}
+
+function overlay(fg: string, bg: string, opacity: number): string {
+  return mixHex(bg, fg, opacity);
+}
 
 export function brandTokens(primaryRaw: string, accentRaw: string): BrandTokens {
   const primary = normalizeHex(primaryRaw) ?? DEFAULT_BRANDING.primary;
@@ -183,15 +220,33 @@ export function brandTokens(primaryRaw: string, accentRaw: string): BrandTokens 
   ];
 
   const blocking = rows.filter((r) => r.blocking).length;
+  const tint = mixHex(primary, WHITE, 0.93);
+  const tint2 = mixHex(primary, WHITE, 0.86);
+  const line = mixHex(primary, WHITE, 0.82);
+  const primaryInk = darkenUntil(primary, (color) => contrastRatio(color, WHITE) >= 4.5 && contrastRatio(color, tint) >= 4.5);
+  const accentInk = darkenUntil(accent, (color) => contrastRatio(color, WHITE) >= 4.5);
+  const ringEdge = ringsNeedEdge ? primary : "transparent";
+  const edgeStrong = ringsNeedEdge ? darkenUntil(primary, (color) => contrastRatio(color, WHITE) >= 3) : "transparent";
+  const mutedBlend = overlay(onPrimaryPick.color, primary, 0.88);
+  const heroMuted = contrastRatio(mutedBlend, primary) >= 4.5 ? mutedBlend : onPrimaryPick.color;
+  const buttonLight = contrastRatio(button, WHITE) < 3;
   return {
     primary,
     accent,
     onPrimary: onPrimaryPick.color,
     onAccent: onAccentPick.color,
-    ringEdge: ringsNeedEdge ? primary : "transparent",
+    ringEdge,
     button,
     onButton: onButtonPick.color,
     labelOnPrimary: labelsReadable ? accent : onPrimaryPick.color,
+    primaryInk,
+    accentInk,
+    tint,
+    tint2,
+    line,
+    edgeStrong,
+    heroMuted,
+    buttonLight,
     headerReadable,
     buttonReadable,
     labelsReadable,
@@ -245,6 +300,14 @@ export function applyBrandTokens(target: HTMLElement, branding: BrandingState) {
   target.style.setProperty("--brand-button", tokens.button);
   target.style.setProperty("--on-brand-button", tokens.onButton);
   target.style.setProperty("--brand-label", tokens.labelOnPrimary);
+  target.style.setProperty("--brand-primary-ink", tokens.primaryInk);
+  target.style.setProperty("--brand-accent-ink", tokens.accentInk);
+  target.style.setProperty("--brand-tint", tokens.tint);
+  target.style.setProperty("--brand-tint-2", tokens.tint2);
+  target.style.setProperty("--brand-line", tokens.line);
+  target.style.setProperty("--brand-edge-strong", tokens.edgeStrong);
+  target.style.setProperty("--brand-hero-muted", tokens.heroMuted);
+  target.style.setProperty("--brand-button-edge", tokens.buttonLight ? tokens.edgeStrong === "transparent" ? tokens.primaryInk : tokens.edgeStrong : "transparent");
   target.style.setProperty("--brand-school", branding.schoolName);
   target.style.setProperty("--brand-mascot", branding.mascot);
 }

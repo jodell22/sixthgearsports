@@ -318,7 +318,7 @@ export function BrandingScreen() {
             </span>
             <span aria-hidden="true">{previewOpen ? "⌃" : "⌄"}</span>
           </button>
-          <div id="brand-live-preview" hidden={!previewOpen} className="brand-preview-body" style={{ ["--brand-primary" as string]: previewTokens.primary, ["--brand-accent" as string]: previewTokens.accent, ["--on-primary" as string]: previewTokens.onPrimary, ["--on-accent" as string]: previewTokens.onAccent, ["--brand-button" as string]: previewTokens.button, ["--on-brand-button" as string]: previewTokens.onButton, ["--brand-label" as string]: previewTokens.labelOnPrimary, ["--brand-ring-edge" as string]: previewTokens.ringEdge }}>
+          <div id="brand-live-preview" hidden={!previewOpen} className="brand-preview-body" style={{ ["--brand-primary" as string]: previewTokens.primary, ["--brand-accent" as string]: previewTokens.accent, ["--on-primary" as string]: previewTokens.onPrimary, ["--on-accent" as string]: previewTokens.onAccent, ["--brand-button" as string]: previewTokens.button, ["--on-brand-button" as string]: previewTokens.onButton, ["--brand-label" as string]: previewTokens.labelOnPrimary, ["--brand-ring-edge" as string]: previewTokens.ringEdge, ["--brand-primary-ink" as string]: previewTokens.primaryInk, ["--brand-accent-ink" as string]: previewTokens.accentInk, ["--brand-tint" as string]: previewTokens.tint, ["--brand-tint-2" as string]: previewTokens.tint2, ["--brand-line" as string]: previewTokens.line, ["--brand-edge-strong" as string]: previewTokens.edgeStrong, ["--brand-hero-muted" as string]: previewTokens.heroMuted }}>
             <p className="pc-lbl">Admin header</p>
             <div className="pv-admin">
               <span className="pv-word">Sixth Gear Sports</span>
