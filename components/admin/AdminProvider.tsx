@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type MutableRefObject } from "react";
 import { LEGACY_STORAGE_KEYS, STORAGE_KEY, parseSaved, reducer, seedState, type Action, type DemoState } from "@/lib/admin-demo";
+import { applyBrandTokens, DEFAULT_BRANDING } from "@/lib/branding";
 
 type Ctx = {
   state: DemoState;
@@ -31,6 +32,7 @@ function stripPhotos(state: DemoState): DemoState {
   const strip = (list: DemoState["rosters"]["home"]) => list.map((p) => ({ ...p, photoDataUrl: null }));
   return {
     ...state,
+    branding: { ...state.branding, logoDataUrl: state.branding.logoDataUrl && state.branding.logoDataUrl.startsWith("data:") ? null : state.branding.logoDataUrl },
     rosters: {
       ...state.rosters,
       home: strip(state.rosters.home),
@@ -73,6 +75,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  useEffect(() => {
+    applyBrandTokens(document.documentElement, state.branding ?? DEFAULT_BRANDING);
+  }, [state.branding]);
+
   // Save every change. Only this browser holds it; nothing is sent to a server.
   useEffect(() => {
     if (!ready) return;
@@ -85,7 +91,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         if (!quotaWarned.current) {
           quotaWarned.current = true;
           setNoticeError(true);
-          setNotice("This browser is out of storage. Photos stay for this visit only and clear when you leave.");
+          setNotice("This browser is out of storage. Photos and the school logo stay for this visit only and clear when you leave.");
         }
       } catch {
         setUndoState(null);

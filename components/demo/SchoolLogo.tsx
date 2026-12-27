@@ -1,0 +1,54 @@
+"use client";
+
+import { logoSrc, schoolInitials, type BrandingState } from "@/lib/branding";
+
+export function SchoolLogo({
+  branding,
+  className,
+  title,
+}: {
+  branding: BrandingState;
+  className?: string;
+  title?: string;
+}) {
+  const src = logoSrc(branding);
+  const fit = branding.logoFit === "fill" ? "cover" : "contain";
+  if (!src) {
+    return (
+      <svg className={className} viewBox="0 0 64 78" aria-hidden={title ? undefined : true} role={title ? "img" : undefined} aria-label={title}>
+        <path
+          fill="var(--brand-primary)"
+          stroke="var(--brand-accent)"
+          strokeWidth="3.25"
+          strokeLinejoin="round"
+          d="M12 5.6h40c3.2 0 5.2 2.1 5.2 4.8v26.2c0 15.2-11.4 27.4-25.2 36.2C18.2 64 6.8 51.8 6.8 36.6V10.4c0-2.7 2-4.8 5.2-4.8z"
+        />
+        <text x="32" y="44" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill="var(--on-primary)">
+          {schoolInitials(branding.schoolName, branding.mascot)}
+        </text>
+      </svg>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className={className} src={src} alt={title ?? ""} style={{ objectFit: fit }} />
+  );
+}
+
+export function LogoWatermark({ branding, className }: { branding: BrandingState; className?: string }) {
+  const src = logoSrc(branding);
+  if (!src) {
+    return (
+      <svg className={className} viewBox="0 0 64 78" aria-hidden="true">
+        <path
+          fill="var(--brand-primary)"
+          d="M12 5.6h40c3.2 0 5.2 2.1 5.2 4.8v26.2c0 15.2-11.4 27.4-25.2 36.2C18.2 64 6.8 51.8 6.8 36.6V10.4c0-2.7 2-4.8 5.2-4.8z"
+        />
+        <text x="32" y="44" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill="var(--brand-primary)">
+          {schoolInitials(branding.schoolName, branding.mascot)}
+        </text>
+      </svg>
+    );
+  }
+  return <span className={className} aria-hidden="true" style={{ ["--wm-src" as string]: `url("${src}")` }} />;
+}

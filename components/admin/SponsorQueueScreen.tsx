@@ -28,6 +28,7 @@ import {
   type ClaimStatus,
   type Decision,
   type LevelId,
+  type SponsorState,
   type TierId,
 } from "@/lib/admin-demo";
 
@@ -145,6 +146,15 @@ export function SponsorQueueScreen() {
                 const g = sponsorGroup(state, s.id);
                 const isSel = tab === "waiting" && selected?.id === s.id;
                 const edit = decider && tab === "waiting";
+                const passed = adChecksPassed(st);
+                const approveReason = !decider
+                  ? "Sixth Gear or the school approves"
+                  : !st.tier
+                    ? "Choose a tier first"
+                    : passed < AD_CHECKS.length
+                      ? `Complete all ${AD_CHECKS.length} checks to approve`
+                      : undefined;
+                const approveWhyId = `approve-why-${s.id}`;
                 return (
                   <tr key={s.id} className={isSel ? "selrow" : ""}>
                     <td data-label="Business">
@@ -160,6 +170,7 @@ export function SponsorQueueScreen() {
                           ? `${shortDate(s.received)} · ${s.prospectId ? "prospect onboard" : "interest form"}`
                           : `${tab === "approved" ? "Approved" : "Declined"} ${st.decidedOn ? shortDate(st.decidedOn) : ""}`}
                       </div>
+                      {tab === "approved" ? <ApprovalRecord sponsor={st} /> : null}
                     </td>
                     <td data-label="Tier">
                       <select
@@ -221,16 +232,16 @@ export function SponsorQueueScreen() {
                             <button
                               type="button"
                               className="a-btn sm pri"
-                              disabled={!decider || !st.tier}
-                              title={!decider ? "Sixth Gear or the school approves" : !st.tier ? "Choose a tier first" : undefined}
+                              disabled={Boolean(approveReason)}
+                              title={approveReason}
+                              aria-describedby={approveReason ? approveWhyId : undefined}
                               onClick={() => {
                                 dispatch({ type: "decide", id: s.id, decision: "approved" });
-                                announce(`${s.name} approved.`);
+                                announce(`${s.name} approved with ${AD_CHECKS.length} of ${AD_CHECKS.length} checks.`);
                               }}
                             >
                               Approve
                             </button>
-                            {!decider ? <span className="a-m">School or Sixth Gear approves</span> : null}
                             <button
                               type="button"
                               className="a-btn sm"
@@ -258,6 +269,11 @@ export function SponsorQueueScreen() {
                           <span className="a-m">—</span>
                         )}
                       </span>
+                      {tab === "waiting" && approveReason ? (
+                        <span id={approveWhyId} className="a-m a-approve-why">
+                          {approveReason}
+                        </span>
+                      ) : null}
                     </td>
                   </tr>
                 );
@@ -308,6 +324,28 @@ export function SponsorQueueScreen() {
 
       <p className="a-footnote">Sample admin, demo only. Tier names, ad-policy wording and amounts are placeholders. Businesses are fictional.</p>
     </>
+  );
+}
+
+function ApprovalRecord({ sponsor }: { sponsor: SponsorState }) {
+  const checks = sponsor.approvedChecks ?? sponsor.checks;
+  const passed = checks.filter(Boolean).length;
+  const who = ROLES.find((role) => role.id === sponsor.approvedBy)?.label;
+  const when = sponsor.decidedOn ? shortDate(sponsor.decidedOn) : "";
+  return (
+    <details className="a-approve-rec">
+      <summary>
+        {passed} of {AD_CHECKS.length} checks · approved {when}
+        {who ? ` · ${who}` : ""}
+      </summary>
+      <ul>
+        {AD_CHECKS.map((label, i) => (
+          <li key={label}>
+            {checks[i] ? "Passed" : "Not passed"}: {label}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

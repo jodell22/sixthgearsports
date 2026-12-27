@@ -5,21 +5,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { canEditRosters } from "@/lib/admin-demo";
 import { playerInitials } from "@/lib/demo-data";
 import {
-  CLASS_YEARS,
   POSITIONS,
   SAMPLE_CSV,
-  classLabel,
   csvPlayers,
   parseRosterCsv,
   playerHasPhoto,
   playersNeedingPhotos,
-  type ClassYear,
+  sentenceName,
   type RosterPlayer,
   type TeamSide,
 } from "@/lib/game-day";
 import { useAdmin } from "./AdminProvider";
-import { ConfirmDialog, Field, SideDrawer } from "./AdminDialogs";
-import { PhotoCropDialog } from "./PhotoCropDialog";
+import { ConfirmDialog, SideDrawer } from "./AdminDialogs";
+import { PlayerCard } from "./PlayerCard";
 
 type Tab = "home" | "away" | "removals";
 
@@ -37,11 +35,10 @@ export function RostersScreen() {
   const [query, setQuery] = useState("");
   const [position, setPosition] = useState("all");
   const [needPhoto, setNeedPhoto] = useState(false);
-  const [editing, setEditing] = useState<RosterPlayer | null>(null);
-  const [photoFor, setPhotoFor] = useState<RosterPlayer | null>(null);
+  const [card, setCard] = useState<{ player: RosterPlayer; isNew: boolean; pickPhoto: boolean } | null>(null);
   const [hiding, setHiding] = useState<RosterPlayer | null>(null);
   const [csvOpen, setCsvOpen] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const editRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     setTab(readTab());
@@ -75,33 +72,31 @@ export function RostersScreen() {
   const draftCount = [...state.rosters.home, ...state.rosters.away].filter((p) => p.status === "draft").length;
 
   function openNew() {
-    setErrors({});
-    setEditing({
-      id: `${team}-new-${Date.now()}`,
-      team,
-      number: "",
-      name: "",
-      classYear: "Jr.",
-      position: "WR",
-      status: "draft",
-      photoDataUrl: null,
-      source: "staff",
+    setCard({
+      isNew: true,
+      pickPhoto: false,
+      player: {
+        id: `${team}-new-${Date.now()}`,
+        team,
+        number: "",
+        name: "",
+        firstName: "",
+        lastName: "",
+        classYear: "",
+        position: "",
+        status: "draft",
+        photoDataUrl: null,
+        height: "",
+        funFact: "",
+        source: "staff",
+      },
     });
   }
 
-  function savePlayer() {
-    if (!editing) return;
-    const next: Record<string, string> = {};
-    const num = Number(editing.number);
-    if (!editing.number.trim() || !Number.isInteger(num) || num < 0 || num > 99) next.number = "Add a jersey number (0–99).";
-    const clash = state.rosters[editing.team].find((p) => p.number === editing.number.trim() && p.id !== editing.id);
-    if (clash) next.number = `Jersey #${editing.number} is already assigned to ${clash.name}.`;
-    if (!editing.name.trim()) next.name = "Enter a player name.";
-    setErrors(next);
-    if (Object.keys(next).length) return;
-    dispatch({ type: "rosterSavePlayer", player: { ...editing, number: editing.number.trim(), name: editing.name.trim() } });
-    announce(`${editing.name.trim()} saved. Review and publish to update the fan program.`);
-    setEditing(null);
+  function closeCard() {
+    const id = card?.player.id;
+    setCard(null);
+    if (id) window.setTimeout(() => editRefs.current[id]?.focus(), 0);
   }
 
   return (
@@ -129,7 +124,7 @@ export function RostersScreen() {
         </div>
       </div>
 
-      {!canEdit ? <p className="a-note">Viewing as {state.role === "boosters" ? "Booster club" : "Cheer"} — switch to School to edit rosters.</p> : null}
+      {!canEdit ? <p className="a-note">Viewing as Cheer — switch to School or Booster club to edit rosters.</p> : null}
 
       <div className="a-workflow">
         <ol>
@@ -250,18 +245,27 @@ export function RostersScreen() {
                       <td data-label="Class">{player.classYear}</td>
                       <td data-label="Pos">{player.position}</td>
                       <td data-label="Status">
-                        <span className={`a-chip ${player.status === "published" ? "ok" : player.status === "draft" ? "draft" : "draft"}`}>
-                          {player.status === "published" ? "Published" : player.status === "draft" ? "Draft" : "Hidden"}
+                        <span className={`a-chip ${player.status === "published" ? "ok" : player.status === "reviewed" ? "wait" : "draft"}`}>
+                          {player.status === "published" ? "Published" : player.status === "reviewed" ? "Reviewed" : player.status === "draft" ? "Draft" : "Hidden"}
                         </span>
                       </td>
                       <td className="a-end">
                         <span className="a-acts">
                           {canEdit ? (
                             <>
-                              <button type="button" className={`a-btn sm${playerHasPhoto(player) ? "" : " pri"}`} onClick={() => setPhotoFor(player)}>
-                                {playerHasPhoto(player) ? "Edit photo" : "Add photo"}
-                              </button>
-                              <button type="button" className="a-btn sm" onClick={() => { setErrors({}); setEditing({ ...player }); }}>
+                              {!playerHasPhoto(player) ? (
+                                <button type="button" className="a-btn sm pri" onClick={() => setCard({ player, isNew: false, pickPhoto: true })}>
+                                  Add photo
+                                </button>
+                              ) : null}
+                              <button
+                                type="button"
+                                className="a-btn sm"
+                                ref={(el) => {
+                                  editRefs.current[player.id] = el;
+                                }}
+                                onClick={() => setCard({ player, isNew: false, pickPhoto: false })}
+                              >
                                 Edit
                               </button>
                               <button type="button" className="a-btn sm" onClick={() => setHiding(player)}>
@@ -269,7 +273,9 @@ export function RostersScreen() {
                               </button>
                             </>
                           ) : (
-                            <span className="a-m">View only</span>
+                            <button type="button" className="a-btn sm" onClick={() => setCard({ player, isNew: false, pickPhoto: false })}>
+                              View
+                            </button>
                           )}
                         </span>
                       </td>
@@ -282,69 +288,33 @@ export function RostersScreen() {
         </>
       )}
 
-      {editing ? (
-        <SideDrawer
-          title={state.rosters[editing.team].some((p) => p.id === editing.id) ? "Edit player" : "Add player"}
-          onClose={() => setEditing(null)}
-          footer={
-            <>
-              <button type="button" className="a-btn" onClick={() => setEditing(null)}>
-                Cancel
-              </button>
-              <button type="button" className="a-btn pri" onClick={savePlayer}>
-                Save
-              </button>
-            </>
-          }
-        >
-          <Field label="Jersey #" error={errors.number}>
-            <input value={editing.number} inputMode="numeric" onChange={(e) => setEditing({ ...editing, number: e.target.value })} />
-          </Field>
-          <Field label="Name" error={errors.name}>
-            <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
-          </Field>
-          <Field label="Class year">
-            <select value={editing.classYear} onChange={(e) => setEditing({ ...editing, classYear: e.target.value as ClassYear })}>
-              {CLASS_YEARS.map((y) => (
-                <option key={y} value={y}>
-                  {y} · {classLabel(y)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Position">
-            <select value={editing.position} onChange={(e) => setEditing({ ...editing, position: e.target.value })}>
-              {POSITIONS.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Team">
-            <select value={editing.team} onChange={(e) => setEditing({ ...editing, team: e.target.value as TeamSide })}>
-              <option value="home">Hawks</option>
-              <option value="away">Lions</option>
-            </select>
-          </Field>
-        </SideDrawer>
-      ) : null}
-
-      {photoFor ? (
-        <PhotoCropDialog
-          player={photoFor}
-          teamLabel={photoFor.team === "home" ? "Hawks" : "Lions"}
-          onCancel={() => setPhotoFor(null)}
-          onSave={(dataUrl) => {
-            dispatch({ type: "rosterPhoto", id: photoFor.id, photoDataUrl: dataUrl });
-            announce(`Photo saved for ${photoFor.name.replace(/\.$/, "")}. Publish the roster to show it to fans.`);
-            setPhotoFor(null);
+      {card ? (
+        <PlayerCard
+          key={card.player.id}
+          player={card.player}
+          roster={state.rosters[card.player.team]}
+          list={card.isNew ? [] : rows}
+          branding={state.branding}
+          teamLabel={card.player.team === "home" ? state.branding.mascot : "Lions"}
+          canEdit={canEdit}
+          isNew={card.isNew}
+          openPhotoPicker={card.pickPhoto}
+          onClose={closeCard}
+          onStep={(id) => {
+            const next = rows.find((p) => p.id === id);
+            if (next) setCard({ player: next, isNew: false, pickPhoto: false });
+          }}
+          onSave={(player, stayOpen) => {
+            dispatch({ type: "rosterSavePlayer", player });
+            const live = player.status === "published" && state.rosters.publishStatus === "published";
+            announce(live ? `Saved ${sentenceName(player.name)}. The fan program is updated.` : `Saved ${sentenceName(player.name)}. Publish the roster to show changes to fans.`);
+            if (!stayOpen) closeCard();
           }}
           onRemove={() => {
             const before = state;
-            dispatch({ type: "rosterPhoto", id: photoFor.id, photoDataUrl: null });
-            announce(`Removed ${photoFor.name}'s photo. Their initials will appear on the roster instead.`, before);
-            setPhotoFor(null);
+            dispatch({ type: "rosterHide", id: card.player.id, hidden: true });
+            announce(`Removed ${card.player.name} from the roster. You can undo this right after.`, before);
+            closeCard();
           }}
         />
       ) : null}

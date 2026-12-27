@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
 import { AdCard } from "@/components/demo/AdCard";
+import { SchoolLogo } from "@/components/demo/SchoolLogo";
 import { ProgramNav } from "@/components/demo/ProgramNav";
 import { RosterBoard } from "@/components/demo/RosterBoard";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { businessName, sponsorCatalog, TODAY } from "@/lib/admin-demo";
 import { SPONSORS, type Sponsor } from "@/lib/demo-data";
-import { classLabel, fanPlayers, gameWhen, opponentLabel, type RosterPlayer } from "@/lib/game-day";
+import { classLabel, fanExtraLine, fanPlayers, gameWhen, opponentLabel, type RosterPlayer } from "@/lib/game-day";
 
 function Crest({ letter, away = false }: { letter: string; away?: boolean }) {
   return (
@@ -35,6 +35,7 @@ function toBoardPlayer(player: RosterPlayer) {
     grade: player.classYear === "Fr." ? 9 : player.classYear === "So." ? 10 : player.classYear === "Jr." ? 11 : 12,
     photo,
     classYear: classLabel(player.classYear),
+    extra: fanExtraLine(player),
   };
 }
 
@@ -43,12 +44,13 @@ function fanSponsors(state: ReturnType<typeof useAdmin>["state"]): Sponsor[] {
   return approved.map((info) => {
     const known = SPONSORS.find((s) => s.adminId === info.id);
     if (known) return known;
+    const tagline = info.tagline || info.offer;
     return {
       id: info.id,
       adminId: info.id,
       name: info.name || businessName(info.id, state),
-      tagline: info.tagline || info.category,
-      offer: info.offer,
+      tagline,
+      offer: info.tagline ? info.offer : undefined,
       siteLabel: info.site,
       accent: "#1b3653",
     };
@@ -69,9 +71,9 @@ export function FanProgram() {
       <main id="content" className="program-main">
         <header className="program-mast">
           <div className="program-lockup">
-            <Logo className="brand-mark" />
+            <SchoolLogo branding={state.branding} className="brand-mark" title={`${state.branding.schoolName} logo`} />
             <div>
-              <p className="program-school">Riverside High</p>
+              <p className="program-school">{state.branding.schoolName}</p>
               <h1 className="program-title">Game program</h1>
             </div>
           </div>
@@ -88,8 +90,8 @@ export function FanProgram() {
             <div className="matchup-teams">
               <div>
                 <Crest letter="H" />
-                <h3>Hawks</h3>
-                <p>Riverside High</p>
+                <h3>{state.branding.mascot}</h3>
+                <p>{state.branding.schoolName}</p>
                 <p>2–0</p>
               </div>
               <p className="matchup-vs">VS</p>

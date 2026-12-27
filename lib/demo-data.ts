@@ -17,6 +17,7 @@ export type Player = {
   /** Public path or in-browser data URL for a square headshot. */
   photo?: string;
   classYear?: string;
+  extra?: string;
 };
 
 /** Map the existing grade (9-12) to the class-year word shown on roster cards. */

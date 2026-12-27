@@ -13,10 +13,11 @@ import {
   type ProspectOwner,
   type ProspectStatus,
 } from "./prospects";
-import { isGameDayAction, reduceGameDay, seedGameDay, type GameDayAction, type GameDayState } from "./game-day";
+import { isGameDayAction, normalizePlayer, reduceGameDay, seedGameDay, type GameDayAction, type GameDayState, type InfoCard, type RosterPlayer } from "./game-day";
+import { DEFAULT_BRANDING, isBranding, normalizeBranding, type BrandingState } from "./branding";
 
-export const STORAGE_KEY = "sgs-admin-demo:v4";
-export const LEGACY_STORAGE_KEYS = ["sgs-admin-demo:v1", "sgs-admin-demo:v2", "sgs-admin-demo:v3"];
+export const STORAGE_KEY = "sgs-admin-demo:v5";
+export const LEGACY_STORAGE_KEYS = ["sgs-admin-demo:v1", "sgs-admin-demo:v2", "sgs-admin-demo:v3", "sgs-admin-demo:v4"];
 
 /** The demo's fixed "today": the Week 3 "Tonight" game in the sample program. */
 export const TODAY = "2026-09-18";
@@ -171,12 +172,25 @@ export type SponsorState = {
   decidedOn: string | null;
   /** Group confirmed by an admin in the checklist strip. */
   groupConfirmed: boolean;
+  /** Who approved this sponsor. Null until approval. */
+  approvedBy: RoleId | null;
+  /** Checklist snapshot recorded at approval. */
+  approvedChecks: boolean[] | null;
 };
 
 const ALL_OK = [true, true, true, true, true];
 
 function sp(tier: TierId | null, level: LevelId, decision: Decision, checks = ALL_OK, decidedOn: string | null = null): SponsorState {
-  return { tier, level, checks: [...checks], decision, decidedOn, groupConfirmed: false };
+  return {
+    tier,
+    level,
+    checks: [...checks],
+    decision,
+    decidedOn,
+    groupConfirmed: false,
+    approvedBy: decision === "approved" ? "school" : null,
+    approvedChecks: decision === "approved" ? [...checks] : null,
+  };
 }
 
 export type Claim = {
@@ -198,7 +212,7 @@ export type PayoutState = { status: PayoutStatus; date: string | null };
 export type ActivityItem = { text: string; when: string };
 
 export type DemoState = {
-  v: 3;
+  v: 4;
   role: RoleId;
   sponsors: Record<string, SponsorState>;
   claims: Claim[];
@@ -211,7 +225,7 @@ export type DemoState = {
 
 export function seedState(): DemoState {
   return {
-    v: 3,
+    v: 4,
     role: "sixthgear",
     sponsors: {
       summit: sp("gold", "varsity", "waiting", [true, true, true, true, false]),
@@ -380,6 +394,10 @@ export function canEditSchedule(role: RoleId): boolean {
 }
 
 export function canEditRosters(role: RoleId): boolean {
+  return role === "school" || role === "boosters" || role === "sixthgear";
+}
+
+export function canEditBranding(role: RoleId): boolean {
   return role === "school" || role === "sixthgear";
 }
 
@@ -470,9 +488,15 @@ export function reducer(state: DemoState, action: Action): DemoState {
     case "decide": {
       const cur = state.sponsors[action.id];
       if (!cur) return state;
-      if (action.decision === "approved" && !cur.tier) return state;
+      if (action.decision === "approved" && (!cur.tier || adChecksPassed(cur) < AD_CHECKS.length)) return state;
       const decidedOn = action.decision === "waiting" ? null : TODAY;
-      const next = { ...cur, decision: action.decision, decidedOn };
+      const next = {
+        ...cur,
+        decision: action.decision,
+        decidedOn,
+        approvedBy: action.decision === "approved" ? state.role : null,
+        approvedChecks: action.decision === "approved" ? [...cur.checks] : null,
+      };
       const name = businessName(action.id, state);
       const text =
         action.decision === "approved"
@@ -622,7 +646,7 @@ function applyProspectPatch(state: DemoState, id: string, patch: Partial<Prospec
       }
       sponsors = {
         ...sponsors,
-        [draftId]: { tier: null, level: "all", checks: [false, false, false, false, false], decision: "waiting", decidedOn: null, groupConfirmed: false },
+        [draftId]: { tier: null, level: "all", checks: [false, false, false, false, false], decision: "waiting", decidedOn: null, groupConfirmed: false, approvedBy: null, approvedChecks: null },
       };
       const existing = claims.find((c) => c.id === draftId);
       const fresh: Claim = { id: draftId, group: owner.group, status: "pitched", claimedOn: TODAY, releasedOn: null };
@@ -675,8 +699,34 @@ function isSponsorState(value: unknown): value is SponsorState {
     value.checks.length === AD_CHECKS.length &&
     value.checks.every((check) => typeof check === "boolean") &&
     (value.decidedOn === null || isString(value.decidedOn)) &&
-    typeof value.groupConfirmed === "boolean"
+    typeof value.groupConfirmed === "boolean" &&
+    (value.approvedBy === undefined || value.approvedBy === null || value.approvedBy === "school" || value.approvedBy === "boosters" || value.approvedBy === "cheer" || value.approvedBy === "sixthgear") &&
+    (value.approvedChecks === undefined ||
+      value.approvedChecks === null ||
+      (Array.isArray(value.approvedChecks) && value.approvedChecks.length === AD_CHECKS.length && value.approvedChecks.every((check) => typeof check === "boolean")))
   );
+}
+
+function normalizeSponsor(value: SponsorState): SponsorState {
+  if (value.decision !== "approved") return { ...value, approvedBy: value.approvedBy ?? null, approvedChecks: value.approvedChecks ?? null };
+  return {
+    ...value,
+    approvedBy: value.approvedBy ?? "school",
+    approvedChecks: value.approvedChecks ?? [...value.checks],
+  };
+}
+
+function mergeGameDayInfo(saved: InfoCard[], seed: InfoCard[]): InfoCard[] {
+  return seed.map((card) => {
+    const current = saved.find((c) => c.id === card.id);
+    if (!current) return card;
+    const byId = new Map(current.fields.map((field) => [field.id, field]));
+    const fields = card.fields.map((field) => byId.get(field.id) ?? { ...field });
+    for (const field of current.fields) {
+      if (!fields.some((item) => item.id === field.id)) fields.push(field);
+    }
+    return { ...current, fields };
+  });
 }
 
 function isClaim(value: unknown): value is Claim {
@@ -718,8 +768,8 @@ function isGame(value: unknown): boolean {
 
 function isPlayer(value: unknown): boolean {
   if (!isRecord(value)) return false;
-  const classOk = value.classYear === "Fr." || value.classYear === "So." || value.classYear === "Jr." || value.classYear === "Sr.";
-  const statusOk = value.status === "published" || value.status === "draft" || value.status === "hidden";
+  const classOk = value.classYear === "" || value.classYear === "Fr." || value.classYear === "So." || value.classYear === "Jr." || value.classYear === "Sr.";
+  const statusOk = value.status === "published" || value.status === "reviewed" || value.status === "draft" || value.status === "hidden";
   const sourceOk = value.source === "seed" || value.source === "staff" || value.source === "csv";
   return (
     isString(value.id) &&
@@ -732,8 +782,17 @@ function isPlayer(value: unknown): boolean {
     sourceOk &&
     (value.photo === undefined || isString(value.photo)) &&
     (value.photoDataUrl === undefined || value.photoDataUrl === null || isString(value.photoDataUrl)) &&
-    (value.hidePhoto === undefined || typeof value.hidePhoto === "boolean")
+    (value.hidePhoto === undefined || typeof value.hidePhoto === "boolean") &&
+    (value.firstName === undefined || isString(value.firstName)) &&
+    (value.lastName === undefined || isString(value.lastName)) &&
+    (value.height === undefined || isString(value.height)) &&
+    (value.funFact === undefined || isString(value.funFact))
   );
+}
+
+function normalizePlayers(list: unknown): RosterPlayer[] | null {
+  if (!Array.isArray(list) || !list.every(isPlayer)) return null;
+  return (list as RosterPlayer[]).map((p) => normalizePlayer(p));
 }
 
 function isRemoval(value: unknown): boolean {
@@ -775,6 +834,25 @@ function isMenuItem(value: unknown): boolean {
   );
 }
 
+function readSavedBranding(value: unknown): BrandingState {
+  if (isBranding(value)) return normalizeBranding(value);
+  if (!value || typeof value !== "object") return { ...DEFAULT_BRANDING };
+  const raw = value as Record<string, unknown>;
+  const candidate = {
+    schoolName: typeof raw.schoolName === "string" ? raw.schoolName : DEFAULT_BRANDING.schoolName,
+    mascot: typeof raw.mascot === "string" ? raw.mascot : DEFAULT_BRANDING.mascot,
+    primary: typeof raw.primary === "string" ? raw.primary : DEFAULT_BRANDING.primary,
+    accent: typeof raw.accent === "string" ? raw.accent : DEFAULT_BRANDING.accent,
+    logoDataUrl: typeof raw.logoDataUrl === "string" || raw.logoDataUrl === null ? raw.logoDataUrl : DEFAULT_BRANDING.logoDataUrl,
+    logoFileName: typeof raw.logoFileName === "string" ? raw.logoFileName : DEFAULT_BRANDING.logoFileName,
+    logoFit: raw.logoFit === "fill" ? "fill" : "fit",
+  } satisfies BrandingState;
+  if (typeof raw.schoolName !== "string" || typeof raw.mascot !== "string" || typeof raw.primary !== "string" || typeof raw.accent !== "string") {
+    return { ...DEFAULT_BRANDING };
+  }
+  return normalizeBranding(candidate);
+}
+
 function isInfoCard(value: unknown): boolean {
   if (!isRecord(value) || !isString(value.id) || !isString(value.title) || !Array.isArray(value.fields)) return false;
   return value.fields.every((field) => isRecord(field) && isString(field.id) && isString(field.label) && isString(field.value) && typeof field.show === "boolean");
@@ -786,17 +864,23 @@ export function parseSaved(raw: string | null): DemoState | null {
   try {
     const data = JSON.parse(raw) as Partial<DemoState>;
     const seed = seedState();
-    if (data.v !== 3 || !isRecord(data.sponsors) || !Array.isArray(data.claims) || !isRecord(data.payouts) || !Array.isArray(data.activity)) return null;
+    if (data.v !== 4 || !isRecord(data.sponsors) || !Array.isArray(data.claims) || !isRecord(data.payouts) || !Array.isArray(data.activity)) return null;
     if (!Array.isArray(data.schedule) || !data.schedule.every(isGame) || typeof data.scheduleImportedLate !== "boolean") return null;
-    if (!isRecord(data.rosters) || !Array.isArray(data.rosters.home) || !data.rosters.home.every(isPlayer) || !Array.isArray(data.rosters.away) || !data.rosters.away.every(isPlayer)) return null;
-    if (!Array.isArray(data.rosters.publishedHome) || !data.rosters.publishedHome.every(isPlayer) || !Array.isArray(data.rosters.publishedAway) || !data.rosters.publishedAway.every(isPlayer)) return null;
+    if (!isRecord(data.rosters)) return null;
+    const home = normalizePlayers(data.rosters.home);
+    const away = normalizePlayers(data.rosters.away);
+    const publishedHome = normalizePlayers(data.rosters.publishedHome);
+    const publishedAway = normalizePlayers(data.rosters.publishedAway);
+    if (!home || !away || !publishedHome || !publishedAway) return null;
     if (data.rosters.publishStatus !== "draft" && data.rosters.publishStatus !== "reviewed" && data.rosters.publishStatus !== "published") return null;
     if (data.rosters.publishedOn !== null && !isString(data.rosters.publishedOn)) return null;
     if (!Array.isArray(data.rosters.removalRequests) || !data.rosters.removalRequests.every(isRemoval)) return null;
     if (!isRecord(data.concessions) || !Array.isArray(data.concessions.stands) || !data.concessions.stands.every(isStand) || !Array.isArray(data.concessions.menu) || !data.concessions.menu.every(isMenuItem)) return null;
     if (!Array.isArray(data.gameDayInfo) || !data.gameDayInfo.every(isInfoCard)) return null;
+    const branding = readSavedBranding(data.branding);
     if (!data.claims.every(isClaim) || !data.activity.every(isActivity)) return null;
     if (!Object.values(data.payouts).every(isPayout) || !Object.values(data.sponsors).every(isSponsorState)) return null;
+    const sponsors = Object.fromEntries(Object.entries(data.sponsors).map(([id, value]) => [id, normalizeSponsor(value as SponsorState)]));
     if (!isRecord(data.prospects) || !Array.isArray(data.prospectSponsors) || !data.prospectSponsors.every(isSavedSponsorInfo)) return null;
     if (!ROLES.some((r) => r.id === data.role)) return null;
     for (const id of Object.keys(seed.sponsors)) {
@@ -808,7 +892,15 @@ export function parseSaved(raw: string | null): DemoState | null {
       if (!p || !isProspectStatus(p.status) || !isProspectCategory(p.category) || typeof p.distance_miles !== "number") return null;
       prospects[id] = { ...seed.prospects[id], ...p, owner: parseOwner(p.owner) };
     }
-    return { ...(data as DemoState), prospects, prospectSponsors: data.prospectSponsors };
+    return {
+      ...(data as DemoState),
+      prospects,
+      prospectSponsors: data.prospectSponsors,
+      branding,
+      sponsors,
+      gameDayInfo: mergeGameDayInfo(data.gameDayInfo as InfoCard[], seed.gameDayInfo),
+      rosters: { ...data.rosters, home, away, publishedHome, publishedAway },
+    };
   } catch {
     return null;
   }

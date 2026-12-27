@@ -7,7 +7,9 @@ import { Logo } from "@/components/Logo";
 import { demoIsDirty, useAdmin } from "./AdminProvider";
 import { ConfirmDialog } from "./AdminDialogs";
 import { ROLES, TODAY, expiringClaims, longDate, waitingSponsors } from "@/lib/admin-demo";
+import { adminHeaderName } from "@/lib/branding";
 import { needsReviewGames, pendingRemovals, rosterBadgeCount } from "@/lib/game-day";
+import { SchoolLogo } from "@/components/demo/SchoolLogo";
 
 type NavItem = { href: string; label: string; badge?: number; match?: "exact" | "claims" | "sponsors" };
 
@@ -66,6 +68,10 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
         { href: "/demo/admin/sponsors?tab=claims", label: "Selling groups & claims", badge: expiring, match: "claims" },
         { href: "/demo/admin/payouts", label: "Payouts" },
       ],
+    },
+    {
+      label: "Settings",
+      items: [{ href: "/demo/admin/settings/branding", label: "School branding" }],
     },
   ];
 
@@ -133,7 +139,8 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
         </Link>
         <span className="a-admin-tag">Admin</span>
         <span className="a-school">
-          Riverside High Hawks · Football · Fall 2026 <span className="a-sample a-sample-on-dark">sample school</span>
+          <SchoolLogo branding={state.branding} className="a-school-logo" />
+          {adminHeaderName(state.branding)} · Football · Fall 2026 <span className="a-sample a-sample-on-dark">sample school</span>
         </span>
         <div className="a-role">
           <span className="a-role-label" id="role-label">
@@ -179,7 +186,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <div className="a-ctx">
-            <strong>Riverside High Hawks</strong>
+            <strong>{adminHeaderName(state.branding)}</strong>
             Football · Fall 2026 season
             <br />
             Fictional school for the demo
@@ -204,7 +211,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
       {confirmReset ? (
         <ConfirmDialog
           title="Reset the demo?"
-          body="This clears schedule, roster, photo, concession, and sponsor edits stored in this browser."
+          body="This clears schedule, roster, photo, branding, concession, and sponsor edits stored in this browser."
           confirmLabel="Reset demo"
           danger
           onCancel={() => setConfirmReset(false)}

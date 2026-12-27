@@ -30,7 +30,7 @@ export function ProspectMap({
   onSelect: (id: string) => void;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const [hitRadius, setHitRadius] = useState(22);
+  const [hitRadius, setHitRadius] = useState(24);
   const px = scaleFor(radius);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function ProspectMap({
     if (!svg) return;
     const measure = () => {
       const width = svg.getBoundingClientRect().width || 640;
-      setHitRadius(Math.max(22, (22 * 640) / width));
+      setHitRadius(Math.max(24, (24 * 640) / width));
     };
     measure();
     const observer = new ResizeObserver(measure);
