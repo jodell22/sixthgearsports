@@ -39,11 +39,11 @@ export function RosterBoard({
       <ul className="roster-list">
         {players.map((player) => (
           <li key={`${side}-${player.number}`}>
-            <PlayerPhoto player={player} team={side} />
+            <PlayerPhoto player={player} />
             <span className="roster-num">{player.number}</span>
             <span className="roster-name">
               {player.name}
-              <span>{gradeLabel(player.grade)}</span>
+              <span>{player.classYear ?? gradeLabel(player.grade)}</span>
             </span>
             <span className="roster-pos">{player.position}</span>
           </li>

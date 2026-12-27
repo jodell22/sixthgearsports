@@ -1,33 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
-import { useAdmin } from "./AdminProvider";
+import { demoIsDirty, useAdmin } from "./AdminProvider";
+import { ConfirmDialog } from "./AdminDialogs";
 import { ROLES, TODAY, expiringClaims, longDate, waitingSponsors } from "@/lib/admin-demo";
+import { needsReviewGames, pendingRemovals, rosterBadgeCount } from "@/lib/game-day";
 
-type NavItem = { href: string; label: string; badge?: number; preview?: boolean };
+type NavItem = { href: string; label: string; badge?: number; match?: "exact" | "claims" | "sponsors" };
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<div className="adm" />}>
+      <AdminShellInner>{children}</AdminShellInner>
+    </Suspense>
+  );
+}
+
+function AdminShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
-  const { state, dispatch, resetDemo, notice } = useAdmin();
+  const search = useSearchParams();
+  const claimsTab = pathname === "/demo/admin/sponsors" && search.get("tab") === "claims";
+  const { state, dispatch, resetDemo, notice, undoNotice } = useAdmin();
   const navRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const waiting = waitingSponsors(state).length;
   const expiring = expiringClaims(state).length;
-  const todoCount = [waiting, expiring].filter((n) => n > 0).length;
+  const reviewGames = needsReviewGames(state.schedule).length;
+  const rosterBadge = rosterBadgeCount(state.rosters);
+  const todoCount = [waiting, expiring, reviewGames, pendingRemovals(state.rosters).length].filter((n) => n > 0).length;
 
-  const nav: NavItem[] = [
-    { href: "/demo/admin", label: "Overview", badge: todoCount },
-    { href: "/demo/admin/rosters", label: "Rosters & schedules", preview: true },
-    { href: "/demo/admin/removals", label: "Removal requests", preview: true },
-    { href: "/demo/admin/sponsors", label: "Sponsor queue", badge: waiting },
-    { href: "/demo/admin/prospects", label: "Prospects" },
-    { href: "/demo/admin/tiers", label: "Sponsor tiers", preview: true },
-    { href: "/demo/admin/sponsors#claims", label: "Selling groups & claims", badge: expiring },
-    { href: "/demo/admin/payouts", label: "Payouts" },
+  const groups: { label: string; items: NavItem[] }[] = [
+    { label: "Home", items: [{ href: "/demo/admin", label: "Overview", badge: todoCount, match: "exact" }] },
+    {
+      label: "Game Day",
+      items: [
+        { href: "/demo/admin/schedule", label: "Schedule", badge: reviewGames },
+        { href: "/demo/admin/rosters", label: "Rosters", badge: rosterBadge },
+        { href: "/demo/admin/concessions", label: "Concessions" },
+        { href: "/demo/admin/game-day-info", label: "Game Day Info" },
+      ],
+    },
+    {
+      label: "Sponsors & Revenue",
+      items: [
+        { href: "/demo/admin/sponsors", label: "Sponsor queue", badge: waiting, match: "sponsors" },
+        { href: "/demo/admin/prospects", label: "Prospects" },
+        { href: "/demo/admin/sponsors?tab=claims", label: "Selling groups & claims", badge: expiring, match: "claims" },
+        { href: "/demo/admin/payouts", label: "Payouts" },
+      ],
+    },
   ];
 
   useEffect(() => {
@@ -46,14 +72,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         sideEl.classList.remove("is-scrolled");
         return;
       }
-      let el = navEl.querySelector<HTMLElement>("a.on");
-      if (!el) {
-        el =
-          Array.from(navEl.querySelectorAll<HTMLAnchorElement>("a")).find((link) => {
-            const path = (link.getAttribute("href") ?? "").split("#")[0];
-            return path === pathname;
-          }) ?? null;
-      }
+      const el = navEl.querySelector<HTMLElement>("a.on");
       if (el) {
         const navRect = navEl.getBoundingClientRect();
         const elRect = el.getBoundingClientRect();
@@ -74,7 +93,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       window.removeEventListener("resize", centerActive);
       navEl.removeEventListener("scroll", syncFade);
     };
-  }, [pathname]);
+  }, [pathname, claimsTab]);
+
+  function isOn(item: NavItem) {
+    if (item.match === "claims") return claimsTab;
+    if (item.match === "sponsors") return pathname === "/demo/admin/sponsors" && !claimsTab;
+    if (item.match === "exact" || item.href === "/demo/admin") return pathname === "/demo/admin";
+    return pathname === item.href || pathname.startsWith(item.href + "/");
+  }
+
+  function requestReset() {
+    if (demoIsDirty(state)) setConfirmReset(true);
+    else resetDemo();
+  }
 
   return (
     <div className="adm">
@@ -109,25 +140,30 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             ))}
           </div>
         </div>
-        <button type="button" className="a-reset" onClick={resetDemo}>
+        <Link className="a-preview-fan" href="/demo">
+          Preview fan program ↗
+        </Link>
+        <button type="button" className="a-reset" onClick={requestReset}>
           Reset demo
         </button>
       </header>
       <div className="a-shell">
         <aside className="a-side" ref={sideRef}>
-          <p className="a-nav-h">Admin</p>
           <nav aria-label="Admin sections" ref={navRef}>
-            {nav.map((item) => {
-              const path = item.href.split("#")[0];
-              const on = !item.href.includes("#") && (pathname === path || (path !== "/demo/admin" && pathname.startsWith(path + "/")));
-              return (
-                <Link key={item.href} href={item.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
-                  {item.label}
-                  {item.preview ? <span className="a-preview">Preview</span> : null}
-                  {item.badge ? <span className="n">{item.badge}</span> : null}
-                </Link>
-              );
-            })}
+            {groups.map((group) => (
+              <div key={group.label} className="a-nav-group">
+                <p className="a-nav-h">{group.label}</p>
+                {group.items.map((item) => {
+                  const on = isOn(item);
+                  return (
+                    <Link key={item.href} href={item.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
+                      {item.label}
+                      {item.badge ? <span className="n">{item.badge}</span> : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
           <div className="a-ctx">
             <strong>Riverside High Hawks</strong>
@@ -139,6 +175,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <main className="a-main" id="content" tabIndex={-1}>
           <p className="a-notice" role="status" aria-live="polite">
             {notice}
+            {undoNotice ? (
+              <button type="button" className="a-btn sm" onClick={undoNotice}>
+                Undo
+              </button>
+            ) : null}
           </p>
           {children}
           <div className="a-foot">
@@ -147,6 +188,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </main>
       </div>
+      {confirmReset ? (
+        <ConfirmDialog
+          title="Reset the demo?"
+          body="This clears schedule, roster, photo, concession, and sponsor edits stored in this browser."
+          confirmLabel="Reset demo"
+          danger
+          onCancel={() => setConfirmReset(false)}
+          onConfirm={() => {
+            setConfirmReset(false);
+            resetDemo();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

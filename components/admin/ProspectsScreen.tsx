@@ -194,7 +194,23 @@ export function ProspectsScreen() {
             <span className="a-m">{visible.length} shown · open first, then category fit, then closer</span>
           </div>
           {visible.length === 0 ? (
-            <p className="a-m">No prospects match these filters.</p>
+            <div className="a-empty">
+              <p className="a-b">No prospects match these filters.</p>
+              <p className="a-m">Clear search, status, and category filters to see the call list again.</p>
+              <button
+                type="button"
+                className="a-btn pri"
+                onClick={() => {
+                  setRadius(DEFAULT_RADIUS);
+                  setCategories([...PROSPECT_CATEGORIES]);
+                  setStatusFilter("all");
+                  setQuery("");
+                  setHideClosed(false);
+                }}
+              >
+                Reset filters
+              </button>
+            </div>
           ) : (
             <ul className="a-prows">
               {visible.map((p) => (

@@ -13,8 +13,9 @@ import {
   type ProspectOwner,
   type ProspectStatus,
 } from "./prospects";
+import { isGameDayAction, reduceGameDay, seedGameDay, type GameDayAction, type GameDayState } from "./game-day";
 
-export const STORAGE_KEY = "sgs-admin-demo:v3";
+export const STORAGE_KEY = "sgs-admin-demo:v4";
 
 /** The demo's fixed "today": the Week 3 "Tonight" game in the sample program. */
 export const TODAY = "2026-09-18";
@@ -192,7 +193,7 @@ export type PayoutState = { status: PayoutStatus; date: string | null };
 export type ActivityItem = { text: string; when: string };
 
 export type DemoState = {
-  v: 2;
+  v: 3;
   role: RoleId;
   sponsors: Record<string, SponsorState>;
   claims: Claim[];
@@ -201,11 +202,11 @@ export type DemoState = {
   prospects: Record<string, Prospect>;
   /** Pending-sponsor drafts created when a prospect is marked onboarded. */
   prospectSponsors: SponsorInfo[];
-};
+} & GameDayState;
 
 export function seedState(): DemoState {
   return {
-    v: 2,
+    v: 3,
     role: "sixthgear",
     sponsors: {
       summit: sp("gold", "varsity", "waiting", [true, true, true, true, false]),
@@ -248,6 +249,7 @@ export function seedState(): DemoState {
     ],
     prospects: seedProspects(),
     prospectSponsors: [],
+    ...seedGameDay(),
   };
 }
 
@@ -368,6 +370,22 @@ export function canWorkProspects(role: RoleId): boolean {
   return role !== "school";
 }
 
+export function canEditSchedule(role: RoleId): boolean {
+  return role === "school" || role === "sixthgear";
+}
+
+export function canEditRosters(role: RoleId): boolean {
+  return role === "school" || role === "sixthgear";
+}
+
+export function canEditConcessions(role: RoleId): boolean {
+  return role === "school" || role === "boosters" || role === "sixthgear";
+}
+
+export function canEditGameDayInfo(role: RoleId): boolean {
+  return role === "school" || role === "boosters" || role === "sixthgear";
+}
+
 export function canEditProspect(role: RoleId, prospect: Prospect): boolean {
   if (!canWorkProspects(role)) return false;
   if (role === "sixthgear") return true;
@@ -402,13 +420,19 @@ export type Action =
   | { type: "release"; id: string }
   | { type: "advancePayout"; id: string }
   | { type: "prospectClaim"; id: string; group: GroupId; name?: string }
-  | { type: "prospectUpdate"; id: string; status?: ProspectStatus; notes?: string; owner?: ProspectOwner | null };
+  | { type: "prospectUpdate"; id: string; status?: ProspectStatus; notes?: string; owner?: ProspectOwner | null }
+  | GameDayAction;
 
 function log(state: DemoState, text: string): ActivityItem[] {
   return [{ text, when: "Today" }, ...state.activity].slice(0, 20);
 }
 
 export function reducer(state: DemoState, action: Action): DemoState {
+  if (isGameDayAction(action)) {
+    const next = reduceGameDay(state, action, TODAY);
+    if (!next) return state;
+    return { ...state, ...next.state, activity: log(state, next.text) };
+  }
   switch (action.type) {
     case "load":
       return action.state;
@@ -520,6 +544,8 @@ export function reducer(state: DemoState, action: Action): DemoState {
           : `${prospect.name} updated`;
       return applyProspectPatch(state, action.id, patch, label);
     }
+    default:
+      return state;
   }
 }
 
@@ -629,7 +655,8 @@ export function parseSaved(raw: string | null): DemoState | null {
   try {
     const data = JSON.parse(raw) as Partial<DemoState>;
     const seed = seedState();
-    if (data.v !== 2 || !data.sponsors || !Array.isArray(data.claims) || !data.payouts || !Array.isArray(data.activity)) return null;
+    if (data.v !== 3 || !data.sponsors || !Array.isArray(data.claims) || !data.payouts || !Array.isArray(data.activity)) return null;
+    if (!Array.isArray(data.schedule) || !data.rosters || !Array.isArray(data.rosters.home) || !Array.isArray(data.rosters.away) || !data.concessions || !Array.isArray(data.concessions.stands) || !Array.isArray(data.concessions.menu) || !Array.isArray(data.gameDayInfo)) return null;
     if (!data.prospects || !Array.isArray(data.prospectSponsors)) return null;
     if (!ROLES.some((r) => r.id === data.role)) return null;
     for (const id of Object.keys(seed.sponsors)) {

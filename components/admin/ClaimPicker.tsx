@@ -9,12 +9,13 @@ import { useAdmin } from "./AdminProvider";
  * School and Sixth Gear views pick which group the claim is for.
  */
 export function ClaimPicker({ businessId, label }: { businessId: string; label: string }) {
-  const { state, dispatch } = useAdmin();
+  const { state, dispatch, announce } = useAdmin();
   const [open, setOpen] = useState(false);
   const own = roleGroup(state.role);
 
   function claim(group: GroupId) {
     dispatch({ type: "claim", id: businessId, group });
+    announce(`${GROUPS[group].short} claimed this business.`);
     setOpen(false);
   }
 

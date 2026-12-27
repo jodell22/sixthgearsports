@@ -234,7 +234,7 @@ export function SponsorInterestForm() {
       </div>
 
       <button type="submit" className="button">
-        Send a note
+        Send a note (opens your email app)
       </button>
     </form>
   );

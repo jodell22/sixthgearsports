@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FanSwitcher } from "@/components/demo/FanSwitcher";
 import "./demo.css";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
     <div className="demo-stage">
       <div className="demo-column">
         <p className="demo-banner">Sample program — demo only.</p>
+        <FanSwitcher />
         {children}
       </div>
     </div>
