@@ -299,6 +299,73 @@ export function isBranding(value: unknown): value is BrandingState {
   );
 }
 
+export function isSvgLogoDataUrl(value: string): boolean {
+  return /^data:image\/svg\+xml/i.test(value);
+}
+
+export function rasterizeLogo(src: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (typeof Image === "undefined") {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const width = img.naturalWidth || 512;
+      const height = img.naturalHeight || 512;
+      if (!img.naturalWidth || !img.naturalHeight) {
+        resolve(null);
+        return;
+      }
+      const scale = Math.min(1, 512 / Math.max(width, height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      try {
+        resolve(canvas.toDataURL("image/webp", 0.86));
+      } catch {
+        resolve(canvas.toDataURL("image/png"));
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+export function decodeLogo(src: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof Image === "undefined") {
+      resolve(false);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => resolve(Boolean(img.naturalWidth && img.naturalHeight));
+    img.onerror = () => resolve(false);
+    img.src = src;
+  });
+}
+
+/** Rasterize a saved SVG logo, or drop a data URL that will not decode. */
+export async function prepareSavedLogo(branding: BrandingState): Promise<BrandingState> {
+  const src = branding.logoDataUrl;
+  if (!src) return branding;
+  if (isSvgLogoDataUrl(src)) {
+    const raster = await rasterizeLogo(src);
+    if (!raster || !isSafeLogoDataUrl(raster)) return { ...branding, logoDataUrl: "", logoFileName: "" };
+    return { ...branding, logoDataUrl: raster, logoFileName: branding.logoFileName.replace(/\.svg$/i, ".webp") || "logo.webp" };
+  }
+  const ok = await decodeLogo(src);
+  if (!ok) return { ...branding, logoDataUrl: "", logoFileName: "" };
+  return branding;
+}
+
 export function brandingEquals(a: BrandingState, b: BrandingState): boolean {
   return (
     a.schoolName === b.schoolName &&

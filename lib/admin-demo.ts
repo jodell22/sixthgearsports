@@ -488,7 +488,7 @@ export function reducer(state: DemoState, action: Action): DemoState {
     case "decide": {
       const cur = state.sponsors[action.id];
       if (!cur) return state;
-      if (action.decision === "approved" && (!cur.tier || adChecksPassed(cur) < AD_CHECKS.length)) return state;
+      if (action.decision === "approved" && (!isAdminRole(state.role) || !cur.tier || adChecksPassed(cur) < AD_CHECKS.length)) return state;
       const decidedOn = action.decision === "waiting" ? null : TODAY;
       const next = {
         ...cur,
@@ -707,12 +707,22 @@ function isSponsorState(value: unknown): value is SponsorState {
   );
 }
 
+function approvalChecksFailed(checks: boolean[] | null | undefined): boolean {
+  if (!checks || checks.length !== AD_CHECKS.length) return true;
+  return checks.some((check) => check !== true);
+}
+
 function normalizeSponsor(value: SponsorState): SponsorState {
   if (value.decision !== "approved") return { ...value, approvedBy: value.approvedBy ?? null, approvedChecks: value.approvedChecks ?? null };
+  const approvedChecks = value.approvedChecks ?? [...value.checks];
+  const approvedBy = value.approvedBy ?? "school";
+  if (!value.tier || approvalChecksFailed(approvedChecks) || approvalChecksFailed(value.checks) || !isAdminRole(approvedBy)) {
+    return { ...value, decision: "waiting", decidedOn: null, approvedBy: null, approvedChecks: null };
+  }
   return {
     ...value,
-    approvedBy: value.approvedBy ?? "school",
-    approvedChecks: value.approvedChecks ?? [...value.checks],
+    approvedBy,
+    approvedChecks,
   };
 }
 

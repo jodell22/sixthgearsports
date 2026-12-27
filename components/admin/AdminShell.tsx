@@ -27,10 +27,13 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [hashClaims, setHashClaims] = useState(false);
   const claimsTab = pathname === "/demo/admin/sponsors" && (search.get("tab") === "claims" || hashClaims);
-  const { state, dispatch, resetDemo, notice, noticeError, undoNotice } = useAdmin();
+  const { state, dispatch, resetDemo, notice, noticeError, undoNotice, leaveGuard } = useAdmin();
   const navRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [pendingLeave, setPendingLeave] = useState<string | null>(null);
+  const leaveGuardRef = useRef(leaveGuard);
+  leaveGuardRef.current = leaveGuard;
 
   useEffect(() => {
     const syncHash = () => {
@@ -126,6 +129,63 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
     else resetDemo();
   }
 
+  useEffect(() => {
+    if (!leaveGuard) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.history.pushState({ sgsLeaveGuard: true }, "", window.location.href);
+    const onPopState = () => {
+      if (!leaveGuardRef.current) return;
+      window.history.pushState({ sgsLeaveGuard: true }, "", window.location.href);
+      setPendingLeave("__back__");
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!leaveGuardRef.current) return;
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as HTMLElement | null)?.closest("a[href]");
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("#") || href.startsWith("mailto:")) return;
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash === window.location.hash) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setPendingLeave(`${url.pathname}${url.search}${url.hash}`);
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("popstate", onPopState);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("popstate", onPopState);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [leaveGuard]);
+
+  async function finishLeave(saveFirst: boolean) {
+    const guard = leaveGuardRef.current;
+    const target = pendingLeave;
+    if (!guard || !target) {
+      setPendingLeave(null);
+      return;
+    }
+    if (saveFirst) {
+      const ok = await guard.save();
+      if (!ok) {
+        setPendingLeave(null);
+        return;
+      }
+    } else {
+      guard.discard();
+    }
+    setPendingLeave(null);
+    if (target === "__back__") window.history.go(-2);
+    else router.push(target);
+  }
+
   return (
     <div className="adm">
       <p className="a-banner">Sample admin · demo only · all names and dollar amounts are fictional</p>
@@ -219,6 +279,19 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
             setConfirmReset(false);
             resetDemo();
           }}
+        />
+      ) : null}
+      {pendingLeave && leaveGuard ? (
+        <ConfirmDialog
+          title={leaveGuard.title}
+          body={leaveGuard.body}
+          cancelLabel="Keep editing"
+          confirmLabel="Discard changes"
+          saveLabel="Save"
+          danger
+          onCancel={() => setPendingLeave(null)}
+          onConfirm={() => void finishLeave(false)}
+          onSave={() => void finishLeave(true)}
         />
       ) : null}
     </div>

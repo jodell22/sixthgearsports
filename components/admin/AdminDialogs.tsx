@@ -7,23 +7,28 @@ export function ConfirmDialog({
   body,
   confirmLabel,
   cancelLabel = "Cancel",
+  saveLabel,
   danger,
   onCancel,
   onConfirm,
+  onSave,
 }: {
   title: string;
   body: string;
   confirmLabel: string;
   cancelLabel?: string;
+  saveLabel?: string;
   danger?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  onSave?: () => void;
 }) {
   const titleId = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
+  const saveRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    confirmRef.current?.focus();
+    (saveRef.current ?? confirmRef.current)?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCancel();
     };
@@ -43,6 +48,11 @@ export function ConfirmDialog({
           <button ref={confirmRef} type="button" className={`a-btn ${danger ? "danger" : "pri"}`} onClick={onConfirm}>
             {confirmLabel}
           </button>
+          {saveLabel && onSave ? (
+            <button ref={saveRef} type="button" className="a-btn pri" onClick={onSave}>
+              {saveLabel}
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

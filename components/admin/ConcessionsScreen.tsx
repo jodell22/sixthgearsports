@@ -353,9 +353,14 @@ export function ConcessionsScreen() {
           body="You changed this stand. If you leave now, those changes are lost."
           cancelLabel="Keep editing"
           confirmLabel="Discard changes"
+          saveLabel="Save"
           danger
           onCancel={() => setStandLeave(false)}
           onConfirm={closeStand}
+          onSave={() => {
+            setStandLeave(false);
+            saveStand();
+          }}
         />
       ) : null}
 

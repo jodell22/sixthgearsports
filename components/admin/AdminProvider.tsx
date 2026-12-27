@@ -2,7 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type MutableRefObject } from "react";
 import { LEGACY_STORAGE_KEYS, STORAGE_KEY, parseSaved, reducer, seedState, type Action, type DemoState } from "@/lib/admin-demo";
-import { applyBrandTokens, DEFAULT_BRANDING } from "@/lib/branding";
+import { applyBrandTokens, DEFAULT_BRANDING, prepareSavedLogo } from "@/lib/branding";
+
+export type LeaveGuard = {
+  title: string;
+  body: string;
+  save: () => boolean | Promise<boolean>;
+  discard: () => void;
+};
 
 type Ctx = {
   state: DemoState;
@@ -18,6 +25,8 @@ type Ctx = {
   noticeError: boolean;
   undoNotice: (() => void) | null;
   announce: (text: string, undoState?: DemoState) => void;
+  leaveGuard: LeaveGuard | null;
+  setLeaveGuard: (guard: LeaveGuard | null) => void;
 };
 
 const AdminContext = createContext<Ctx | null>(null);
@@ -52,16 +61,35 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [resetSeq, setResetSeq] = useState(0);
   const resetSeqRef = useRef(0);
   const quotaWarned = useRef(false);
+  const [leaveGuard, setLeaveGuard] = useState<LeaveGuard | null>(null);
 
   // Read saved demo state once, after hydration, so the server HTML matches the first client render.
   useEffect(() => {
-    try {
-      const saved = parseSaved(window.localStorage.getItem(STORAGE_KEY));
-      if (saved) dispatch({ type: "load", state: saved });
-    } catch {
-      // Storage can be blocked (private mode). The demo still works for this page view.
-    }
-    setReady(true);
+    let cancelled = false;
+    (async () => {
+      try {
+        let raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const legacy = window.localStorage.getItem("sgs-admin-demo:v4");
+          const migrated = parseSaved(legacy);
+          if (migrated) {
+            raw = JSON.stringify(migrated);
+            window.localStorage.setItem(STORAGE_KEY, raw);
+          }
+        }
+        const saved = parseSaved(raw);
+        if (saved) {
+          const branding = await prepareSavedLogo(saved.branding);
+          if (!cancelled) dispatch({ type: "load", state: { ...saved, branding } });
+        }
+      } catch {
+        // Storage can be blocked (private mode). The demo still works for this page view.
+      }
+      if (!cancelled) setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Another tab (fan program or admin) may have saved. Stay in sync without a server.
@@ -69,7 +97,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY) return;
       const saved = parseSaved(event.newValue);
-      if (saved) dispatch({ type: "load", state: saved });
+      if (!saved) return;
+      void prepareSavedLogo(saved.branding).then((branding) => dispatch({ type: "load", state: { ...saved, branding } }));
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -142,7 +171,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AdminContext.Provider
-      value={{ state, dispatch, ready, resetDemo, resetSeq, resetSeqRef, notice, noticeError, undoNotice: undoState ? undoNotice : null, announce }}
+      value={{ state, dispatch, ready, resetDemo, resetSeq, resetSeqRef, notice, noticeError, undoNotice: undoState ? undoNotice : null, announce, leaveGuard, setLeaveGuard }}
     >
       {children}
     </AdminContext.Provider>

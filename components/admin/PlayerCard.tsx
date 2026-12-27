@@ -18,6 +18,7 @@ import {
   type RosterPlayer,
 } from "@/lib/game-day";
 import { ConfirmDialog } from "./AdminDialogs";
+import { useAdmin } from "./AdminProvider";
 import { SchoolLogo, LogoWatermark } from "@/components/demo/SchoolLogo";
 
 const MIN_ZOOM = 1;
@@ -66,7 +67,11 @@ export function PlayerCard({
   onRemove: () => void;
   onStep: (id: string) => void;
 }) {
+  const { setLeaveGuard } = useAdmin();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const saveRef = useRef<(after?: () => void) => boolean>(() => false);
+  const closeCardRef = useRef(onClose);
+  closeCardRef.current = onClose;
   const closeRef = useRef<HTMLButtonElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const addPhotoRef = useRef<HTMLButtonElement>(null);
@@ -367,6 +372,25 @@ export function PlayerCard({
     }, 180);
     return true;
   }
+  saveRef.current = save;
+
+  useEffect(() => {
+    if (!dirty || !canEdit) {
+      setLeaveGuard(null);
+      return;
+    }
+    setLeaveGuard({
+      title: `Save changes to ${displayName}?`,
+      body: `You changed the ${changedFields().join(" and ") || "player card"}. If you leave now, those changes are lost.`,
+      save: () =>
+        new Promise<boolean>((resolve) => {
+          const ok = saveRef.current(() => resolve(true));
+          if (!ok) resolve(false);
+        }),
+      discard: () => closeCardRef.current(),
+    });
+    return () => setLeaveGuard(null);
+  }, [canEdit, dirty, displayName, setLeaveGuard]);
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (!src || !canEdit) return;

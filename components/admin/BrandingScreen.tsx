@@ -15,6 +15,7 @@ import {
   adminHeaderName,
   cardTeamName,
   isSafeLogoDataUrl,
+  rasterizeLogo,
   type BrandingState,
 } from "@/lib/branding";
 import { useAdmin } from "./AdminProvider";
@@ -22,7 +23,7 @@ import { ConfirmDialog } from "./AdminDialogs";
 import { SchoolLogo, LogoWatermark } from "@/components/demo/SchoolLogo";
 
 export function BrandingScreen() {
-  const { state, dispatch, announce } = useAdmin();
+  const { state, dispatch, announce, setLeaveGuard } = useAdmin();
   const canEdit = canEditBranding(state.role);
   const roleLabel = ROLES.find((r) => r.id === state.role)?.label ?? "";
   const [draft, setDraft] = useState<BrandingState>(state.branding);
@@ -33,6 +34,7 @@ export function BrandingScreen() {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
+  const saveRef = useRef<() => boolean>(() => false);
   const tokens = brandTokens(draft.primary, draft.accent);
   const dirty = !brandingEquals(draft, state.branding);
 
@@ -66,13 +68,13 @@ export function BrandingScreen() {
   }
 
   function save() {
-    if (!canEdit) return;
+    if (!canEdit) return false;
     const next = validate();
     setErrors(next);
     if (Object.keys(next).length) {
       const first = next.schoolName ? "brand-school" : next.mascot ? "brand-mascot" : next.primary ? "brand-primary" : "brand-accent";
       document.getElementById(first)?.focus();
-      return;
+      return false;
     }
     const branding: BrandingState = {
       ...draft,
@@ -83,7 +85,9 @@ export function BrandingScreen() {
     };
     dispatch({ type: "brandingSave", branding });
     announce("Branding saved. The admin, fan program and player cards are updated.");
+    return true;
   }
+  saveRef.current = save;
 
   function cancel() {
     if (dirty) setConfirmLeave(true);
@@ -120,6 +124,20 @@ export function BrandingScreen() {
 
   const previewBrand = { ...draft, primary: normalizeHex(draft.primary) ?? state.branding.primary, accent: normalizeHex(draft.accent) ?? state.branding.accent };
   const previewTokens = brandTokens(previewBrand.primary, previewBrand.accent);
+
+  useEffect(() => {
+    if (!dirty || !canEdit) {
+      setLeaveGuard(null);
+      return;
+    }
+    setLeaveGuard({
+      title: `Save changes to ${adminHeaderName(draft)} branding?`,
+      body: "Unsaved logo, name, and color edits will be lost.",
+      save: () => saveRef.current(),
+      discard: () => setDraft(state.branding),
+    });
+    return () => setLeaveGuard(null);
+  }, [canEdit, dirty, draft.schoolName, draft.mascot, setLeaveGuard, state.branding]);
 
   return (
     <>
@@ -405,14 +423,19 @@ export function BrandingScreen() {
       ) : null}
       {confirmLeave ? (
         <ConfirmDialog
-          title="Discard branding changes?"
+          title={`Save changes to ${adminHeaderName(draft)} branding?`}
           body="Unsaved logo, name, and color edits will be lost."
+          cancelLabel="Keep editing"
           confirmLabel="Discard changes"
+          saveLabel="Save"
           danger
           onCancel={() => setConfirmLeave(false)}
           onConfirm={() => {
             setConfirmLeave(false);
             setDraft(state.branding);
+          }}
+          onSave={() => {
+            if (save()) setConfirmLeave(false);
           }}
         />
       ) : null}
@@ -445,34 +468,6 @@ async function svgSource(file: File): Promise<string | null> {
   const clean = sanitizeSvg(await file.text());
   if (!clean) return null;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(clean)}`;
-}
-
-function rasterizeLogo(src: string): Promise<string | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      const width = img.naturalWidth || 512;
-      const height = img.naturalHeight || 512;
-      const scale = Math.min(1, 512 / Math.max(width, height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(width * scale));
-      canvas.height = Math.max(1, Math.round(height * scale));
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        resolve(null);
-        return;
-      }
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      try {
-        resolve(canvas.toDataURL("image/webp", 0.86));
-      } catch {
-        resolve(canvas.toDataURL("image/png"));
-      }
-    };
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
 }
 
 function ColorField({
