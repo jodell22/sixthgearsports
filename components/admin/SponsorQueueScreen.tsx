@@ -242,11 +242,6 @@ export function SponsorQueueScreen() {
                             >
                               Approve
                             </button>
-                            {approveReason ? (
-                              <span id={approveWhyId} className="a-m">
-                                {approveReason}
-                              </span>
-                            ) : null}
                             <button
                               type="button"
                               className="a-btn sm"
@@ -274,6 +269,11 @@ export function SponsorQueueScreen() {
                           <span className="a-m">—</span>
                         )}
                       </span>
+                      {tab === "waiting" && approveReason ? (
+                        <span id={approveWhyId} className="a-m a-approve-why">
+                          {approveReason}
+                        </span>
+                      ) : null}
                     </td>
                   </tr>
                 );
