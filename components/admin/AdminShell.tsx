@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { demoIsDirty, useAdmin } from "./AdminProvider";
@@ -22,11 +22,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 function AdminShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const search = useSearchParams();
-  const claimsTab = pathname === "/demo/admin/sponsors" && search.get("tab") === "claims";
+  const router = useRouter();
+  const [hashClaims, setHashClaims] = useState(false);
+  const claimsTab = pathname === "/demo/admin/sponsors" && (search.get("tab") === "claims" || hashClaims);
   const { state, dispatch, resetDemo, notice, noticeError, undoNotice } = useAdmin();
   const navRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    const syncHash = () => {
+      const claimsHash = pathname === "/demo/admin/sponsors" && window.location.hash === "#claims";
+      setHashClaims(claimsHash);
+      if (claimsHash) router.replace("/demo/admin/sponsors?tab=claims");
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [pathname, router]);
 
   const waiting = waitingSponsors(state).length;
   const expiring = expiringClaims(state).length;

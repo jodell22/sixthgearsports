@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { STATUS_LABEL, type Prospect, type ProspectStatus } from "@/lib/prospects";
 
 const PIN: Record<ProspectStatus, string> = {
@@ -13,7 +13,6 @@ const PIN: Record<ProspectStatus, string> = {
 const CX = 320;
 const CY = 250;
 const MAP_PAD = 28;
-const HIT_RADIUS_PX = 22;
 
 function scaleFor(radius: number) {
   return (Math.min(CX, CY) - MAP_PAD) / radius;
@@ -31,7 +30,21 @@ export function ProspectMap({
   onSelect: (id: string) => void;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const [hitRadius, setHitRadius] = useState(22);
   const px = scaleFor(radius);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const measure = () => {
+      const width = svg.getBoundingClientRect().width || 640;
+      setHitRadius(Math.max(22, (22 * 640) / width));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
   const ring = radius * px;
   const xy = (east: number, north: number) => ({ x: CX + east * px, y: CY - north * px });
 
@@ -39,13 +52,14 @@ export function ProspectMap({
     const svg = svgRef.current;
     if (!svg) return;
     let bestId: string | null = null;
-    let bestDist = HIT_RADIUS_PX;
+    let bestDist = Number.POSITIVE_INFINITY;
     for (const prospect of prospects) {
-      const pin = svg.querySelector<SVGGraphicsElement>(`[data-prospect-id="${CSS.escape(prospect.id)}"] .a-pmap-pin`);
+      const pin = svg.querySelector<SVGGraphicsElement>(`[data-prospect-id="${CSS.escape(prospect.id)}"] .a-pmap-hit`);
       if (!pin) continue;
       const rect = pin.getBoundingClientRect();
+      const hit = Math.max(rect.width, rect.height) / 2;
       const dist = Math.hypot(clientX - (rect.left + rect.width / 2), clientY - (rect.top + rect.height / 2));
-      if (dist <= HIT_RADIUS_PX && (bestId === null || dist < bestDist)) {
+      if (dist <= hit && dist < bestDist) {
         bestDist = dist;
         bestId = prospect.id;
       }
@@ -118,6 +132,7 @@ export function ProspectMap({
                 }
               }}
             >
+              <circle className="a-pmap-hit" cx={x} cy={y} r={hitRadius} fill="transparent" />
               <circle
                 cx={x}
                 cy={y}

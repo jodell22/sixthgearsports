@@ -507,6 +507,12 @@
   font-weight: 700;
 }
 
+.ad-contact {
+  margin: 0.45rem 0 0;
+  color: var(--navy);
+  font-size: 0.95rem;
+}
+
 .ad-actions {
   display: flex;
   flex-wrap: wrap;

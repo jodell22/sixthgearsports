@@ -47,10 +47,9 @@ function fanSponsors(state: ReturnType<typeof useAdmin>["state"]): Sponsor[] {
       id: info.id,
       adminId: info.id,
       name: info.name || businessName(info.id, state),
-      tagline: "A sample local sponsor in the Riverside program.",
-      offer: "Ask at the business for the game-day offer.",
-      phone: "(555) 010-0100",
-      siteLabel: `${info.name.toLowerCase().replace(/[^a-z0-9]+/g, "") || "sponsor"}.com`,
+      tagline: info.tagline || info.category,
+      offer: info.offer,
+      siteLabel: info.site,
       accent: "#1b3653",
     };
   });

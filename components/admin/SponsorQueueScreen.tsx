@@ -70,7 +70,8 @@ export function SponsorQueueScreen() {
   const selGroup = selected ? sponsorGroup(state, selected.id) : null;
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("tab") === "claims") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tab") === "claims" || window.location.hash === "#claims") {
       document.getElementById("claims")?.scrollIntoView({ block: "start" });
     }
   }, []);

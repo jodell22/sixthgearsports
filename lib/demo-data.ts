@@ -3,10 +3,9 @@ export type Sponsor = {
   /** Matching id in the admin sponsor queue. */
   adminId: string;
   name: string;
-  tagline: string;
-  offer: string;
-  phone: string;
-  siteLabel: string;
+  tagline?: string;
+  offer?: string;
+  siteLabel?: string;
   accent: string;
 };
 
@@ -52,7 +51,6 @@ export const SPONSORS: Sponsor[] = [
     name: "Riverbend Pizza",
     tagline: "Hot slices after the final whistle.",
     offer: "Show this screen for 10% off a large pizza.",
-    phone: "(555) 010-0142",
     siteLabel: "riverbendpizza.com",
     accent: "#9a3412",
   },
@@ -62,7 +60,6 @@ export const SPONSORS: Sponsor[] = [
     name: "Hale Auto Care",
     tagline: "Oil changes that finish before overtime.",
     offer: "Show this screen for $20 off an oil change.",
-    phone: "(555) 010-0188",
     siteLabel: "haleautocare.com",
     accent: "#1d4e4a",
   },
@@ -72,7 +69,6 @@ export const SPONSORS: Sponsor[] = [
     name: "Bright Smile Dental",
     tagline: "Game-day grins, weekday checkups.",
     offer: "Show this screen for a free new-patient exam.",
-    phone: "(555) 010-0136",
     siteLabel: "brightsmile.com",
     accent: "#0f6e8c",
   },
@@ -82,7 +78,6 @@ export const SPONSORS: Sponsor[] = [
     name: "Hawks Nest Credit Union",
     tagline: "A local credit union for the home side.",
     offer: "Show this screen to skip the new-member fee.",
-    phone: "(555) 010-0174",
     siteLabel: "hawksnestcu.com",
     accent: "#1b3653",
   },
@@ -92,7 +87,6 @@ export const SPONSORS: Sponsor[] = [
     name: "Kickoff Coffee",
     tagline: "Fuel for Friday night.",
     offer: "Show this screen for a free small coffee with any pastry.",
-    phone: "(555) 010-0119",
     siteLabel: "kickoffcoffee.com",
     accent: "#6b3a1f",
   },
@@ -102,7 +96,6 @@ export const SPONSORS: Sponsor[] = [
     name: "Fieldstone Realty",
     tagline: "Find your next home field.",
     offer: "Show this screen for a free home-value estimate.",
-    phone: "(555) 010-0160",
     siteLabel: "fieldstone.com",
     accent: "#3f4a32",
   },
@@ -112,7 +105,6 @@ export const SPONSORS: Sponsor[] = [
     name: "Northline Sporting Goods",
     tagline: "Gear up for the Hawks.",
     offer: "Show this screen for $10 off a $50 purchase.",
-    phone: "(555) 010-0127",
     siteLabel: "northlinegear.com",
     accent: "#7a1f2b",
   },
@@ -122,7 +114,6 @@ export const SPONSORS: Sponsor[] = [
     name: "Lantern Family Clinic",
     tagline: "Walk-in care after the game.",
     offer: "Show this screen for $15 off a sports physical.",
-    phone: "(555) 010-0155",
     siteLabel: "lanternclinic.com",
     accent: "#14532d",
   },

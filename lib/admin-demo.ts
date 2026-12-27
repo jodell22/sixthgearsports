@@ -120,14 +120,18 @@ export type SponsorInfo = {
   category?: string;
   notes?: string;
   prospectId?: string;
+  /** Sample fields the business submitted with its interest. Missing fields stay off the fan card. */
+  tagline?: string;
+  offer?: string;
+  site?: string;
 };
 
 export const SPONSOR_INFO: SponsorInfo[] = [
-  { id: "summit", name: "Summit Hardware", received: "2026-09-16", waitingOn: "Sixth Gear", rank: 10 },
-  { id: "maple", name: "Maple Street Bakery", received: "2026-09-17", waitingOn: "Booster club", rank: 50 },
-  { id: "canyon", name: "Canyon Creek Outfitters", received: "2026-09-15", waitingOn: "School", rank: 60 },
-  { id: "lakeside", name: "Lakeside Physical Therapy", received: "2026-09-14", waitingOn: "School", rank: 70 },
-  { id: "pioneer", name: "Pioneer Feed & Supply", received: "2026-09-12", waitingOn: "Sixth Gear", rank: 80 },
+  { id: "summit", name: "Summit Hardware", received: "2026-09-16", waitingOn: "Sixth Gear", rank: 10, tagline: "Hardware for the Friday fix-it list.", offer: "Show this screen for 10% off team paint.", site: "summithardware.com" },
+  { id: "maple", name: "Maple Street Bakery", received: "2026-09-17", waitingOn: "Booster club", rank: 50, tagline: "Cookies for the ride home.", offer: "Show this screen for a free cookie with any dozen.", site: "maplestreetbakery.com" },
+  { id: "canyon", name: "Canyon Creek Outfitters", received: "2026-09-15", waitingOn: "School", rank: 60, tagline: "Trail gear for the week after the game.", offer: "Show this screen for $15 off a day pack." },
+  { id: "lakeside", name: "Lakeside Physical Therapy", received: "2026-09-14", waitingOn: "School", rank: 70, tagline: "Sports rehab close to campus.", site: "lakesidept.com" },
+  { id: "pioneer", name: "Pioneer Feed & Supply", received: "2026-09-12", waitingOn: "Sixth Gear", rank: 80, offer: "Show this screen for a free sample bag of dog treats." },
   { id: "northline", name: "Northline Sporting Goods", received: "2026-09-02", waitingOn: "", rank: 0 },
   { id: "hawksnest", name: "Hawks Nest Credit Union", received: "2026-08-28", waitingOn: "", rank: 0 },
   { id: "riverbend", name: "Riverbend Pizza", received: "2026-09-01", waitingOn: "", rank: 0 },

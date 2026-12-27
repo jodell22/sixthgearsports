@@ -16,7 +16,7 @@ const REASONS = [
   },
   {
     title: "Tap to call and tap to visit",
-    body: "Each ad has a phone number and a website. A fan taps Call or Visit to see the sample contact. In a live program those buttons reach the business. No app to install.",
+    body: "Each ad can show the offer and a website. Fans contact the business through the booster club, or tap Visit to see the sample site. No app to install.",
   },
   {
     title: "Ads update all season",

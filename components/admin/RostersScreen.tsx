@@ -516,7 +516,7 @@ function CsvDrawer({ team, onClose }: { team: TeamSide; onClose: () => void }) {
           e.currentTarget.classList.remove("is-over");
           const file = e.dataTransfer.files?.[0];
           if (!file) return;
-          if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") {
+          if (!file.name.toLowerCase().endsWith(".csv")) {
             setFileError("Choose a .csv file.");
             return;
           }
@@ -538,6 +538,10 @@ function CsvDrawer({ team, onClose }: { team: TeamSide; onClose: () => void }) {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (!file) return;
+          if (!file.name.toLowerCase().endsWith(".csv")) {
+            setFileError("Choose a .csv file.");
+            return;
+          }
           if (file.size > 1024 * 1024) {
             setFileError("That CSV is over 1 MB. Choose a smaller file.");
             return;
