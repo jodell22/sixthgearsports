@@ -14,7 +14,7 @@ import {
   type ProspectStatus,
 } from "./prospects";
 import { isGameDayAction, normalizePlayer, reduceGameDay, seedGameDay, type GameDayAction, type GameDayState, type InfoCard, type RosterPlayer } from "./game-day";
-import { DEFAULT_BRANDING, isBranding } from "./branding";
+import { DEFAULT_BRANDING, isBranding, normalizeBranding, type BrandingState } from "./branding";
 
 export const STORAGE_KEY = "sgs-admin-demo:v5";
 export const LEGACY_STORAGE_KEYS = ["sgs-admin-demo:v1", "sgs-admin-demo:v2", "sgs-admin-demo:v3", "sgs-admin-demo:v4"];
@@ -834,6 +834,25 @@ function isMenuItem(value: unknown): boolean {
   );
 }
 
+function readSavedBranding(value: unknown): BrandingState {
+  if (isBranding(value)) return normalizeBranding(value);
+  if (!value || typeof value !== "object") return { ...DEFAULT_BRANDING };
+  const raw = value as Record<string, unknown>;
+  const candidate = {
+    schoolName: typeof raw.schoolName === "string" ? raw.schoolName : DEFAULT_BRANDING.schoolName,
+    mascot: typeof raw.mascot === "string" ? raw.mascot : DEFAULT_BRANDING.mascot,
+    primary: typeof raw.primary === "string" ? raw.primary : DEFAULT_BRANDING.primary,
+    accent: typeof raw.accent === "string" ? raw.accent : DEFAULT_BRANDING.accent,
+    logoDataUrl: typeof raw.logoDataUrl === "string" || raw.logoDataUrl === null ? raw.logoDataUrl : DEFAULT_BRANDING.logoDataUrl,
+    logoFileName: typeof raw.logoFileName === "string" ? raw.logoFileName : DEFAULT_BRANDING.logoFileName,
+    logoFit: raw.logoFit === "fill" ? "fill" : "fit",
+  } satisfies BrandingState;
+  if (typeof raw.schoolName !== "string" || typeof raw.mascot !== "string" || typeof raw.primary !== "string" || typeof raw.accent !== "string") {
+    return { ...DEFAULT_BRANDING };
+  }
+  return normalizeBranding(candidate);
+}
+
 function isInfoCard(value: unknown): boolean {
   if (!isRecord(value) || !isString(value.id) || !isString(value.title) || !Array.isArray(value.fields)) return false;
   return value.fields.every((field) => isRecord(field) && isString(field.id) && isString(field.label) && isString(field.value) && typeof field.show === "boolean");
@@ -858,7 +877,7 @@ export function parseSaved(raw: string | null): DemoState | null {
     if (!Array.isArray(data.rosters.removalRequests) || !data.rosters.removalRequests.every(isRemoval)) return null;
     if (!isRecord(data.concessions) || !Array.isArray(data.concessions.stands) || !data.concessions.stands.every(isStand) || !Array.isArray(data.concessions.menu) || !data.concessions.menu.every(isMenuItem)) return null;
     if (!Array.isArray(data.gameDayInfo) || !data.gameDayInfo.every(isInfoCard)) return null;
-    const branding = isBranding(data.branding) ? data.branding : { ...DEFAULT_BRANDING };
+    const branding = readSavedBranding(data.branding);
     if (!data.claims.every(isClaim) || !data.activity.every(isActivity)) return null;
     if (!Object.values(data.payouts).every(isPayout) || !Object.values(data.sponsors).every(isSponsorState)) return null;
     const sponsors = Object.fromEntries(Object.entries(data.sponsors).map(([id, value]) => [id, normalizeSponsor(value as SponsorState)]));

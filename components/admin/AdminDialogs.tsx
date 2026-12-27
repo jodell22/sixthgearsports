@@ -6,6 +6,7 @@ export function ConfirmDialog({
   title,
   body,
   confirmLabel,
+  cancelLabel = "Cancel",
   danger,
   onCancel,
   onConfirm,
@@ -13,6 +14,7 @@ export function ConfirmDialog({
   title: string;
   body: string;
   confirmLabel: string;
+  cancelLabel?: string;
   danger?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -36,7 +38,7 @@ export function ConfirmDialog({
         <p>{body}</p>
         <div className="a-dialog-acts">
           <button type="button" className="a-btn" onClick={onCancel}>
-            Cancel
+            {cancelLabel}
           </button>
           <button ref={confirmRef} type="button" className={`a-btn ${danger ? "danger" : "pri"}`} onClick={onConfirm}>
             {confirmLabel}
@@ -60,15 +62,17 @@ export function SideDrawer({
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="a-modal-back a-drawer-back" onClick={onClose}>

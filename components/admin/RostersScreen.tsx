@@ -11,6 +11,7 @@ import {
   parseRosterCsv,
   playerHasPhoto,
   playersNeedingPhotos,
+  sentenceName,
   type RosterPlayer,
   type TeamSide,
 } from "@/lib/game-day";
@@ -306,7 +307,7 @@ export function RostersScreen() {
           onSave={(player, stayOpen) => {
             dispatch({ type: "rosterSavePlayer", player });
             const live = player.status === "published" && state.rosters.publishStatus === "published";
-            announce(live ? `Saved ${player.name}. The fan program is updated.` : `Saved ${player.name}. Publish the roster to show changes to fans.`);
+            announce(live ? `Saved ${sentenceName(player.name)}. The fan program is updated.` : `Saved ${sentenceName(player.name)}. Publish the roster to show changes to fans.`);
             if (!stayOpen) closeCard();
           }}
           onRemove={() => {

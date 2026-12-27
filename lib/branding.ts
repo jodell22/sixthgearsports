@@ -152,8 +152,10 @@ export function brandTokens(primaryRaw: string, accentRaw: string): BrandTokens 
       id: "button",
       title: ringsNeedEdge ? "Button text on primary" : "Button text on accent",
       detail: buttonReadable
-        ? `${onButtonPick.label} text chosen automatically · ${formatRatio(onButtonPick.ratio)}`
-        : "This accent color is hard to read with white or dark text. Pick a darker or lighter shade.",
+        ? `${onButtonPick.label} text on ${ringsNeedEdge ? "primary" : "accent"} · ${formatRatio(onButtonPick.ratio)}`
+        : ringsNeedEdge
+          ? "This primary color is hard to read with white or dark text. Pick a darker or lighter shade."
+          : "This accent color is hard to read with white or dark text. Pick a darker or lighter shade.",
       result: buttonReadable ? "✓ Easy to read" : "! Needs a fix",
       ok: buttonReadable,
       blocking: !buttonReadable,
@@ -217,10 +219,20 @@ export function adminHeaderName(branding: BrandingState): string {
   return `${branding.schoolName.trim()} ${branding.mascot.trim()}`.trim();
 }
 
+export function isSafeLogoDataUrl(value: string): boolean {
+  if (/["\\\s]/.test(value)) return false;
+  return /^data:image\/(?:png|jpeg|webp|svg\+xml)(?:;charset=utf-8)?(?:;base64)?,[A-Za-z0-9+/=%._~!'()*-]+$/.test(value);
+}
+
 export function logoSrc(branding: BrandingState): string | null {
   if (branding.logoDataUrl === "") return null;
-  if (branding.logoDataUrl) return branding.logoDataUrl;
+  if (branding.logoDataUrl) return isSafeLogoDataUrl(branding.logoDataUrl) ? branding.logoDataUrl : null;
   return DEFAULT_CREST_SRC;
+}
+
+export function normalizeBranding(value: BrandingState): BrandingState {
+  if (value.logoDataUrl === null || value.logoDataUrl === "" || isSafeLogoDataUrl(value.logoDataUrl)) return value;
+  return { ...value, logoDataUrl: "", logoFileName: "" };
 }
 
 export function applyBrandTokens(target: HTMLElement, branding: BrandingState) {
@@ -237,20 +249,40 @@ export function applyBrandTokens(target: HTMLElement, branding: BrandingState) {
   target.style.setProperty("--brand-mascot", branding.mascot);
 }
 
-const BLOCKED_TAGS = /<\/?(?:script|foreignObject|iframe|object|embed|link|meta|use)\b[^>]*>/gi;
-const EVENT_ATTR = /\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
-const EXT_REF = /\s(?:href|xlink:href|src)\s*=\s*("|')\s*(?:https?:|\/\/|javascript:|data:text\/html)[^"']*\1/gi;
+const BLOCKED_SVG_TAGS = new Set(["script", "foreignobject", "iframe", "object", "embed", "link", "meta", "use", "image", "animate", "set"]);
+
+function scrubSvgElement(node: Element) {
+  for (const child of [...node.children]) {
+    if (BLOCKED_SVG_TAGS.has(child.tagName.toLowerCase())) {
+      child.remove();
+      continue;
+    }
+    scrubSvgElement(child);
+  }
+  for (const attr of [...node.attributes]) {
+    const name = attr.name.toLowerCase();
+    const value = attr.value.trim();
+    if (name.startsWith("on") || name === "style" && /url\s*\(|javascript:/i.test(value)) {
+      node.removeAttribute(attr.name);
+      continue;
+    }
+    if ((name === "href" || name === "xlink:href" || name === "src") && !value.startsWith("#")) {
+      node.removeAttribute(attr.name);
+    }
+  }
+}
 
 export function sanitizeSvg(raw: string): string | null {
   const trimmed = raw.trim();
-  if (!/^<svg[\s>]/i.test(trimmed) && !trimmed.includes("<svg")) return null;
-  let clean = trimmed
-    .replace(BLOCKED_TAGS, "")
-    .replace(EVENT_ATTR, "")
-    .replace(EXT_REF, "")
-    .replace(/javascript:/gi, "");
-  if (!/<svg[\s>]/i.test(clean)) return null;
-  return clean;
+  if (!/<svg[\s>]/i.test(trimmed)) return null;
+  if (typeof DOMParser === "undefined") return null;
+  const doc = new DOMParser().parseFromString(trimmed, "image/svg+xml");
+  if (doc.querySelector("parsererror")) return null;
+  const svg = doc.documentElement;
+  if (!svg || svg.tagName.toLowerCase() !== "svg") return null;
+  scrubSvgElement(svg);
+  if (svg.querySelector("script, foreignObject, iframe, object, embed")) return null;
+  return svg.outerHTML;
 }
 
 export function isBranding(value: unknown): value is BrandingState {
@@ -261,7 +293,7 @@ export function isBranding(value: unknown): value is BrandingState {
     typeof v.mascot === "string" &&
     typeof v.primary === "string" &&
     typeof v.accent === "string" &&
-    (v.logoDataUrl === null || typeof v.logoDataUrl === "string") &&
+    (v.logoDataUrl === null || v.logoDataUrl === "" || (typeof v.logoDataUrl === "string" && isSafeLogoDataUrl(v.logoDataUrl))) &&
     typeof v.logoFileName === "string" &&
     (v.logoFit === "fit" || v.logoFit === "fill")
   );

@@ -39,13 +39,6 @@ function statusHelp(status: PlayerStatus): string {
   return "Hidden from the fan program.";
 }
 
-function statusChipClass(status: PlayerStatus): string {
-  if (status === "published") return "ok";
-  if (status === "reviewed") return "wait";
-  if (status === "hidden") return "bad";
-  return "draft";
-}
-
 export function PlayerCard({
   player,
   roster,
@@ -700,7 +693,6 @@ export function PlayerCard({
                   <option value="reviewed">Reviewed</option>
                   <option value="published">Published</option>
                 </select>
-                <span className={`a-chip ${statusChipClass(draft.status)}`}>{draft.status === "published" ? "Published" : draft.status === "reviewed" ? "Reviewed" : draft.status === "hidden" ? "Hidden" : "Draft"}</span>
                 <span className="pc-help">{statusHelp(draft.status)}</span>
               </label>
               <label className={errors.height ? "bad" : ""}>

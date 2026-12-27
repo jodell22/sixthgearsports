@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { canEditConcessions } from "@/lib/admin-demo";
 import { DIETARY_TAGS, MENU_CATEGORIES, PAYMENT_OPTIONS, type ConcessionStand, type DietaryTag, type MenuCategory, type MenuItem } from "@/lib/game-day";
 import { useAdmin } from "./AdminProvider";
@@ -12,10 +12,52 @@ export function ConcessionsScreen() {
   const canEdit = canEditConcessions(state.role);
   const [category, setCategory] = useState<"All" | MenuCategory>("All");
   const [standEdit, setStandEdit] = useState<ConcessionStand | null>(null);
+  const [standBaseline, setStandBaseline] = useState<ConcessionStand | null>(null);
+  const [standLeave, setStandLeave] = useState(false);
+  const standLeaveRef = useRef(false);
   const [itemEdit, setItemEdit] = useState<MenuItem | null>(null);
   const [removing, setRemoving] = useState<MenuItem | null>(null);
   const [removingStand, setRemovingStand] = useState<ConcessionStand | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  standLeaveRef.current = standLeave;
+
+  function openStand(stand: ConcessionStand) {
+    setErrors({});
+    setStandLeave(false);
+    setStandBaseline({ ...stand, payments: [...stand.payments] });
+    setStandEdit({ ...stand, payments: [...stand.payments] });
+  }
+
+  function standDirty() {
+    if (!standEdit || !standBaseline) return false;
+    return (
+      standEdit.name !== standBaseline.name ||
+      standEdit.location !== standBaseline.location ||
+      standEdit.hours !== standBaseline.hours ||
+      standEdit.note !== standBaseline.note ||
+      standEdit.payments.join("|") !== standBaseline.payments.join("|")
+    );
+  }
+
+  function closeStand() {
+    setStandLeave(false);
+    setStandEdit(null);
+    setStandBaseline(null);
+  }
+
+  function requestCloseStand() {
+    if (standLeaveRef.current || removingStand) return;
+    if (standDirty()) setStandLeave(true);
+    else closeStand();
+  }
+
+  useEffect(() => {
+    if (!standEdit) return;
+    const first = errors.name ? "stand-name" : errors.location ? "stand-location" : errors.hours ? "stand-hours" : "";
+    if (!first) return;
+    const id = window.requestAnimationFrame(() => document.getElementById(first)?.focus());
+    return () => window.cancelAnimationFrame(id);
+  }, [errors, standEdit]);
 
   const menu = state.concessions.menu;
   const rows = useMemo(() => (category === "All" ? menu : menu.filter((m) => m.category === category)), [menu, category]);
@@ -30,7 +72,7 @@ export function ConcessionsScreen() {
     if (Object.keys(next).length) return;
     dispatch({ type: "standSave", stand: standEdit });
     announce(`${standEdit.name} saved.`);
-    setStandEdit(null);
+    closeStand();
   }
 
   function saveItem() {
@@ -60,10 +102,7 @@ export function ConcessionsScreen() {
               <button
                 type="button"
                 className="a-btn"
-                onClick={() => {
-                  setErrors({});
-                  setStandEdit({ id: `stand-${Date.now()}`, name: "", location: "", hours: "", payments: ["Card / Tap to Pay"], note: "", open: true });
-                }}
+                onClick={() => openStand({ id: `stand-${Date.now()}`, name: "", location: "", hours: "", payments: ["Card / Tap to Pay"], note: "", open: true })}
               >
                 + Add stand
               </button>
@@ -114,7 +153,7 @@ export function ConcessionsScreen() {
             </div>
             {stand.note ? <p className="a-m a-mt">{stand.note}</p> : null}
             {canEdit ? (
-              <button type="button" className="a-btn sm a-mt" onClick={() => { setErrors({}); setStandEdit({ ...stand, payments: [...stand.payments] }); }}>
+              <button type="button" className="a-btn sm a-mt" onClick={() => openStand(stand)}>
                 Edit
               </button>
             ) : null}
@@ -191,7 +230,7 @@ export function ConcessionsScreen() {
       {standEdit ? (
         <SideDrawer
           title={state.concessions.stands.some((s) => s.id === standEdit.id) ? "Edit stand" : "Add stand"}
-          onClose={() => setStandEdit(null)}
+          onClose={requestCloseStand}
           footer={
             <>
               {state.concessions.stands.some((s) => s.id === standEdit.id) ? (
@@ -202,20 +241,20 @@ export function ConcessionsScreen() {
                 <span />
               )}
               <span className="a-drawer-acts">
-                <button type="button" className="a-btn" onClick={() => setStandEdit(null)}>Cancel</button>
+                <button type="button" className="a-btn" onClick={requestCloseStand}>Cancel</button>
                 <button type="button" className="a-btn pri" onClick={saveStand}>Save</button>
               </span>
             </>
           }
         >
           <Field label="Stand name" hint="Shown to fans in the program." error={errors.name}>
-            <input value={standEdit.name} placeholder="North Express" onChange={(e) => setStandEdit({ ...standEdit, name: e.target.value })} />
+            <input id="stand-name" value={standEdit.name} placeholder="North Express" onChange={(e) => setStandEdit({ ...standEdit, name: e.target.value })} />
           </Field>
           <Field label="Location" hint="Where fans should go." error={errors.location}>
-            <input value={standEdit.location} placeholder="North concourse" onChange={(e) => setStandEdit({ ...standEdit, location: e.target.value })} />
+            <input id="stand-location" value={standEdit.location} placeholder="North concourse" onChange={(e) => setStandEdit({ ...standEdit, location: e.target.value })} />
           </Field>
           <Field label="Hours" hint="Shown under the stand name." error={errors.hours}>
-            <input value={standEdit.hours} placeholder="Opens 5:30 PM" onChange={(e) => setStandEdit({ ...standEdit, hours: e.target.value })} />
+            <input id="stand-hours" value={standEdit.hours} placeholder="Opens 5:30 PM" onChange={(e) => setStandEdit({ ...standEdit, hours: e.target.value })} />
           </Field>
           <Field label="Booster note" hint="Optional. Fans see this under the payment options.">
             <input value={standEdit.note} placeholder="Booster club runs this stand." onChange={(e) => setStandEdit({ ...standEdit, note: e.target.value })} />
@@ -303,8 +342,20 @@ export function ConcessionsScreen() {
             dispatch({ type: "standRemove", id: removingStand.id });
             announce(`Removed ${removingStand.name}. Fans no longer see this stand. You can undo this right after.`, before);
             setRemovingStand(null);
-            setStandEdit(null);
+            closeStand();
           }}
+        />
+      ) : null}
+
+      {standLeave && standEdit ? (
+        <ConfirmDialog
+          title={`Save changes to ${standEdit.name.trim() || "this stand"}?`}
+          body="You changed this stand. If you leave now, those changes are lost."
+          cancelLabel="Keep editing"
+          confirmLabel="Discard changes"
+          danger
+          onCancel={() => setStandLeave(false)}
+          onConfirm={closeStand}
         />
       ) : null}
 

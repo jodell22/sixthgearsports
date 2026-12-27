@@ -14,6 +14,7 @@ import {
   sanitizeSvg,
   adminHeaderName,
   cardTeamName,
+  isSafeLogoDataUrl,
   type BrandingState,
 } from "@/lib/branding";
 import { useAdmin } from "./AdminProvider";
@@ -91,30 +92,30 @@ export function BrandingScreen() {
 
   async function loadLogo(file: File) {
     setLogoError("");
-    const name = file.name.toLowerCase();
-    const ok = file.type === "image/png" || file.type === "image/jpeg" || file.type === "image/svg+xml" || /\.(png|jpe?g|svg)$/.test(name);
-    if (!ok) {
-      setLogoError("Please choose a PNG, SVG, or JPG logo.");
-      return;
-    }
     if (file.size > 2 * 1024 * 1024) {
       setLogoError("That logo is over 2 MB. Choose a smaller file.");
       return;
     }
-    if (file.type === "image/svg+xml" || name.endsWith(".svg")) {
-      const clean = sanitizeSvg(await file.text());
-      if (!clean) {
+    const kind = await sniffLogo(file);
+    if (!kind) {
+      setLogoError("Please choose a PNG, SVG, or JPG logo.");
+      return;
+    }
+    try {
+      const source = kind === "svg" ? await svgSource(file) : await readFileDataUrl(file);
+      if (!source) {
         setLogoError("Please choose a PNG, SVG, or JPG logo.");
         return;
       }
-      patch({ logoDataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(clean)}`, logoFileName: file.name });
-      return;
+      const logoDataUrl = await rasterizeLogo(source);
+      if (!logoDataUrl || !isSafeLogoDataUrl(logoDataUrl)) {
+        setLogoError("Please choose a PNG, SVG, or JPG logo.");
+        return;
+      }
+      patch({ logoDataUrl, logoFileName: file.name });
+    } catch {
+      setLogoError("Please choose a PNG, SVG, or JPG logo.");
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") patch({ logoDataUrl: reader.result, logoFileName: file.name });
-    };
-    reader.readAsDataURL(file);
   }
 
   const previewBrand = { ...draft, primary: normalizeHex(draft.primary) ?? state.branding.primary, accent: normalizeHex(draft.accent) ?? state.branding.accent };
@@ -419,6 +420,61 @@ export function BrandingScreen() {
   );
 }
 
+async function sniffLogo(file: File): Promise<"png" | "jpeg" | "svg" | null> {
+  const bytes = new Uint8Array(await file.slice(0, 256).arrayBuffer());
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "png";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpeg";
+  const head = new TextDecoder().decode(bytes).replace(/^\uFEFF/, "").trimStart();
+  if (head.startsWith("<svg") || head.startsWith("<?xml") || head.startsWith("<!DOCTYPE svg")) {
+    const text = await file.text();
+    return /<svg[\s>]/i.test(text) ? "svg" : null;
+  }
+  return null;
+}
+
+function readFileDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => (typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("read")));
+    reader.onerror = () => reject(reader.error ?? new Error("read"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function svgSource(file: File): Promise<string | null> {
+  const clean = sanitizeSvg(await file.text());
+  if (!clean) return null;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(clean)}`;
+}
+
+function rasterizeLogo(src: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const width = img.naturalWidth || 512;
+      const height = img.naturalHeight || 512;
+      const scale = Math.min(1, 512 / Math.max(width, height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      try {
+        resolve(canvas.toDataURL("image/webp", 0.86));
+      } catch {
+        resolve(canvas.toDataURL("image/png"));
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 function ColorField({
   id,
   label,
@@ -444,7 +500,16 @@ function ColorField({
       {label} <span className="opt">· {hint}</span>
       <span className="brand-color">
         <input type="color" value={normalized} disabled={disabled} aria-label={`${label} picker`} onChange={(e) => onChange(e.target.value.toUpperCase())} />
-        <input id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+        <input
+          id={id}
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={() => {
+            const next = normalizeHex(value);
+            if (next && next !== value) onChange(next);
+          }}
+        />
       </span>
       <span className="brand-presets">
         Presets

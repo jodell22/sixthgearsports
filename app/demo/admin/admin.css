@@ -1535,6 +1535,7 @@
 .a-paychip.on { border-color: var(--navy); background: #f4f1e8; }
 .a-drawer-acts { display: flex; gap: 8px; margin-left: auto; }
 .a-drawer-f .a-btn { min-height: 44px; }
+.a-drawer .a-field input:not([type="checkbox"]), .a-drawer .a-field select, .a-drawer .a-field textarea { min-height: 44px; }
 .a-info-field .a-ph { flex-wrap: wrap; }
 .a-show-switch {
   display: inline-flex;
@@ -1780,7 +1781,7 @@ svg.pc-wm { background: none; mask: none; -webkit-mask: none; }
 .pc-fan-pos { border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; font-weight: 700; background: var(--cream); }
 .pc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
 .pc-fields label, .brand-form label { display: grid; gap: 4px; font-weight: 700; font-size: 13px; }
-.pc-fields input, .pc-fields select, .pc-fields textarea, .brand-form input, .brand-form select { width: 100%; min-height: 42px; border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 10px; font: inherit; background: #fff; }
+.pc-fields input, .pc-fields select, .pc-fields textarea, .brand-form input, .brand-form select { width: 100%; min-height: 44px; border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 10px; font: inherit; background: #fff; }
 .pc-fields .opt, .brand-form .opt { font-weight: 400; color: var(--muted); }
 .pc-fields label.bad input, .pc-fields label.bad select, .brand-form label.bad input { border-color: var(--burg); }
 .pc-row3 { grid-column: 1 / -1; display: grid; grid-template-columns: 120px 1fr 1fr; gap: 14px; }
@@ -1814,7 +1815,7 @@ svg.pc-wm { background: none; mask: none; -webkit-mask: none; }
 .brand-size.small { width: 32px; height: 32px; border-radius: 50%; }
 .brand-size img, .brand-size svg { width: 80%; height: 80%; object-fit: contain; }
 .brand-color { display: flex; gap: 8px; align-items: center; }
-.brand-color input[type="color"] { width: 42px; height: 42px; padding: 0; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; }
+.brand-color input[type="color"] { width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; }
 .brand-presets { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-weight: 400; color: var(--muted); }
 .brand-presets button { width: 28px; height: 28px; border: 0; background: none; padding: 0; }
 .brand-presets i { display: block; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); }
@@ -1875,6 +1876,7 @@ svg.pc-wm { background: none; mask: none; -webkit-mask: none; }
   .brand-desk-acts { display: none; }
   .brand-sticky { display: grid; gap: 8px; position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 0 4px; }
   .brand-sticky .a-btn { min-height: 48px; flex: 1; }
-  .brand-fit button, .brand-presets button, .brand-color input[type="color"] { min-width: 44px; min-height: 44px; }
+  .brand-form input, .brand-form select, .brand-fit button, .brand-presets button, .brand-color input[type="color"] { min-width: 44px; min-height: 44px; }
+  .a-drawer .a-field input:not([type="checkbox"]), .a-drawer .a-field select, .a-drawer .a-field textarea { min-height: 44px; }
   .a-main { padding-bottom: 88px; }
 }

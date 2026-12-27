@@ -91,7 +91,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         if (!quotaWarned.current) {
           quotaWarned.current = true;
           setNoticeError(true);
-          setNotice("This browser is out of storage. Photos stay for this visit only and clear when you leave.");
+          setNotice("This browser is out of storage. Photos and the school logo stay for this visit only and clear when you leave.");
         }
       } catch {
         setUndoState(null);

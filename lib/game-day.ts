@@ -181,6 +181,10 @@ export function displayPlayerName(firstName: string, lastName: string): string {
   return [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
 }
 
+export function sentenceName(name: string): string {
+  return name.trim().replace(/\.+$/, "");
+}
+
 export function positionOption(position: string): string {
   const label = POSITION_LABEL[position as (typeof POSITIONS)[number]];
   return label ? `${position} · ${label}` : position;
@@ -635,9 +639,9 @@ export function reduceGameDay(state: GameDayState, action: GameDayAction, today:
       return {
         state: { ...state, rosters: publishedLive ? { ...state.rosters, [side]: nextList, publishedHome: side === "home" ? nextList.map((p) => ({ ...p })) : state.rosters.publishedHome, publishedAway: side === "away" ? nextList.map((p) => ({ ...p })) : state.rosters.publishedAway } : markRosterDirty({ ...state.rosters, [side]: nextList }) },
         text: publishedLive
-          ? `Saved ${player.name}. The fan program is updated.`
+          ? `Saved ${sentenceName(player.name)}. The fan program is updated.`
           : exists
-            ? `Saved ${player.name}. Publish the roster to show changes to fans.`
+            ? `Saved ${sentenceName(player.name)}. Publish the roster to show changes to fans.`
             : `${player.name} added as Draft.`,
       };
     }
