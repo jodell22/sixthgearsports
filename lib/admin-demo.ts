@@ -872,9 +872,9 @@ function isInfoCard(value: unknown): boolean {
 export function parseSaved(raw: string | null): DemoState | null {
   if (!raw) return null;
   try {
-    const data = JSON.parse(raw) as Partial<DemoState>;
+    const data = JSON.parse(raw) as Omit<Partial<DemoState>, "v"> & { v?: number };
     const seed = seedState();
-    if (data.v !== 4 || !isRecord(data.sponsors) || !Array.isArray(data.claims) || !isRecord(data.payouts) || !Array.isArray(data.activity)) return null;
+    if ((data.v !== 3 && data.v !== 4) || !isRecord(data.sponsors) || !Array.isArray(data.claims) || !isRecord(data.payouts) || !Array.isArray(data.activity)) return null;
     if (!Array.isArray(data.schedule) || !data.schedule.every(isGame) || typeof data.scheduleImportedLate !== "boolean") return null;
     if (!isRecord(data.rosters)) return null;
     const home = normalizePlayers(data.rosters.home);
@@ -904,6 +904,7 @@ export function parseSaved(raw: string | null): DemoState | null {
     }
     return {
       ...(data as DemoState),
+      v: 4,
       prospects,
       prospectSponsors: data.prospectSponsors,
       branding,

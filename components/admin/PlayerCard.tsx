@@ -183,6 +183,7 @@ export function PlayerCard({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (guard) return;
       if (e.key === "Escape") {
         e.preventDefault();
         requestLeave(onClose);
@@ -384,13 +385,18 @@ export function PlayerCard({
       body: `You changed the ${changedFields().join(" and ") || "player card"}. If you leave now, those changes are lost.`,
       save: () =>
         new Promise<boolean>((resolve) => {
-          const ok = saveRef.current(() => resolve(true));
+          const ok = saveRef.current(() => {
+            closeCardRef.current();
+            resolve(true);
+          });
           if (!ok) resolve(false);
         }),
       discard: () => closeCardRef.current(),
+      stayOnBack: true,
     });
-    return () => setLeaveGuard(null);
   }, [canEdit, dirty, displayName, setLeaveGuard]);
+
+  useEffect(() => () => setLeaveGuard(null), [setLeaveGuard]);
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (!src || !canEdit) return;
@@ -790,39 +796,23 @@ export function PlayerCard({
       </div>
 
       {guard ? (
-        <div className="pc-guard-back" onClick={(e) => e.stopPropagation()}>
-          <div className="a-confirm pc-guard" role="alertdialog" aria-labelledby="pc-guard-title">
-            <h2 id="pc-guard-title">Save changes to {displayName}?</h2>
-            <p>
-              You changed the {changedFields().join(" and ") || "player card"}. If you leave now, those changes are lost.
-            </p>
-            <div className="a-dialog-acts">
-              <button type="button" className="a-btn" onClick={() => setGuard(false)}>
-                Keep editing
-              </button>
-              <button
-                type="button"
-                className="a-btn danger"
-                onClick={() => {
-                  setGuard(false);
-                  leaveAction.current?.();
-                }}
-              >
-                Discard changes
-              </button>
-              <button
-                type="button"
-                className="a-btn pri"
-                onClick={() => {
-                  const action = leaveAction.current;
-                  save(() => action?.());
-                }}
-              >
-                Save changes
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          title={`Save changes to ${displayName}?`}
+          body={`You changed the ${changedFields().join(" and ") || "player card"}. If you leave now, those changes are lost.`}
+          cancelLabel="Keep editing"
+          confirmLabel="Discard changes"
+          saveLabel="Save"
+          danger
+          onCancel={() => setGuard(false)}
+          onConfirm={() => {
+            setGuard(false);
+            leaveAction.current?.();
+          }}
+          onSave={() => {
+            const action = leaveAction.current;
+            save(() => action?.());
+          }}
+        />
       ) : null}
 
       {confirmRemovePhoto ? (

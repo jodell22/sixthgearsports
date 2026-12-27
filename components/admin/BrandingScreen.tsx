@@ -136,8 +136,9 @@ export function BrandingScreen() {
       save: () => saveRef.current(),
       discard: () => setDraft(state.branding),
     });
-    return () => setLeaveGuard(null);
   }, [canEdit, dirty, draft.schoolName, draft.mascot, setLeaveGuard, state.branding]);
+
+  useEffect(() => () => setLeaveGuard(null), [setLeaveGuard]);
 
   return (
     <>

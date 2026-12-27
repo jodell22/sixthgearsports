@@ -9,6 +9,8 @@ export type LeaveGuard = {
   body: string;
   save: () => boolean | Promise<boolean>;
   discard: () => void;
+  /** Player card edits live on the current page, so Back should close the card and stay. */
+  stayOnBack?: boolean;
 };
 
 type Ctx = {
@@ -75,6 +77,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           if (migrated) {
             raw = JSON.stringify(migrated);
             window.localStorage.setItem(STORAGE_KEY, raw);
+            window.localStorage.removeItem("sgs-admin-demo:v4");
           }
         }
         const saved = parseSaved(raw);

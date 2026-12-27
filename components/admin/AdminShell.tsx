@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { demoIsDirty, useAdmin } from "./AdminProvider";
 import { ConfirmDialog } from "./AdminDialogs";
@@ -34,6 +34,13 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   const [pendingLeave, setPendingLeave] = useState<string | null>(null);
   const leaveGuardRef = useRef(leaveGuard);
   leaveGuardRef.current = leaveGuard;
+  const guardActive = Boolean(leaveGuard);
+  const guardPushedRef = useRef(false);
+  const ignorePopRef = useRef(false);
+  const leavingBackRef = useRef(false);
+  const allowUnloadRef = useRef(false);
+  const pendingLeaveRef = useRef(pendingLeave);
+  pendingLeaveRef.current = pendingLeave;
 
   useEffect(() => {
     const syncHash = () => {
@@ -130,22 +137,51 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   }
 
   useEffect(() => {
-    if (!leaveGuard) return;
+    const onPopState = () => {
+      if (ignorePopRef.current) {
+        ignorePopRef.current = false;
+        return;
+      }
+      if (!leaveGuardRef.current) return;
+      window.history.pushState({ sgsLeaveGuard: true }, "", window.location.href);
+      guardPushedRef.current = true;
+      setPendingLeave("__back__");
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!guardActive) {
+      if (leavingBackRef.current) {
+        leavingBackRef.current = false;
+        guardPushedRef.current = false;
+        return;
+      }
+      if (guardPushedRef.current && window.history.state?.sgsLeaveGuard && !pendingLeaveRef.current) {
+        ignorePopRef.current = true;
+        guardPushedRef.current = false;
+        window.history.back();
+      } else if (!window.history.state?.sgsLeaveGuard) {
+        guardPushedRef.current = false;
+      }
+      return;
+    }
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (allowUnloadRef.current) return;
       event.preventDefault();
       event.returnValue = "";
     };
-    window.history.pushState({ sgsLeaveGuard: true }, "", window.location.href);
-    const onPopState = () => {
-      if (!leaveGuardRef.current) return;
+    if (!guardPushedRef.current) {
       window.history.pushState({ sgsLeaveGuard: true }, "", window.location.href);
-      setPendingLeave("__back__");
-    };
+      guardPushedRef.current = true;
+    }
     const onClick = (event: MouseEvent) => {
       if (!leaveGuardRef.current) return;
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = (event.target as HTMLElement | null)?.closest("a[href]");
       if (!link) return;
+      if (link.getAttribute("target") === "_blank" || link.hasAttribute("download")) return;
       const href = link.getAttribute("href");
       if (!href || href.startsWith("#") || href.startsWith("mailto:")) return;
       const url = new URL(href, window.location.href);
@@ -156,14 +192,13 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
       setPendingLeave(`${url.pathname}${url.search}${url.hash}`);
     };
     window.addEventListener("beforeunload", onBeforeUnload);
-    window.addEventListener("popstate", onPopState);
     document.addEventListener("click", onClick, true);
     return () => {
       window.removeEventListener("beforeunload", onBeforeUnload);
-      window.removeEventListener("popstate", onPopState);
       document.removeEventListener("click", onClick, true);
     };
-  }, [leaveGuard]);
+  }, [guardActive]);
+
 
   async function finishLeave(saveFirst: boolean) {
     const guard = leaveGuardRef.current;
@@ -182,8 +217,24 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
       guard.discard();
     }
     setPendingLeave(null);
-    if (target === "__back__") window.history.go(-2);
-    else router.push(target);
+    allowUnloadRef.current = true;
+    window.setTimeout(() => {
+      allowUnloadRef.current = false;
+    }, 0);
+    if (target === "__back__") {
+      leavingBackRef.current = true;
+      guardPushedRef.current = false;
+      window.history.go(guard.stayOnBack ? -1 : -2);
+      return;
+    }
+    if (guardPushedRef.current && window.history.state?.sgsLeaveGuard) {
+      ignorePopRef.current = true;
+      guardPushedRef.current = false;
+      window.history.back();
+      window.setTimeout(() => router.push(target), 0);
+      return;
+    }
+    router.push(target);
   }
 
   return (

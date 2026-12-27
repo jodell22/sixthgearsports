@@ -73,6 +73,10 @@
   text-transform: uppercase;
 }
 
+.adm h2 {
+  font-size: 34px;
+}
+
 .adm h2::before,
 .program-section h2::before,
 .pitch-list h2::before {
@@ -856,8 +860,13 @@ svg.pc-wm {
 
 .adm .a-link,
 .adm .a-text-link,
-.adm .a-todo .go {
+.adm .a-panel .go {
   color: var(--brand-primary-ink);
+}
+
+.adm .a-todo .go {
+  color: var(--on-primary);
+  text-decoration-color: var(--on-primary);
 }
 
 .adm .a-ready {
@@ -896,6 +905,11 @@ svg.pc-wm {
 @media (max-width: 820px) {
   .adm h1 {
     font-size: 36px;
+  }
+
+  .adm h2,
+  .adm .a-panel h2 {
+    font-size: 28px;
   }
 
   .adm .a-side {

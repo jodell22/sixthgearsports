@@ -1,6 +1,5 @@
 import localFont from "next/font/local";
 import { AdminProvider } from "@/components/admin/AdminProvider";
-import "./sideline.css";
 
 const sidelineDisplay = localFont({
   src: [

@@ -146,11 +146,14 @@ export function mixHex(from: string, toward: string, amount: number): string {
   return toHex(a[0] + (b[0] - a[0]) * amount, a[1] + (b[1] - a[1]) * amount, a[2] + (b[2] - a[2]) * amount);
 }
 
+/** Darken toward black in 2% steps of the original color until `ok` passes. */
 function darkenUntil(hex: string, ok: (color: string) => boolean): string {
-  let current = normalizeHex(hex) ?? hex;
-  for (let i = 0; i < 60; i++) {
+  const start = normalizeHex(hex) ?? hex;
+  if (ok(start)) return start;
+  let current = start;
+  for (let step = 1; step <= 50; step++) {
+    current = mixHex(start, "#000000", step * 0.02);
     if (ok(current)) return current;
-    current = mixHex(current, "#000000", 0.02);
   }
   return current;
 }
