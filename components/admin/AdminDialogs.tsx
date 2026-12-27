@@ -88,10 +88,12 @@ export function SideDrawer({
 
 export function Field({
   label,
+  hint,
   error,
   children,
 }: {
   label: string;
+  hint?: string;
   error?: string;
   children: React.ReactNode;
 }) {
@@ -99,6 +101,7 @@ export function Field({
     <label className={`a-field${error ? " bad" : ""}`}>
       <span>{label}</span>
       {children}
+      {hint ? <span className="a-hint">{hint}</span> : null}
       {error ? (
         <span className="a-field-err" role="alert">
           {error}

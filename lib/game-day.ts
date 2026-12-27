@@ -343,6 +343,7 @@ export function seedGameDay(): GameDayState {
         fields: [
           { id: "parking", label: "Parking", value: "General: West Lot. Overflow: Riverside Elementary. ADA: by the Main Gate.", show: true },
           { id: "bags", label: "Bag policy", value: "Clear bags only (12×6×12 in) or a small clutch. Medical bags and diaper bags OK.", show: true },
+          { id: "outside-food", label: "Outside food and drink", value: "No outside food or drinks. Sealed water bottles OK.", show: true },
           { id: "weather", label: "Weather & lightning", value: "30-minute delay if lightning is within 10 miles. Updates via PA and here.", show: true },
         ],
       },
@@ -563,6 +564,7 @@ export type GameDayAction =
   | { type: "removalAsk"; id: string }
   | { type: "standSave"; stand: ConcessionStand }
   | { type: "standToggle"; id: string }
+  | { type: "standRemove"; id: string }
   | { type: "menuSave"; item: MenuItem }
   | { type: "menuSoldOut"; id: string; soldOut: boolean }
   | { type: "menuRemove"; id: string }
@@ -756,6 +758,14 @@ export function reduceGameDay(state: GameDayState, action: GameDayAction, today:
           concessions: { ...state.concessions, stands: state.concessions.stands.map((s) => (s.id === action.id ? { ...s, open: !s.open } : s)) },
         },
         text: `${stand.name} marked ${stand.open ? "closed" : "open"}.`,
+      };
+    }
+    case "standRemove": {
+      const stand = state.concessions.stands.find((s) => s.id === action.id);
+      if (!stand) return null;
+      return {
+        state: { ...state, concessions: { ...state.concessions, stands: state.concessions.stands.filter((s) => s.id !== action.id) } },
+        text: `Removed ${stand.name}. Fans no longer see this stand. You can undo this right after.`,
       };
     }
     case "menuSave": {

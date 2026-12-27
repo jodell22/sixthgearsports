@@ -14,6 +14,7 @@ export function ConcessionsScreen() {
   const [standEdit, setStandEdit] = useState<ConcessionStand | null>(null);
   const [itemEdit, setItemEdit] = useState<MenuItem | null>(null);
   const [removing, setRemoving] = useState<MenuItem | null>(null);
+  const [removingStand, setRemovingStand] = useState<ConcessionStand | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const menu = state.concessions.menu;
@@ -86,6 +87,9 @@ export function ConcessionsScreen() {
 
       {!canEdit ? <p className="a-note">Viewing as Cheer — switch to School or Booster club to edit concessions.</p> : null}
 
+      {state.concessions.stands.length === 0 ? (
+        <p className="a-note">No stands yet. Add a stand to show it in the fan program.</p>
+      ) : null}
       <div className="a-stand-grid">
         {state.concessions.stands.map((stand) => (
           <article key={stand.id} className="a-card a-panel">
@@ -190,32 +194,55 @@ export function ConcessionsScreen() {
           onClose={() => setStandEdit(null)}
           footer={
             <>
-              <button type="button" className="a-btn" onClick={() => setStandEdit(null)}>Cancel</button>
-              <button type="button" className="a-btn pri" onClick={saveStand}>Save</button>
+              {state.concessions.stands.some((s) => s.id === standEdit.id) ? (
+                <button type="button" className="a-btn danger" onClick={() => setRemovingStand(standEdit)}>
+                  Remove stand
+                </button>
+              ) : (
+                <span />
+              )}
+              <span className="a-drawer-acts">
+                <button type="button" className="a-btn" onClick={() => setStandEdit(null)}>Cancel</button>
+                <button type="button" className="a-btn pri" onClick={saveStand}>Save</button>
+              </span>
             </>
           }
         >
-          <Field label="Stand name" error={errors.name}><input value={standEdit.name} onChange={(e) => setStandEdit({ ...standEdit, name: e.target.value })} /></Field>
-          <Field label="Location" error={errors.location}><input value={standEdit.location} onChange={(e) => setStandEdit({ ...standEdit, location: e.target.value })} /></Field>
-          <Field label="Hours" error={errors.hours}><input value={standEdit.hours} onChange={(e) => setStandEdit({ ...standEdit, hours: e.target.value })} /></Field>
-          <Field label="Booster note"><input value={standEdit.note} onChange={(e) => setStandEdit({ ...standEdit, note: e.target.value })} /></Field>
-          <fieldset className="a-field">
-            <span>Payments</span>
-            {PAYMENT_OPTIONS.map((p) => (
-              <label key={p} className="a-check">
-                <input
-                  type="checkbox"
-                  checked={standEdit.payments.includes(p)}
-                  onChange={() =>
-                    setStandEdit({
-                      ...standEdit,
-                      payments: standEdit.payments.includes(p) ? standEdit.payments.filter((x) => x !== p) : [...standEdit.payments, p],
-                    })
-                  }
-                />
-                {p}
-              </label>
-            ))}
+          <Field label="Stand name" hint="Shown to fans in the program." error={errors.name}>
+            <input value={standEdit.name} placeholder="North Express" onChange={(e) => setStandEdit({ ...standEdit, name: e.target.value })} />
+          </Field>
+          <Field label="Location" hint="Where fans should go." error={errors.location}>
+            <input value={standEdit.location} placeholder="North concourse" onChange={(e) => setStandEdit({ ...standEdit, location: e.target.value })} />
+          </Field>
+          <Field label="Hours" hint="Shown under the stand name." error={errors.hours}>
+            <input value={standEdit.hours} placeholder="Opens 5:30 PM" onChange={(e) => setStandEdit({ ...standEdit, hours: e.target.value })} />
+          </Field>
+          <Field label="Booster note" hint="Optional. Fans see this under the payment options.">
+            <input value={standEdit.note} placeholder="Booster club runs this stand." onChange={(e) => setStandEdit({ ...standEdit, note: e.target.value })} />
+          </Field>
+          <fieldset className="a-payset">
+            <legend>Payments</legend>
+            <p className="a-hint">Fans see every option you check.</p>
+            <div className="a-pay-chips">
+              {PAYMENT_OPTIONS.map((p) => {
+                const on = standEdit.payments.includes(p);
+                return (
+                  <label key={p} className={`a-paychip${on ? " on" : ""}`}>
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() =>
+                        setStandEdit({
+                          ...standEdit,
+                          payments: on ? standEdit.payments.filter((x) => x !== p) : [...standEdit.payments, p],
+                        })
+                      }
+                    />
+                    {p}
+                  </label>
+                );
+              })}
+            </div>
           </fieldset>
         </SideDrawer>
       ) : null}
@@ -231,32 +258,54 @@ export function ConcessionsScreen() {
             </>
           }
         >
-          <Field label="Item" error={errors.name}><input value={itemEdit.name} onChange={(e) => setItemEdit({ ...itemEdit, name: e.target.value })} /></Field>
+          <Field label="Item" error={errors.name}><input value={itemEdit.name} placeholder="Soft pretzel" onChange={(e) => setItemEdit({ ...itemEdit, name: e.target.value })} /></Field>
           <Field label="Category">
             <select value={itemEdit.category} onChange={(e) => setItemEdit({ ...itemEdit, category: e.target.value as MenuCategory })}>
               {MENU_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </Field>
-          <Field label="Sample price" error={errors.price}><input value={itemEdit.price} onChange={(e) => setItemEdit({ ...itemEdit, price: e.target.value })} /></Field>
-          <fieldset className="a-field">
-            <span>Dietary tags</span>
-            {DIETARY_TAGS.map((tag) => (
-              <label key={tag} className="a-check">
-                <input
-                  type="checkbox"
-                  checked={itemEdit.dietary.includes(tag)}
-                  onChange={() =>
-                    setItemEdit({
-                      ...itemEdit,
-                      dietary: itemEdit.dietary.includes(tag) ? itemEdit.dietary.filter((d) => d !== tag) : [...itemEdit.dietary, tag as DietaryTag],
-                    })
-                  }
-                />
-                {tag}
-              </label>
-            ))}
+          <Field label="Sample price" hint="Sample prices only." error={errors.price}><input value={itemEdit.price} placeholder="$3.00" onChange={(e) => setItemEdit({ ...itemEdit, price: e.target.value })} /></Field>
+          <fieldset className="a-payset">
+            <legend>Dietary tags</legend>
+            <div className="a-pay-chips">
+              {DIETARY_TAGS.map((tag) => {
+                const on = itemEdit.dietary.includes(tag);
+                return (
+                  <label key={tag} className={`a-paychip${on ? " on" : ""}`}>
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() =>
+                        setItemEdit({
+                          ...itemEdit,
+                          dietary: on ? itemEdit.dietary.filter((d) => d !== tag) : [...itemEdit.dietary, tag as DietaryTag],
+                        })
+                      }
+                    />
+                    {tag}
+                  </label>
+                );
+              })}
+            </div>
           </fieldset>
         </SideDrawer>
+      ) : null}
+
+      {removingStand ? (
+        <ConfirmDialog
+          title={`Remove ${removingStand.name}?`}
+          body="Fans will no longer see this stand. You can undo this right after."
+          confirmLabel="Remove stand"
+          danger
+          onCancel={() => setRemovingStand(null)}
+          onConfirm={() => {
+            const before = state;
+            dispatch({ type: "standRemove", id: removingStand.id });
+            announce(`Removed ${removingStand.name}. Fans no longer see this stand. You can undo this right after.`, before);
+            setRemovingStand(null);
+            setStandEdit(null);
+          }}
+        />
       ) : null}
 
       {removing ? (

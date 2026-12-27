@@ -29,7 +29,7 @@ export function GameDayInfoScreen() {
     const next: Record<string, string> = {};
     for (const card of draft) {
       for (const field of card.fields) {
-        if (field.show && !field.value.trim()) next[field.id] = "Enter this detail, or turn off Show in program.";
+        if (field.show && !field.value.trim()) next[field.id] = "Enter this detail, or switch this section to Hidden.";
       }
     }
     setErrors(next);
@@ -67,19 +67,23 @@ export function GameDayInfoScreen() {
           <section key={card.id} className="a-card a-panel">
             <h2>{card.title}</h2>
             {card.fields.map((field) => (
-              <div key={field.id} className={`a-info-field${errors[field.id] ? " bad" : ""}`}>
+              <div key={field.id} className={`a-info-field${errors[field.id] ? " bad" : ""}${field.show ? "" : " is-hidden"}`}>
                 <div className="a-ph">
                   <label htmlFor={`info-${field.id}`}>{field.label}</label>
                   <button
                     type="button"
-                    className={`a-switch${field.show ? " on" : ""}`}
-                    aria-pressed={field.show}
+                    className={`a-show-switch${field.show ? " on" : ""}`}
+                    role="switch"
+                    aria-checked={field.show}
+                    aria-label={`${field.label}: ${field.show ? "Shown" : "Hidden"} in the fan program`}
                     disabled={!canEdit}
                     onClick={() => update(card.id, field.id, { show: !field.show })}
                   >
-                    {field.show ? "Visible" : "Hidden"}
+                    <EyeIcon hidden={!field.show} />
+                    {field.show ? "Shown" : "Hidden"}
                   </button>
                 </div>
+                {!field.show ? <span className="a-hidden-tag">Hidden from fan program</span> : null}
                 <textarea
                   id={`info-${field.id}`}
                   rows={2}
@@ -99,5 +103,20 @@ export function GameDayInfoScreen() {
         ))}
       </div>
     </>
+  );
+}
+
+function EyeIcon({ hidden }: { hidden: boolean }) {
+  return (
+    <svg className="a-eye" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+      <path
+        d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <circle cx="12" cy="12" r="2.6" fill="currentColor" />
+      {hidden ? <path d="M4 20 20 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /> : null}
+    </svg>
   );
 }
