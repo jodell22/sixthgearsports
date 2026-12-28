@@ -250,6 +250,19 @@
     color: var(--brand-cream-ink);
   }
 
+  .id-mini-wm,
+  .pc-wm,
+  .id-mini .pc-wm {
+    background: var(--brand-cream-ink);
+  }
+
+  svg.id-mini-wm path,
+  svg.pc-wm path,
+  svg.id-mini-wm text,
+  svg.pc-wm text {
+    fill: var(--brand-cream-ink);
+  }
+
   .id-mini-h,
   .id-mini-h strong,
   .id-mini-h small,
@@ -599,5 +612,11 @@
   .gold-card .gold-promo,
   .silver-card .silver-promo {
     color: var(--sl-ink-2);
+  }
+
+  .sp-logo {
+    background: var(--brand-primary);
+    color: var(--on-primary);
+    box-shadow: inset 0 0 0 1.5px var(--brand-logo-edge-dark);
   }
 }

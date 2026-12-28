@@ -33,8 +33,7 @@ function opponentMascot(opponent: string | undefined): string {
   const name = opponent?.trim() ?? "";
   if (!name) return "Opponent";
   if (KNOWN_MASCOTS[name]) return KNOWN_MASCOTS[name];
-  const parts = name.split(/\s+/);
-  return parts.length > 1 ? parts[parts.length - 1] : name;
+  return name;
 }
 
 function opponentHeadline(opponent: string | undefined): string {
