@@ -62,7 +62,8 @@ export function ConfirmDialog({
     window.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("keydown", onKey, true);
-      if (previous && document.contains(previous)) previous.focus();
+      if (previous && document.contains(previous) && previous !== document.body) previous.focus();
+      else document.getElementById("content")?.focus();
     };
   }, []);
 
@@ -102,21 +103,43 @@ export function SideDrawer({
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseRef.current();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab" || !drawerRef.current) return;
+      const nodes = focusable(drawerRef.current);
+      if (nodes.length === 0) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      if (previous && document.contains(previous) && previous !== document.body) previous.focus();
+      else document.getElementById("content")?.focus();
+    };
   }, []);
 
   return (
     <div className="a-modal-back a-drawer-back" onClick={onClose}>
-      <div className="a-drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
+      <div ref={drawerRef} className="a-drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
         <div className="a-drawer-h">
           <h2 id={titleId}>{title}</h2>
           <button ref={closeRef} type="button" className="a-close" aria-label="Close" onClick={onClose}>

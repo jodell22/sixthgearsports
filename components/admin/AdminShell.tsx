@@ -214,12 +214,19 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
       const ok = await guard.save();
       if (!ok) {
         setPendingLeave(null);
+        window.setTimeout(() => {
+          const invalid = document.querySelector<HTMLElement>(".a-field.bad input, .a-field.bad textarea, .a-field.bad select, [aria-invalid='true']");
+          (invalid ?? document.getElementById("content"))?.focus();
+        }, 30);
         return;
       }
     } else {
       guard.discard();
     }
     setPendingLeave(null);
+    window.setTimeout(() => {
+      document.getElementById("content")?.focus();
+    }, 30);
     allowUnloadRef.current = true;
     window.setTimeout(() => {
       allowUnloadRef.current = false;

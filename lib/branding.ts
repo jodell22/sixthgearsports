@@ -121,11 +121,31 @@ export type BrandTokens = {
   line: string;
   edgeStrong: string;
   heroMuted: string;
+  heroBtn: string;
+  onHeroBtn: string;
   buttonLight: boolean;
   headerReadable: boolean;
   buttonReadable: boolean;
   labelsReadable: boolean;
   ringsNeedEdge: boolean;
+  heroDark: string;
+  onHeroDark: string;
+  heroMutedDark: string;
+  labelDark: string;
+  heroBtnDark: string;
+  onHeroBtnDark: string;
+  slashDark: string;
+  onSlashDark: string;
+  primaryInkDark: string;
+  accentOnDark: string;
+  tintDark: string;
+  tint2Dark: string;
+  btnDark: string;
+  onBtnDark: string;
+  activeDark: string;
+  onActiveDark: string;
+  logoEdgeDark: string;
+  creamInk: string;
   rows: ContrastRow[];
   summary: string;
   canSave: boolean;
@@ -158,6 +178,28 @@ function darkenUntil(hex: string, ok: (color: string) => boolean): string {
   }
   return current;
 }
+
+/** Lighten toward white in 2% steps of the original color until `ok` passes. */
+function lightenUntil(hex: string, ok: (color: string) => boolean): string {
+  const start = normalizeHex(hex) ?? hex;
+  if (ok(start)) return start;
+  let current = start;
+  for (let step = 1; step <= 50; step++) {
+    current = mixHex(start, WHITE, step * 0.02);
+    if (ok(current)) return current;
+  }
+  return current;
+}
+
+function fillReadable(fill: string, background: string): boolean {
+  return contrastRatio(fill, background) >= 3 && pickOnColor(fill).ratio >= 4.5;
+}
+
+const DARK_STAGE = "#121820";
+const DARK_CARD = "#1C2430";
+const DARK_RAISED = "#232D3B";
+const DARK_SIDE = "#161D27";
+const DARK_CREAM = "#E3DCCB";
 
 function overlay(fg: string, bg: string, opacity: number): string {
   return mixHex(bg, fg, opacity);
@@ -240,6 +282,35 @@ export function brandTokens(primaryRaw: string, accentRaw: string): BrandTokens 
   const mutedBlend = overlay(onPrimaryPick.color, primary, 0.88);
   const heroMuted = contrastRatio(mutedBlend, primary) >= 4.5 ? mutedBlend : onPrimaryPick.color;
   const buttonLight = contrastRatio(button, WHITE) < 3;
+  const heroBtn = fillReadable(accent, primary) ? accent : onPrimaryPick.color;
+  const onHeroBtn = pickOnColor(heroBtn).color;
+
+  const heroDark = contrastRatio(WHITE, primary) >= 7 ? primary : darkenUntil(primary, (color) => contrastRatio(WHITE, color) >= 7);
+  const onHeroDark = WHITE;
+  const mutedDarkBlend = overlay(WHITE, heroDark, 0.88);
+  const heroMutedDark = contrastRatio(mutedDarkBlend, heroDark) >= 4.5 ? mutedDarkBlend : WHITE;
+  const labelDark = contrastRatio(accent, heroDark) >= 4.5 ? accent : WHITE;
+  const heroBtnDark = fillReadable(accent, heroDark) ? accent : WHITE;
+  const onHeroBtnDark = pickOnColor(heroBtnDark).color;
+  const slashDark = contrastRatio(accent, heroDark) >= 3 ? accent : contrastRatio(primary, heroDark) >= 3 ? primary : WHITE;
+  const onSlashDark = pickOnColor(slashDark).color;
+  const tintDark = mixHex(DARK_CARD, primary, 0.16);
+  const tint2Dark = mixHex(DARK_CARD, primary, 0.24);
+  const darkSurfaces = [DARK_STAGE, DARK_CARD, DARK_RAISED, DARK_SIDE, tintDark, tint2Dark];
+  const readableOnDark = (color: string) => darkSurfaces.every((surface) => contrastRatio(color, surface) >= 4.5);
+  const primaryInkDark = lightenUntil(primary, readableOnDark);
+  const lightenedAccentDark = lightenUntil(accent, readableOnDark);
+  const accentOnDark = readableOnDark(lightenedAccentDark) ? lightenedAccentDark : primaryInkDark;
+  const btnDark = fillReadable(accent, DARK_CARD) ? accent : fillReadable(primary, DARK_CARD) ? primary : lightenUntil(accent, (color) => fillReadable(color, DARK_CARD));
+  const onBtnDark = pickOnColor(btnDark).color;
+  const activeDark =
+    contrastRatio(primary, DARK_SIDE) >= 3 && pickOnColor(primary).ratio >= 4.5
+      ? primary
+      : lightenUntil(primary, (color) => contrastRatio(color, DARK_SIDE) >= 3 && pickOnColor(color).ratio >= 4.5);
+  const onActiveDark = pickOnColor(activeDark).color;
+  const logoEdgeDark = contrastRatio(primary, DARK_CARD) < 3 ? primaryInkDark : "transparent";
+  const creamInk = darkenUntil(primary, (color) => contrastRatio(color, DARK_CREAM) >= 4.5);
+
   return {
     primary,
     accent,
@@ -257,7 +328,27 @@ export function brandTokens(primaryRaw: string, accentRaw: string): BrandTokens 
     line,
     edgeStrong,
     heroMuted,
+    heroBtn,
+    onHeroBtn,
     buttonLight,
+    heroDark,
+    onHeroDark,
+    heroMutedDark,
+    labelDark,
+    heroBtnDark,
+    onHeroBtnDark,
+    slashDark,
+    onSlashDark,
+    primaryInkDark,
+    accentOnDark,
+    tintDark,
+    tint2Dark,
+    btnDark,
+    onBtnDark,
+    activeDark,
+    onActiveDark,
+    logoEdgeDark,
+    creamInk,
     headerReadable,
     buttonReadable,
     labelsReadable,
@@ -319,7 +410,27 @@ export function applyBrandTokens(target: HTMLElement, branding: BrandingState) {
   target.style.setProperty("--brand-line", tokens.line);
   target.style.setProperty("--brand-edge-strong", tokens.edgeStrong);
   target.style.setProperty("--brand-hero-muted", tokens.heroMuted);
+  target.style.setProperty("--brand-hero-btn", tokens.heroBtn);
+  target.style.setProperty("--on-brand-hero-btn", tokens.onHeroBtn);
   target.style.setProperty("--brand-button-edge", tokens.buttonLight ? tokens.edgeStrong === "transparent" ? tokens.primaryInk : tokens.edgeStrong : "transparent");
+  target.style.setProperty("--brand-hero-dark", tokens.heroDark);
+  target.style.setProperty("--on-hero-dark", tokens.onHeroDark);
+  target.style.setProperty("--brand-hero-muted-dark", tokens.heroMutedDark);
+  target.style.setProperty("--brand-label-dark", tokens.labelDark);
+  target.style.setProperty("--brand-hero-btn-dark", tokens.heroBtnDark);
+  target.style.setProperty("--on-brand-hero-btn-dark", tokens.onHeroBtnDark);
+  target.style.setProperty("--brand-slash-dark", tokens.slashDark);
+  target.style.setProperty("--on-brand-slash-dark", tokens.onSlashDark);
+  target.style.setProperty("--brand-primary-ink-dark", tokens.primaryInkDark);
+  target.style.setProperty("--brand-accent-on-dark", tokens.accentOnDark);
+  target.style.setProperty("--brand-tint-dark", tokens.tintDark);
+  target.style.setProperty("--brand-tint-2-dark", tokens.tint2Dark);
+  target.style.setProperty("--brand-btn-dark", tokens.btnDark);
+  target.style.setProperty("--on-brand-btn-dark", tokens.onBtnDark);
+  target.style.setProperty("--brand-active-dark", tokens.activeDark);
+  target.style.setProperty("--on-brand-active-dark", tokens.onActiveDark);
+  target.style.setProperty("--brand-logo-edge-dark", tokens.logoEdgeDark);
+  target.style.setProperty("--brand-cream-ink", tokens.creamInk);
   target.style.setProperty("--brand-school", branding.schoolName);
   target.style.setProperty("--brand-mascot", branding.mascot);
 }

@@ -58,9 +58,10 @@ export function SchoolLogo({
   if (!src || failedSrc === src) {
     return <InitialsShield branding={branding} className={className} title={title} />;
   }
+  const uploaded = Boolean(branding.logoDataUrl);
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className={className} src={src} alt={title ?? ""} style={{ objectFit: fit }} onError={() => setFailedSrc(src)} />
+    <img className={uploaded ? `${className ?? ""} is-uploaded-logo`.trim() : className} src={src} alt={title ?? ""} style={{ objectFit: fit }} onError={() => setFailedSrc(src)} />
   );
 }
 

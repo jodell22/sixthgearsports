@@ -2,6 +2,7 @@
 
 html:has(.demo-root) {
   scroll-behavior: auto;
+  color-scheme: light dark;
 }
 
 .demo-root {
@@ -37,7 +38,6 @@ html:has(.demo-root) {
 
 .demo-root .a-top :focus-visible,
 .demo-root .pc-head :focus-visible,
-.demo-root .program-mast :focus-visible,
 .demo-root .matchup :focus-visible,
 .demo-root .a-drawer-h :focus-visible,
 .demo-root .fan-switch :focus-visible {
@@ -63,9 +63,16 @@ html:has(.demo-root) {
   color: var(--brand-primary-ink);
 }
 
-.demo-column h1.program-title,
+.demo-column h1.program-title {
+  color: var(--brand-primary-ink);
+}
+
 .pitch-hero h1 {
   color: var(--on-primary);
+}
+
+.demo-root .program-mast :focus-visible {
+  outline-color: var(--brand-primary-ink);
 }
 
 .adm h1 {
@@ -154,6 +161,25 @@ html:has(.demo-root) {
 .demo-column .button:hover {
   background: color-mix(in srgb, var(--brand-button) 94%, #000);
   border-color: color-mix(in srgb, var(--brand-button) 94%, #000);
+}
+
+.demo-column .fan-hero-actions .button {
+  background: var(--brand-hero-btn, var(--brand-accent));
+  border-color: var(--brand-hero-btn, var(--brand-accent));
+  color: var(--on-brand-hero-btn, var(--on-accent));
+  box-shadow: none;
+}
+
+.demo-column .fan-hero-actions .button:hover {
+  background: color-mix(in srgb, var(--brand-hero-btn, var(--brand-accent)) 94%, #000);
+  border-color: color-mix(in srgb, var(--brand-hero-btn, var(--brand-accent)) 94%, #000);
+}
+
+.demo-column .fan-hero-actions .button.ghost,
+.demo-column .fan-hero-actions .button.ghost:hover {
+  background: transparent;
+  color: var(--on-primary);
+  border: 2px solid color-mix(in srgb, var(--on-primary) 70%, transparent);
 }
 
 .adm .a-btn.danger {
@@ -370,7 +396,7 @@ svg.pc-wm {
 
 @media (min-width: 821px) {
   .roster-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

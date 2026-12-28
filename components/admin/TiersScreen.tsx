@@ -167,7 +167,7 @@ export function TiersScreen() {
       {!canEdit ? <p className="a-note">Only school staff can change sponsor tiers. Viewing as {roleLabel}.</p> : null}
       {overCapGolds.length > 0 ? (
         <p className="a-note a-over-cap" role="status">
-          {overCapGolds.length} Gold {overCapGolds.length === 1 ? "sponsor is" : "sponsors are"} over the cap and stay saved:{" "}
+          {overCapGolds.length} Gold {overCapGolds.length === 1 ? "sponsor is" : "sponsors are"} over the cap and {overCapGolds.length === 1 ? "stays" : "stay"} saved:{" "}
           {overCapGolds.map((item) => item.info.name).join(", ")}. The fan program shows the first {state.sponsorTiers.goldCap} Gold
           {state.sponsorTiers.goldCap === 1 ? "" : "s"} by signed date. Move an extra Gold to another tier, or raise the cap.
         </p>

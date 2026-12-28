@@ -1,0 +1,603 @@
+/* Sideline dark mode. Scoped to /demo. Marketing pages do not load this file. */
+
+@media (prefers-color-scheme: dark) {
+  html:has(.demo-root),
+  html:has(.demo-root) body {
+    background: #121820;
+  }
+
+  .demo-root {
+    --sl-canvas: #121820;
+    --sl-card: #1c2430;
+    --sl-raised: #232d3b;
+    --sl-side: #161d27;
+    --sl-ink: #f4f6f8;
+    --sl-ink-2: #cbd3dc;
+    --sl-muted: #a9b4c2;
+    --sl-line: #2c3746;
+    --sl-border: #6b7c90;
+    --sl-cream: #e3dccb;
+    --sl-cream-line: #cfc7b4;
+    --sl-id-body: #e3dccb;
+    --cream: #e3dccb;
+    --cream-2: #232d3b;
+    --muted: #a9b4c2;
+    --line: #2c3746;
+    --ink: #f4f6f8;
+    --brand-primary-ink: var(--brand-primary-ink-dark);
+    --brand-accent-ink: var(--brand-accent-on-dark);
+    --brand-accent-on-light: var(--brand-accent-on-dark);
+    --brand-tint: var(--brand-tint-dark);
+    --brand-tint-2: var(--brand-tint-2-dark);
+    --brand-line: #2c3746;
+    --brand-button: var(--brand-btn-dark);
+    --on-brand-button: var(--on-brand-btn-dark);
+    --brand-label: var(--brand-label-dark);
+    --brand-hero-muted: var(--brand-hero-muted-dark);
+    --brand-hero-btn: var(--brand-hero-btn-dark);
+    --on-brand-hero-btn: var(--on-brand-hero-btn-dark);
+    color: var(--sl-ink);
+  }
+
+  .demo-stage,
+  .demo-column,
+  .adm {
+    background: var(--sl-canvas);
+    color: var(--sl-ink);
+  }
+
+  .demo-column {
+    box-shadow: 0 0 0 1px var(--sl-line);
+  }
+
+  .demo-root :focus-visible,
+  .adm :focus-visible,
+  .demo-stage :focus-visible {
+    outline-color: #f4f6f8;
+  }
+
+  .demo-root .program-mast :focus-visible,
+  .matchup-tile :focus-visible,
+  .id-mini :focus-visible,
+  .pc :focus-visible {
+    outline-color: var(--brand-cream-ink);
+  }
+
+  .demo-root .a-top :focus-visible,
+  .demo-root .fan-hero :focus-visible,
+  .demo-root .fan-switch :focus-visible,
+  .demo-root .a-drawer-h :focus-visible {
+    outline-color: #f4f6f8;
+  }
+
+  .demo-banner,
+  .a-banner,
+  .pv-gold {
+    background: var(--gold);
+    color: #0b1220;
+  }
+
+  .fan-switch {
+    background: #1b3653;
+    color: #ffffff;
+  }
+
+  .program-nav a {
+    color: var(--sl-ink);
+  }
+
+  .program-nav a[aria-current="true"] {
+    box-shadow: inset 0 -4px 0 var(--brand-slash-dark);
+  }
+
+  .program-mast {
+    background: var(--sl-card);
+    color: var(--sl-ink);
+    border-bottom-color: var(--sl-line);
+  }
+
+  .program-mast .program-title,
+  .program-mast .program-when,
+  .program-mast .program-when strong,
+  .demo-column h1.program-title {
+    color: var(--sl-ink);
+  }
+
+  .program-mast .program-school,
+  .program-mast .program-sport {
+    color: var(--brand-accent-on-dark);
+  }
+
+  .fan-hero {
+    background-color: var(--brand-hero-dark);
+    color: var(--on-hero-dark);
+    border-bottom: 1px solid var(--sl-line);
+    background-image: repeating-linear-gradient(
+      -18deg,
+      transparent,
+      transparent 14px,
+      color-mix(in srgb, #ffffff 8%, transparent) 14px,
+      color-mix(in srgb, #ffffff 8%, transparent) 16px
+    );
+  }
+
+  .fan-hero h2,
+  .hero-team {
+    color: var(--on-hero-dark);
+  }
+
+  .hero-opponent {
+    color: var(--brand-label-dark);
+  }
+
+  .hero-meta {
+    color: var(--brand-hero-muted-dark);
+  }
+
+  .hero-kicker,
+  .matchup-vs,
+  .tonight-pill {
+    background: var(--brand-slash-dark);
+    color: var(--on-brand-slash-dark);
+  }
+
+  .fan-hero::before,
+  .fan-hero::after,
+  .adm h2::before,
+  .program-section h2::before,
+  .pitch-list h2::before,
+  .adm .a-todo::after,
+  .adm .a-kpi::after {
+    background: var(--brand-slash-dark);
+  }
+
+  .demo-column .fan-hero-actions .button {
+    background: var(--brand-hero-btn-dark);
+    border-color: var(--brand-hero-btn-dark);
+    color: var(--on-brand-hero-btn-dark);
+  }
+
+  .demo-column .fan-hero-actions .button:hover {
+    background: color-mix(in srgb, var(--brand-hero-btn-dark) 94%, #000);
+    border-color: color-mix(in srgb, var(--brand-hero-btn-dark) 94%, #000);
+  }
+
+  .demo-column .fan-hero-actions .button.ghost,
+  .demo-column .fan-hero-actions .button.ghost:hover {
+    background: transparent;
+    color: #ffffff;
+    border-color: color-mix(in srgb, #ffffff 70%, transparent);
+  }
+
+  .matchup-tile {
+    background: var(--sl-cream);
+    border-color: var(--sl-cream-line);
+    color: var(--brand-cream-ink);
+  }
+
+  .matchup-tile h3,
+  .matchup-tile p,
+  .matchup-tile.is-home h3 {
+    color: var(--brand-cream-ink);
+  }
+
+  .matchup-tile.is-away h3,
+  .matchup-tile.is-away .matchup-record {
+    color: #3d5166;
+  }
+
+  .matchup-crest {
+    background: #f7f1e4;
+  }
+
+  .stat-strip,
+  .stat-strip div {
+    background: var(--sl-card);
+    border-color: var(--sl-line);
+  }
+
+  .stat-strip dt {
+    color: var(--brand-accent-on-dark);
+  }
+
+  .stat-strip dd {
+    color: var(--sl-ink);
+  }
+
+  .gold-card,
+  .silver-card,
+  .stand-card,
+  .info-card,
+  .game-list,
+  .menu-list,
+  .sponsor-prompt,
+  .pitch-card,
+  .program-tabbar,
+  .adm .a-card,
+  .adm .a-panel,
+  .adm .a-tabs,
+  .roster-switch,
+  .adm .a-notice:not(:empty),
+  .adm .a-drawer,
+  .adm .a-confirm,
+  .demo-sheet,
+  .pc,
+  .a-fan-card {
+    background: var(--sl-card);
+    border-color: var(--sl-line);
+    color: var(--sl-ink);
+  }
+
+  .gold-card,
+  .silver-card,
+  .stand-card,
+  .info-card,
+  .adm .a-card,
+  .adm .a-panel {
+    box-shadow: none;
+    outline: 1px solid var(--sl-line);
+  }
+
+  .id-mini,
+  .adm .pc-fan.id-mini,
+  .pc-fan.id-mini {
+    background: var(--sl-cream);
+    border-color: var(--sl-cream-line);
+    box-shadow: none;
+  }
+
+  .id-mini .roster-name {
+    color: var(--brand-cream-ink);
+  }
+
+  .id-mini-h,
+  .id-mini-h strong,
+  .id-mini-h small,
+  .id-mini-season {
+    color: var(--on-primary);
+  }
+
+  .id-mini.is-visitor .id-mini-h,
+  .id-mini.is-visitor .id-mini-h strong,
+  .id-mini.is-visitor .id-mini-h small {
+    color: #fff;
+  }
+
+  .id-mini .roster-name span,
+  .id-mini .roster-extra,
+  .stand-pay,
+  .diet-tag,
+  .game-meta,
+  .a-sub,
+  .a-hint,
+  .a-m,
+  .roster-team {
+    color: var(--sl-muted);
+  }
+
+  .id-mini .roster-name span,
+  .id-mini .roster-extra {
+    color: #3d5166;
+  }
+
+  .program-section h2,
+  .adm h1,
+  .adm h2,
+  .pitch h1,
+  .gold-card h3,
+  .silver-card h3,
+  .bronze-name,
+  .bronze-link,
+  .program-admin-link a,
+  .sponsor-prompt a,
+  .pitch-links a {
+    color: var(--sl-ink);
+  }
+
+  .gold-eyebrow,
+  .sp-tier-label,
+  .adm .a-nav-h,
+  .adm .a-eyebrow {
+    color: var(--brand-accent-on-dark);
+  }
+
+  .program-tabbar a {
+    color: var(--sl-muted);
+  }
+
+  .program-tabbar a[aria-current="true"] {
+    color: var(--sl-ink);
+  }
+
+  .adm .a-top,
+  .adm .a-kpi,
+  .adm .a-todo {
+    background: var(--brand-hero-dark);
+    color: var(--on-hero-dark);
+    border-color: var(--brand-hero-dark);
+  }
+
+  .adm .a-top {
+    border-bottom-color: var(--brand-slash-dark);
+  }
+
+  .adm .a-admin-tag,
+  .adm .a-role-label,
+  .adm .a-kpi .k,
+  .adm .a-kpi .d,
+  .adm .a-todo .k,
+  .adm .a-todo .d {
+    color: var(--brand-label-dark);
+  }
+
+  .adm .a-kpi .v,
+  .adm .a-todo .v,
+  .adm .a-todo .go {
+    color: var(--on-hero-dark);
+  }
+
+  .adm .a-todo-preview,
+  .adm .a-todo-panel,
+  .adm .a-ready {
+    background: var(--sl-card);
+    color: var(--sl-ink);
+    border-color: var(--sl-line);
+  }
+
+  .adm .a-todo-preview .v,
+  .adm .a-todo-preview .k,
+  .adm .a-todo-preview .d,
+  .adm .a-ready,
+  .adm .a-ready a {
+    color: var(--sl-ink);
+  }
+
+  .adm .a-side {
+    background: var(--sl-side);
+    border-right-color: var(--sl-line);
+  }
+
+  .adm .a-side nav a {
+    color: var(--sl-ink-2);
+  }
+
+  .adm .a-side nav a.on {
+    background: var(--brand-active-dark);
+    color: var(--on-brand-active-dark);
+    box-shadow: inset 5px 0 0 #f4f6f8;
+  }
+
+  .adm .a-btn,
+  .adm .a-tabs button,
+  .adm .a-tabs .tab-link,
+  .roster-switch button,
+  .adm .a-pchips button,
+  .adm .a-seg-light button,
+  .adm .a-filter-chip,
+  .adm .a-switch {
+    background: var(--sl-card);
+    border-color: var(--sl-border);
+    color: var(--sl-ink);
+  }
+
+  .adm .a-btn:hover:not(:disabled) {
+    background: var(--sl-raised);
+  }
+
+  .adm .a-btn.pri,
+  .demo-column .button,
+  .demo-column .gold-cta,
+  .demo-column .ad-actions a:not(:last-child),
+  .demo-column .ad-actions button:not(:last-child),
+  .demo-column .demo-sheet-close {
+    background: var(--brand-btn-dark);
+    border-color: var(--brand-btn-dark);
+    color: var(--on-brand-btn-dark);
+  }
+
+  .adm .a-btn.danger {
+    background: transparent;
+    border-color: #c9705f;
+    color: #f4afa3;
+  }
+
+  .adm .a-table th,
+  .adm .a-table tfoot td,
+  .adm .a-stack th {
+    background: var(--sl-raised);
+    color: var(--sl-muted);
+  }
+
+  .adm .a-table td,
+  .adm .a-table,
+  .adm input,
+  .adm select,
+  .adm textarea,
+  .pc-fields input,
+  .pc-fields select,
+  .pc-fields textarea,
+  .brand-form input,
+  .brand-form select,
+  .tier-row input {
+    background: var(--sl-side);
+    color: var(--sl-ink);
+    border-color: var(--sl-border);
+  }
+
+  .adm .a-table tr:hover td {
+    background: var(--brand-tint-dark);
+  }
+
+  .game-list li.is-tonight,
+  .adm .a-table tr.is-tonight td {
+    background: var(--brand-tint-dark);
+  }
+
+  .adm .a-chip.ok,
+  .adm .a-todo .a-chip.ok,
+  .stand-open {
+    background: #244036;
+    color: #86d9a0;
+    border-color: #4f9a68;
+  }
+
+  .adm .a-chip.wait,
+  .adm .a-todo .a-chip.wait {
+    background: #44423a;
+    color: #e8cf8c;
+    border-color: #c4a25a;
+  }
+
+  .adm .a-chip.bad,
+  .sold-tag,
+  .stand-closed {
+    background: #4c2d2e;
+    color: #f4afa3;
+    border-color: #c9705f;
+  }
+
+  .adm .a-chip.draft,
+  .adm .a-pill.grey,
+  .adm .a-chip.hidden,
+  .adm .a-pill.hidden {
+    background: #2e3641;
+    color: #cbd3dc;
+    border-color: #74869c;
+  }
+
+  .adm .a-hidden-tag,
+  .adm .a-info-field.is-hidden {
+    background: #2a2f36;
+    color: #f4f6f8;
+    border-color: #6b7c90;
+  }
+
+  .adm .a-info-field.is-hidden label,
+  .adm .a-info-field.is-hidden textarea {
+    color: #f4f6f8;
+  }
+
+  .adm .a-modal-back,
+  .demo-sheet-back {
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .adm .a-drawer-f,
+  .adm .a-crop-f,
+  .pc-foot,
+  .brand-sticky {
+    background: var(--sl-card);
+    color: var(--sl-ink);
+    border-top-color: var(--sl-line);
+  }
+
+  .adm .a-close,
+  .pc-x,
+  .pc-step-phone button {
+    background: var(--sl-raised);
+    color: var(--sl-ink);
+    border-color: var(--sl-border);
+  }
+
+  .is-uploaded-logo {
+    background-color: #e3dccb;
+    padding: 4px;
+    border-radius: 6px;
+  }
+
+  .brand-presets button.sel i {
+    box-shadow: 0 0 0 2px #1c2430, 0 0 0 4px var(--brand-primary-ink-dark);
+  }
+
+  .adm .a-notice:not(:empty) {
+    border-left-color: var(--brand-primary-ink-dark);
+  }
+
+  .a-pmap,
+  .prospect-map {
+    outline: 1px solid var(--sl-line);
+  }
+
+  .game-list li,
+  .roster-list li,
+  .facts-inline div,
+  .pitch-list li,
+  .menu-list,
+  .info-list,
+  .adm .a-drop,
+  .adm .a-sel,
+  .adm .a-stack tr,
+  .adm .a-psearch input,
+  .adm .a-pfields input,
+  .adm .a-pfields textarea,
+  .adm .a-pchips button,
+  .adm .a-filter-chip,
+  .adm .a-todo-panel,
+  .week-pill {
+    background: var(--sl-card);
+    color: var(--sl-ink);
+    border-color: var(--sl-line);
+  }
+
+  .game-list li.is-tonight,
+  .adm .a-stack tr.selrow,
+  .adm .a-drop.is-over {
+    background: var(--brand-tint-dark);
+  }
+
+  .roster-switch {
+    background: var(--sl-raised);
+  }
+
+  .adm .a-table td,
+  .adm .a-table,
+  .adm .a-ctx,
+  .adm .a-foot,
+  .menu-list li,
+  .info-list li,
+  .game-list strong,
+  .pitch-list p {
+    color: var(--sl-ink-2);
+  }
+
+  .adm .a-pill.gold,
+  .adm .a-chip.wait {
+    background: #44423a;
+    color: #e8cf8c;
+    border-color: #c4a25a;
+  }
+
+  .adm .a-pill.green,
+  .adm .a-notice:not(:empty):not(.is-error) {
+    background: #244036;
+    color: #86d9a0;
+    border-color: #4f9a68;
+  }
+
+  .adm .a-pill.burg,
+  .adm .a-notice.is-error:not(:empty) {
+    background: #4c2d2e;
+    color: #f4afa3;
+    border-color: #c9705f;
+  }
+
+  .adm .a-pmap svg {
+    background: #e7efe4;
+  }
+
+  .stand-open {
+    color: #86d9a0;
+  }
+
+  .stand-closed,
+  .sold-tag {
+    color: #f4afa3;
+  }
+
+  .gold-card p,
+  .silver-card p,
+  .gold-card .gold-promo,
+  .silver-card .silver-promo {
+    color: var(--sl-ink-2);
+  }
+}

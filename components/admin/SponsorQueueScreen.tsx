@@ -183,7 +183,7 @@ export function SponsorQueueScreen() {
 
       {overCapGoldSponsors(state).length > 0 ? (
         <p className="a-note a-over-cap" role="status">
-          {overCapGoldSponsors(state).length} Gold {overCapGoldSponsors(state).length === 1 ? "sponsor is" : "sponsors are"} over the cap and stay saved:{" "}
+          {overCapGoldSponsors(state).length} Gold {overCapGoldSponsors(state).length === 1 ? "sponsor is" : "sponsors are"} over the cap and {overCapGoldSponsors(state).length === 1 ? "stays" : "stay"} saved:{" "}
           {overCapGoldSponsors(state)
             .map((item) => item.info.name)
             .join(", ")}

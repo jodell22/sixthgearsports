@@ -32,6 +32,35 @@
   --wrap: 1120px;
   --gutter: 1.25rem;
   --header: 5.25rem;
+  --brand-hero-btn: #c4a25a;
+  --on-brand-hero-btn: #0b1220;
+  --brand-hero-dark: #1b3653;
+  --on-hero-dark: #ffffff;
+  --brand-hero-muted-dark: #e8eaed;
+  --brand-label-dark: #c4a25a;
+  --brand-hero-btn-dark: #c4a25a;
+  --on-brand-hero-btn-dark: #0b1220;
+  --brand-slash-dark: #c4a25a;
+  --on-brand-slash-dark: #0b1220;
+  --brand-primary-ink-dark: #8896a6;
+  --brand-accent-on-dark: #c4a25a;
+  --brand-tint-dark: #1c2736;
+  --brand-tint-2-dark: #1c2838;
+  --brand-btn-dark: #c4a25a;
+  --on-brand-btn-dark: #0b1220;
+  --brand-active-dark: #566a80;
+  --on-brand-active-dark: #ffffff;
+  --brand-logo-edge-dark: #8896a6;
+  --brand-cream-ink: #1b3653;
+  --sl-raised: #ffffff;
+  --sl-side: #ffffff;
+  --sl-ink: #0b1220;
+  --sl-ink-2: #3d5166;
+  --sl-muted: #3d5166;
+  --sl-line: #d9dee4;
+  --sl-border: #d9dee4;
+  --sl-cream: #f6f5ee;
+  --sl-cream-line: #e4e0d4;
   color-scheme: light;
 }
 
