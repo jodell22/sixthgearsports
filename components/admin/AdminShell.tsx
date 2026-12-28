@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { demoIsDirty, useAdmin } from "./AdminProvider";
-import { ConfirmDialog } from "./AdminDialogs";
+import { ConfirmDialog, focusFirstInvalid } from "./AdminDialogs";
 import { ROLES, TODAY, expiringClaims, longDate, waitingSponsors } from "@/lib/admin-demo";
 import { adminHeaderName } from "@/lib/branding";
 import { needsReviewGames, pendingRemovals, rosterBadgeCount } from "@/lib/game-day";
@@ -214,12 +214,18 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
       const ok = await guard.save();
       if (!ok) {
         setPendingLeave(null);
+        window.setTimeout(() => {
+          if (!focusFirstInvalid()) document.getElementById("content")?.focus();
+        }, 30);
         return;
       }
     } else {
       guard.discard();
     }
     setPendingLeave(null);
+    window.setTimeout(() => {
+      document.getElementById("content")?.focus();
+    }, 30);
     allowUnloadRef.current = true;
     window.setTimeout(() => {
       allowUnloadRef.current = false;

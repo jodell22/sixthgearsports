@@ -26,7 +26,7 @@ function spyActive(): string | null {
   return current;
 }
 
-export function ProgramNav() {
+export function ProgramNav({ variant = "phone" }: { variant?: "desktop" | "phone" }) {
   const [active, setActive] = useState("tonight");
   const lockRef = useRef<string | null>(null);
   const debounceRef = useRef<number | null>(null);
@@ -120,7 +120,7 @@ export function ProgramNav() {
   }
 
   return (
-    <nav className="program-tabbar" aria-label="Program">
+    <nav className={variant === "desktop" ? "program-nav" : "program-tabbar"} aria-label="Program">
       {LINKS.map((link) => (
         <a
           key={link.id}

@@ -15,14 +15,59 @@ function Crest({ letter, away = false }: { letter: string; away?: boolean }) {
       <path
         d="M10 6h44c2.4 0 4 1.6 4 3.6v22.8c0 14-10 25.2-26 33.6C16 57.6 6 46.4 6 32.4V9.6C6 7.6 7.6 6 10 6z"
         fill={away ? "none" : "var(--brand-primary)"}
-        stroke={away ? "var(--on-primary)" : "var(--brand-accent)"}
+        stroke={away ? "#3D5166" : "var(--brand-accent)"}
         strokeWidth="3"
       />
-      <text x="32" y="42" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill={away ? "var(--on-primary)" : "var(--brand-label)"}>
+      <text x="32" y="42" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill={away ? "var(--brand-cream-ink)" : "var(--brand-label)"}>
         {letter}
       </text>
     </svg>
   );
+}
+
+const KNOWN_MASCOTS: Record<string, string> = {
+  "Lincoln Valley": "Lions",
+};
+
+function opponentMascot(opponent: string | undefined): string {
+  const name = opponent?.trim() ?? "";
+  if (!name) return "Opponent";
+  if (KNOWN_MASCOTS[name]) return KNOWN_MASCOTS[name];
+  return name;
+}
+
+function opponentHeadline(opponent: string | undefined): string {
+  const name = opponent?.trim() ?? "";
+  if (!name) return "Opponent TBD";
+  const mascot = KNOWN_MASCOTS[name];
+  return mascot ? `${name} ${mascot}` : name;
+}
+
+function heroDateLabel(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const weekday = weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  return `${weekday}, ${months[month - 1]} ${day}`;
+}
+
+function heroMetaLine(game: { date: string; time: string; venue: string } | undefined): string {
+  if (!game) return "";
+  const parts: string[] = [];
+  if (game.date) parts.push(heroDateLabel(game.date));
+  if (game.time.trim()) parts.push(`Kickoff ${game.time.trim()}`);
+  if (game.venue.trim()) parts.push(game.venue.trim());
+  return parts.join(" · ");
+}
+
+function gatesOpenLabel(cards: { fields: { id: string; value: string; show: boolean }[] }[]): string {
+  const field = cards.flatMap((card) => card.fields).find((item) => item.id === "gates" && item.show && item.value.trim());
+  const match = field?.value.match(/\d{1,2}:\d{2}\s*[AP]M/i);
+  return match ? match[0].replace(/\s+/g, " ") : "5:30 PM";
+}
+
+function homeRecordLabel(): string {
+  return "2–0";
 }
 
 function toBoardPlayer(player: RosterPlayer) {
@@ -47,7 +92,14 @@ export function FanProgram() {
   const week = tonight?.week.replace("Wk", "Week") ?? "Week 3";
   const side = tonight ? (tonight.home ? "Home" : "Away") : "Home";
   const kickerWhen = tonight?.date === TODAY ? "Tonight" : "Next";
-  const visitorMascot = tonight?.opponent === "Lincoln Valley" ? "Lions" : "Visitors";
+  const visitorMascot = opponentMascot(tonight?.opponent);
+  const visitorHeadline = opponentHeadline(tonight?.opponent);
+  const visitorLetter = (visitorMascot[0] ?? "O").toUpperCase();
+  const metaLine = heroMetaLine(tonight);
+  const homeRecord = homeRecordLabel();
+  const gatesOpen = gatesOpenLabel(state.gameDayInfo);
+  const homeTeam = `${state.branding.schoolName.replace(/\s+High(\s+School)?$/i, "").trim() || state.branding.schoolName} ${state.branding.mascot}`.trim();
+  const awayTeam = tonight?.opponent ? opponentHeadline(tonight.opponent) : "Opponent TBD";
 
   return (
     <>
@@ -56,49 +108,65 @@ export function FanProgram() {
           <div className="program-lockup">
             <SchoolLogo branding={state.branding} className="brand-mark" title={`${state.branding.schoolName} logo`} />
             <div>
-              <p className="program-school">{state.branding.schoolName}</p>
+              <p className="program-school">{state.branding.schoolName} · Varsity football</p>
               <h1 className="program-title">Game program</h1>
             </div>
           </div>
-          <p className="program-sport">Varsity football</p>
-          <p className="program-when">
-            <span className="tonight-pill">{tonight?.date === TODAY ? "Tonight" : "Next"}</span>
-            <strong>{tonight ? `${tonight.home ? "Home" : "Away"} · ${tonight.time}` : "Schedule updating"}</strong>
-          </p>
+          <ProgramNav variant="desktop" />
         </header>
 
         <GoldTopSpot />
 
         <section className="fan-hero" id="tonight" aria-labelledby="tonight-title">
-          <p className="hero-kicker">
-            {kickerWhen} · {week} · {side}
-          </p>
-          <h2 id="tonight-title">
-            {state.branding.mascot} vs {visitorMascot}
-          </h2>
-          <div className="hero-actions">
-            <a className="button" href="#roster">
-              See the roster
-            </a>
-            <a className="button ghost" href="#info">
-              Game day info
-            </a>
+          <div className="fan-hero-copy">
+            <p className="hero-kicker">
+              {kickerWhen} · {week} · {side}
+            </p>
+            <h2 id="tonight-title">
+              <span className="hero-team">{state.branding.mascot}</span>
+              <span className="hero-opponent">VS. {visitorHeadline}</span>
+            </h2>
+            {metaLine ? <p className="hero-meta">{metaLine}</p> : null}
+            <div className="fan-hero-actions">
+              <a className="button" href="#roster">
+                See the roster
+              </a>
+              <a className="button ghost" href="#info">
+                Game day info
+              </a>
+            </div>
           </div>
           <div className="matchup-tiles">
-            <article className="matchup-tile">
-              <SchoolLogo branding={state.branding} className="matchup-logo" title={`${state.branding.schoolName} logo`} />
+            <article className="matchup-tile is-home">
+              <header className="matchup-head">
+                <span>{homeTeam}</span>
+                <span>{tonight?.home === false ? "Away" : "Home"}</span>
+              </header>
+              <div className="matchup-crest">
+                <SchoolLogo branding={state.branding} className="matchup-logo" title={`${state.branding.schoolName} logo`} />
+              </div>
               <h3>{state.branding.mascot}</h3>
-              <p>{state.branding.schoolName}</p>
-              <p className="matchup-record">2–0</p>
+              <p className="matchup-record">
+                <span className="matchup-badge">{homeRecord}</span>
+                <span>Record</span>
+              </p>
             </article>
             <p className="matchup-vs" aria-hidden="true">
               VS
             </p>
-            <article className="matchup-tile">
-              <Crest letter="L" away />
+            <article className="matchup-tile is-away">
+              <header className="matchup-head">
+                <span>{awayTeam}</span>
+                <span>{tonight?.home === false ? "Home" : "Away"}</span>
+              </header>
+              <div className="matchup-crest">
+                <Crest letter={visitorLetter} away />
+              </div>
               <h3>{visitorMascot}</h3>
-              <p>{tonight?.opponent ?? "Opponent TBD"}</p>
-              <p className="matchup-record">{tonight?.opponent === "Lincoln Valley" ? "1–1" : "Sample"}</p>
+              <p className="matchup-record">
+                <span className="matchup-badge">{tonight?.opponent === "Lincoln Valley" ? "1–1" : "—"}</span>
+                <span>Record</span>
+              </p>
             </article>
           </div>
         </section>
@@ -109,16 +177,16 @@ export function FanProgram() {
             <dd>{tonight ? gameWhen(tonight).split(" · ")[0] : "—"}</dd>
           </div>
           <div>
-            <dt>Time</dt>
-            <dd>{tonight?.time ?? "—"}</dd>
+            <dt>Kickoff</dt>
+            <dd>{tonight?.time || "—"}</dd>
           </div>
           <div>
-            <dt>Venue</dt>
-            <dd>{tonight?.venue ?? "—"}</dd>
+            <dt>Gates open</dt>
+            <dd>{gatesOpen}</dd>
           </div>
           <div>
-            <dt>Opponent</dt>
-            <dd>{tonight ? opponentLabel(tonight) : "—"}</dd>
+            <dt>Home record</dt>
+            <dd>{homeRecord}</dd>
           </div>
         </dl>
 
@@ -204,7 +272,7 @@ export function FanProgram() {
           <a href="/demo/admin">Open the AD admin demo</a>
         </p>
       </main>
-      <ProgramNav />
+      <ProgramNav variant="phone" />
     </>
   );
 }

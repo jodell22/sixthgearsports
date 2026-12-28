@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { FanSwitcher } from "@/components/demo/FanSwitcher";
 import "./demo.css";
 import "../sideline.css";
+import "../sideline-dark.css";
 
 export const metadata: Metadata = {
   title: "Sample game program — Riverside High vs Lincoln Valley",

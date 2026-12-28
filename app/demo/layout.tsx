@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import { AdminProvider } from "@/components/admin/AdminProvider";
+import { DemoTheme } from "@/components/demo/DemoTheme";
 
 const sidelineDisplay = localFont({
   src: [
@@ -28,6 +29,7 @@ const sidelineSans = localFont({
 export default function DemoRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`${sidelineDisplay.variable} ${sidelineSans.variable} demo-root`}>
+      <DemoTheme />
       <AdminProvider>{children}</AdminProvider>
     </div>
   );

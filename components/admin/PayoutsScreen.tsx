@@ -130,7 +130,7 @@ export function PayoutsScreen() {
                   <th className="num">Sixth Gear share (30%)</th>
                   <th>Status</th>
                   <th>
-                    Payout date <span className="a-sample a-mini">placeholder</span>
+                    Payout date
                   </th>
                   {canManage && (
                     <th>

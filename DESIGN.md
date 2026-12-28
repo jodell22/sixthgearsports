@@ -53,3 +53,9 @@ Sponsor tiers use school colors plus a small upright text label. There are no me
 If saved Gold sponsors exceed the cap, the extra records stay in storage. The fan lockup and the admin count both use the cap, and admin lists the over-cap Golds so staff can move them.
 
 Storage stays `sgs-admin-demo:v5`; sponsor tier prices, the Gold cap, and optional descriptions live in that same key.
+
+### Dark mode
+
+`/demo` follows `prefers-color-scheme`. There is no appearance toggle. Demo pages set `color-scheme: light dark`. Dark tokens live in `app/demo/sideline-dark.css` and in the derived values from `lib/branding.ts`. Marketing pages stay on the light navy and gold system.
+
+Dark stage is `#121820`, cards `#1C2430`, text `#F4F6F8`. The hero uses `--brand-hero-dark` (the school primary when white is at least 7:1, otherwise the primary darkened until it is). Matchup tiles and ID-card bodies dim to `#E3DCCB`. The fan hero button uses `--brand-hero-btn`, which stays readable on the hero even when `--brand-button` equals the primary.

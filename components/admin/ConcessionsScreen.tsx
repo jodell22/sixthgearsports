@@ -75,7 +75,12 @@ export function ConcessionsScreen() {
     if (!standEdit.location.trim()) next.location = "Enter a location.";
     if (!standEdit.hours.trim()) next.hours = "Enter hours.";
     setErrors(next);
-    if (Object.keys(next).length) return false;
+    if (Object.keys(next).length) {
+      window.requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>(".a-drawer [aria-invalid='true']")?.focus();
+      });
+      return false;
+    }
     dispatch({ type: "standSave", stand: standEdit });
     announce(`${standEdit.name} saved.`);
     closeStand();
@@ -119,7 +124,12 @@ export function ConcessionsScreen() {
     if (!itemEdit.name.trim()) next.name = "Enter an item name.";
     if (!/^\$?\d+(\.\d{2})?$/.test(itemEdit.price.trim())) next.price = "Enter a sample price like $3.00.";
     setErrors(next);
-    if (Object.keys(next).length) return false;
+    if (Object.keys(next).length) {
+      window.requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>(".a-drawer [aria-invalid='true']")?.focus();
+      });
+      return false;
+    }
     const price = itemEdit.price.startsWith("$") ? itemEdit.price : `$${itemEdit.price}`;
     dispatch({ type: "menuSave", item: { ...itemEdit, name: itemEdit.name.trim(), price } });
     announce(`${itemEdit.name.trim()} saved.`);
