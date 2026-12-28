@@ -800,7 +800,10 @@ svg.pc-wm {
   color: var(--brand-primary-ink);
 }
 
-.demo-column .matchup-vs,
+.demo-column .matchup-vs {
+  color: var(--on-accent);
+}
+
 .demo-column .thanks a,
 .demo-column .program-tabbar a[aria-current="true"] {
   color: var(--brand-primary-ink);
@@ -856,9 +859,15 @@ svg.pc-wm {
   letter-spacing: 0.1em;
 }
 
-.adm .a-sample {
+.adm .a-sample:not(.a-sample-on-dark) {
   color: var(--brand-accent-on-light);
   border-color: var(--brand-accent-on-light);
+  font-style: normal;
+}
+
+.adm .a-sample-on-dark {
+  color: var(--on-primary);
+  border-color: var(--on-primary);
   font-style: normal;
 }
 

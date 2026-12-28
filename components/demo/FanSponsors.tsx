@@ -192,10 +192,9 @@ export function BronzeThanks() {
             <li key={item.id}>
               {site ? (
                 <SponsorVisit id={item.id} siteLabel={site} className="bronze-link" accessibleName={`${item.info.name} (opens website)`}>
-                  {knownOf(item.info) ? <SponsorLogo info={item.info} size="bronze" /> : <span className="bronze-name">{item.info.name}</span>}
+                  {known ? <SponsorLogo info={item.info} size="bronze" /> : null}
+                  <span className="bronze-name">{item.info.name}</span>
                 </SponsorVisit>
-              ) : knownOf(item.info) ? (
-                <SponsorLogo info={item.info} size="bronze" />
               ) : (
                 <span className="bronze-name">{item.info.name}</span>
               )}

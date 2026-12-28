@@ -9,6 +9,8 @@ export type LeaveGuard = {
   body: string;
   save: () => boolean | Promise<boolean>;
   discard: () => void;
+  saveLabel?: string;
+  discardLabel?: string;
   /** Player card edits live on the current page, so Back should close the card and stay. */
   stayOnBack?: boolean;
 };

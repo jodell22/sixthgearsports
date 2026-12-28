@@ -91,7 +91,9 @@ export function TiersScreen() {
                 : nextErrors["desc-silver"]
                   ? "tier-desc-silver"
                   : "tier-desc-bronze";
-      document.getElementById(first)?.focus();
+      window.setTimeout(() => {
+        document.getElementById(first)?.focus();
+      }, 0);
       return false;
     }
     const sponsorTiers: SponsorTiersState = {
@@ -128,6 +130,8 @@ export function TiersScreen() {
       body: "Unsaved price, cap, and description edits will be lost.",
       save: () => saveRef.current(),
       discard: () => setDraft(toDraft(state.sponsorTiers)),
+      saveLabel: "Save changes",
+      discardLabel: "Discard",
     });
   }, [canEdit, dirty, setLeaveGuard, state.sponsorTiers]);
 
@@ -249,7 +253,7 @@ export function TiersScreen() {
           body="Unsaved price, cap, and description edits will be lost."
           cancelLabel="Keep editing"
           confirmLabel="Discard"
-          saveLabel="Save"
+          saveLabel="Save changes"
           danger
           onCancel={() => setConfirmLeave(false)}
           onConfirm={() => {
@@ -259,6 +263,7 @@ export function TiersScreen() {
           }}
           onSave={() => {
             if (save()) setConfirmLeave(false);
+            else setConfirmLeave(false);
           }}
         />
       ) : null}
