@@ -1,16 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { canEditGameDayInfo } from "@/lib/admin-demo";
 import type { InfoCard } from "@/lib/game-day";
 import { useAdmin } from "./AdminProvider";
 
+function infoEqual(a: InfoCard[], b: InfoCard[]) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 export function GameDayInfoScreen() {
-  const { state, dispatch, announce, resetSeq } = useAdmin();
+  const { state, dispatch, announce, resetSeq, setLeaveGuard } = useAdmin();
   const canEdit = canEditGameDayInfo(state.role);
   const [draft, setDraft] = useState<InfoCard[]>(state.gameDayInfo);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const saveRef = useRef<() => boolean>(() => false);
+  const dirty = canEdit && !infoEqual(draft, state.gameDayInfo);
 
   useEffect(() => {
     setDraft(state.gameDayInfo);
@@ -36,11 +42,30 @@ export function GameDayInfoScreen() {
     const first = Object.keys(next)[0];
     if (first) {
       document.getElementById(`info-${first}`)?.focus();
-      return;
+      return false;
     }
     dispatch({ type: "gameDayInfoSave", info: draft });
     announce("Game Day Info saved to the fan program.");
+    return true;
   }
+  saveRef.current = save;
+
+  useEffect(() => {
+    if (!dirty) {
+      setLeaveGuard(null);
+      return;
+    }
+    setLeaveGuard({
+      title: "Save changes to Game Day Info?",
+      body: "You changed Game Day Info. If you leave now, those changes are lost.",
+      save: () => saveRef.current(),
+      discard: () => setDraft(state.gameDayInfo),
+      saveLabel: "Save changes",
+      discardLabel: "Discard",
+    });
+  }, [dirty, setLeaveGuard, state.gameDayInfo]);
+
+  useEffect(() => () => setLeaveGuard(null), [setLeaveGuard]);
 
   return (
     <>
@@ -64,7 +89,7 @@ export function GameDayInfoScreen() {
       {!canEdit ? <p className="a-note">Viewing as Cheer — switch to School or Booster club to edit Game Day Info.</p> : null}
       <div className="a-info-grid">
         {draft.map((card) => (
-          <section key={card.id} className="a-card a-panel">
+          <section key={card.id} className="a-card a-panel a-info-card">
             <h2>{card.title}</h2>
             {card.fields.map((field) => (
               <div key={field.id} className={`a-info-field${errors[field.id] ? " bad" : ""}${field.show ? "" : " is-hidden"}`}>

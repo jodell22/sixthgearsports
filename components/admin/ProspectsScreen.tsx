@@ -72,7 +72,7 @@ export function ProspectsScreen() {
 
   function select(id: string) {
     setSelectedId(id);
-    rowRefs.current[id]?.scrollIntoView({ block: "nearest" });
+    rowRefs.current[id]?.scrollIntoView({ block: "nearest", behavior: "instant" });
     detailRef.current?.focus();
   }
 
@@ -147,17 +147,16 @@ export function ProspectsScreen() {
             ))}
           </select>
         </label>
-        <label>
-          Status
-          <select className="a-sel" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | ProspectStatus)} aria-label="Status filter">
-            <option value="all">All statuses</option>
-            {PROSPECT_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="a-pchips a-status-pills" role="group" aria-label="Status filter">
+          <button type="button" className={statusFilter === "all" ? "on" : ""} aria-pressed={statusFilter === "all"} onClick={() => setStatusFilter("all")}>
+            All statuses
+          </button>
+          {PROSPECT_STATUSES.map((s) => (
+            <button key={s} type="button" className={statusFilter === s ? "on" : ""} aria-pressed={statusFilter === s} onClick={() => setStatusFilter(s)}>
+              {STATUS_LABEL[s]}
+            </button>
+          ))}
+        </div>
         <label className="a-psearch">
           Search
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Business, category, owner" aria-label="Search prospects" />

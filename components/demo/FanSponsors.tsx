@@ -7,6 +7,7 @@ import { useAdmin } from "@/components/admin/AdminProvider";
 import {
   approvedSponsorsForTier,
   ctaLabelFor,
+  fanGoldSponsors,
   goldCapOf,
   promoLineFor,
   siteLabelFor,
@@ -36,7 +37,7 @@ function SponsorLogo({ info, size }: { info: SponsorInfo; size: "gold" | "silver
 
 export function GoldTopSpot() {
   const { state } = useAdmin();
-  const golds = approvedSponsorsForTier(state, "gold");
+  const golds = fanGoldSponsors(state);
   const cap = goldCapOf(state);
   if (golds.length === 0) return null;
 
@@ -121,11 +122,11 @@ export function SilverSection() {
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
       event.preventDefault();
       const delta = event.key === "ArrowRight" ? 220 : -220;
-      row.scrollBy({ left: delta, behavior: "auto" });
+      row.scrollBy({ left: delta, behavior: "instant" });
     };
     const onFocus = (event: FocusEvent) => {
       const target = event.target as HTMLElement | null;
-      target?.closest(".silver-card")?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "auto" });
+      target?.closest(".silver-card")?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "instant" });
     };
     row.addEventListener("keydown", onKey);
     row.addEventListener("focusin", onFocus);

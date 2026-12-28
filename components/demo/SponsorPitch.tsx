@@ -2,7 +2,7 @@
 
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { SPONSOR_MAIL } from "@/lib/demo-data";
-import { approvedGoldCount, goldCapOf, goldIsFull, money, TIERS, tierPrice, type TierId } from "@/lib/admin-demo";
+import { fanGoldSponsors, goldCapOf, goldIsFull, money, TIERS, tierPrice, type TierId } from "@/lib/admin-demo";
 
 const REASONS = [
   {
@@ -33,7 +33,7 @@ export function SponsorPitch() {
   const { state } = useAdmin();
   const cap = goldCapOf(state);
   const goldFull = goldIsFull(state);
-  const goldCount = approvedGoldCount(state);
+  const goldCount = fanGoldSponsors(state).length;
 
   return (
     <main id="content" className="pitch">

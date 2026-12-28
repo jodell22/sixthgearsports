@@ -21,6 +21,7 @@ import {
   goldFullMessage,
   goldIsFull,
   isAdminRole,
+  overCapGoldSponsors,
   money,
   plural,
   seedState,
@@ -59,7 +60,7 @@ export function SponsorQueueScreen() {
   const seed = useMemo(() => seedState(), []);
   const [tab, setTab] = useState<Decision>("waiting");
   const [picked, setPicked] = useState<string | null>(null);
-  const focusIntent = useRef<{ kind: "panel" | "row" | "tab"; id: string } | null>(null);
+  const focusIntent = useRef<{ kind: "panel" | "row" | "tab" | "group"; id: string } | null>(null);
   const decider = isAdminRole(state.role);
   const roleLabel = ROLES.find((r) => r.id === state.role)?.label ?? "";
 
@@ -76,7 +77,7 @@ export function SponsorQueueScreen() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("tab") === "claims" || window.location.hash === "#claims") {
-      document.getElementById("claims")?.scrollIntoView({ block: "start" });
+      document.getElementById("claims")?.scrollIntoView({ block: "start", behavior: "instant" });
     }
   }, []);
 
@@ -109,8 +110,21 @@ export function SponsorQueueScreen() {
       document.querySelector<HTMLButtonElement>('.a-tabs button[aria-selected="true"]')?.focus();
       return;
     }
+    if (intent.kind === "group") {
+      document.getElementById(`group-confirmed-${intent.id}`)?.focus();
+      return;
+    }
     document.getElementById(`queue-toggle-${intent.id}`)?.focus();
   }, [picked, tab, state.sponsors]);
+
+  useLayoutEffect(() => {
+    if (!picked) return;
+    const panel = document.getElementById(`ad-check-${picked}`);
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    const fullyVisible = rect.top >= 0 && rect.bottom <= window.innerHeight && rect.left >= 0 && rect.right <= window.innerWidth;
+    if (!fullyVisible) panel.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+  }, [picked]);
 
   function toggleRow(id: string) {
     if (picked === id) {
@@ -166,6 +180,16 @@ export function SponsorQueueScreen() {
           {`Business claims · ${state.claims.length}`}
         </Link>
       </div>
+
+      {overCapGoldSponsors(state).length > 0 ? (
+        <p className="a-note a-over-cap" role="status">
+          {overCapGoldSponsors(state).length} Gold {overCapGoldSponsors(state).length === 1 ? "sponsor is" : "sponsors are"} over the cap and stay saved:{" "}
+          {overCapGoldSponsors(state)
+            .map((item) => item.info.name)
+            .join(", ")}
+          . The fan program shows the first {state.sponsorTiers.goldCap}. Move an extra Gold to another tier, or raise the cap in Sponsor tiers.
+        </p>
+      ) : null}
 
       {!decider && (
         <p className="a-note">
@@ -223,13 +247,24 @@ export function SponsorQueueScreen() {
                 const panelId = `ad-check-${s.id}`;
                 return (
                   <Fragment key={s.id}>
-                  <tr className={isSel ? "selrow is-open" : ""}>
+                  <tr
+                    className={`${isSel ? "selrow is-open" : ""}${tab === "waiting" ? " a-queue-row" : ""}`}
+                    onClick={
+                      tab === "waiting"
+                        ? (event) => {
+                            const target = event.target as HTMLElement;
+                            if (target.closest("button, a, input, select, textarea, label, summary")) return;
+                            toggleRow(s.id);
+                          }
+                        : undefined
+                    }
+                  >
                     <td data-label="Business">
                       {tab === "waiting" ? (
                         <button
                           type="button"
                           id={`queue-toggle-${s.id}`}
-                          className="a-link a-b"
+                          className="a-link a-b a-queue-toggle"
                           aria-expanded={isSel}
                           aria-controls={isSel ? panelId : undefined}
                           onClick={() => toggleRow(s.id)}
@@ -246,6 +281,9 @@ export function SponsorQueueScreen() {
                           : `${tab === "approved" ? "Approved" : "Declined"} ${st.decidedOn ? shortDate(st.decidedOn) : ""}`}
                       </div>
                       {tab === "approved" ? <ApprovalRecord sponsor={st} /> : null}
+                      {tab === "approved" && overCapGoldSponsors(state).some((item) => item.id === s.id) ? (
+                        <span className="a-chip wait">Over Gold cap</span>
+                      ) : null}
                     </td>
                     <td data-label="Tier">
                       <select
@@ -361,6 +399,7 @@ export function SponsorQueueScreen() {
                       <td colSpan={6}>
                         <AdCheckPanel
                           id={panelId}
+                          sponsorId={s.id}
                           name={s.name}
                           sponsor={st}
                           group={g}
@@ -369,6 +408,7 @@ export function SponsorQueueScreen() {
                           onConfirmGroup={() => {
                             dispatch({ type: "confirmGroup", id: s.id });
                             announce(`Selling group confirmed for ${s.name}.`);
+                            focusIntent.current = { kind: "group", id: s.id };
                           }}
                         />
                       </td>
@@ -391,6 +431,7 @@ export function SponsorQueueScreen() {
 
 function AdCheckPanel({
   id,
+  sponsorId,
   name,
   sponsor,
   group,
@@ -399,6 +440,7 @@ function AdCheckPanel({
   onConfirmGroup,
 }: {
   id: string;
+  sponsorId: string;
   name: string;
   sponsor: SponsorState;
   group: ReturnType<typeof sponsorGroup>;
@@ -408,7 +450,7 @@ function AdCheckPanel({
 }) {
   return (
     <div id={id} className="a-ckstrip" aria-label={`Ad policy checklist for ${name}`}>
-      <span className="a-b">Selected: {name}</span>
+      <span className="a-b">Ad checks for {name}</span>
       {AD_CHECKS.map((label, i) => (
         <label key={label} className={`a-ck-item${sponsor.checks[i] ? " ok" : ""}`}>
           <input type="checkbox" checked={sponsor.checks[i]} disabled={!decider} onChange={() => onCheck(i)} />
@@ -418,7 +460,9 @@ function AdCheckPanel({
       <span className="a-sample">placeholder wording</span>
       {group ? (
         sponsor.groupConfirmed ? (
-          <span className="a-pill green a-ml">Group confirmed: {GROUPS[group.group].short}</span>
+          <span className="a-pill green a-ml" id={`group-confirmed-${sponsorId}`} tabIndex={-1}>
+            Group confirmed: {GROUPS[group.group].short}
+          </span>
         ) : (
           <button type="button" className="a-btn sm a-ml" disabled={!decider} onClick={onConfirmGroup}>
             Confirm group: {GROUPS[group.group].short}

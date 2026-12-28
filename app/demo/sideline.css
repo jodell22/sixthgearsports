@@ -1,5 +1,9 @@
 /* Sideline theme for /demo only. Marketing pages do not load this file. */
 
+html:has(.demo-root) {
+  scroll-behavior: auto;
+}
+
 .demo-root {
   --font-display: var(--font-sideline-display);
   --font-sans: var(--font-sideline-sans);
@@ -841,7 +845,6 @@ svg.pc-wm {
 .adm .a-filter-chip.on,
 .adm .a-switch.on,
 .adm .a-workflow li.on,
-.adm .a-ready,
 .adm .pc-nophoto,
 .adm .pc-fan-photo.init,
 .adm .a-thumb.initials,
@@ -915,12 +918,116 @@ svg.pc-wm {
 }
 
 .adm .a-ready {
-  background: var(--brand-primary);
-  color: var(--on-primary);
+  background: var(--sl-card);
+  color: var(--brand-primary-ink);
+  display: block;
+  padding: 12px 16px;
 }
 
 .adm .a-ready a {
-  color: var(--brand-label);
+  color: var(--brand-primary-ink);
+}
+
+.adm .a-ready-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.adm .a-ready-rows li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--brand-line);
+}
+
+.adm .a-ready-rows li:last-child {
+  border-bottom: 0;
+}
+
+.adm .a-todo-panel {
+  background: var(--sl-card);
+}
+
+.adm .a-stand-card {
+  background: var(--sl-card);
+  border-radius: 14px;
+}
+
+.adm .a-stand-name,
+.adm .a-info-card h2 {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.adm .a-info-card {
+  background: var(--sl-card);
+  border-radius: 14px;
+}
+
+.adm .a-total td {
+  background: var(--brand-tint);
+  font-weight: 800;
+  border-top: 2px solid var(--brand-primary);
+}
+
+.adm .a-link,
+.adm .a-text-link,
+.adm .a-queue-toggle {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.adm .a-queue-toggle {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.adm .a-queue-row {
+  cursor: pointer;
+}
+
+.adm .a-redirect {
+  font-size: 16px;
+  color: var(--brand-primary-ink);
+}
+
+.adm .a-redirect .a-text-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.adm .a-over-cap {
+  border-left-color: var(--burg);
+}
+
+.adm .pc-zoom-range {
+  min-height: 36px;
+  height: 36px;
+}
+
+.adm .a-approve-rec summary {
+  min-height: 44px;
+}
+
+.adm .a-btn,
+.adm .a-drawer {
+  transition: none;
+}
+
+.adm .a-page-h-tight h1 {
+  font-size: 48px;
+}
+
+.adm .a-status-pills {
+  margin: 0;
 }
 
 .adm .a-workflow li.on {
@@ -948,8 +1055,42 @@ svg.pc-wm {
 }
 
 @media (max-width: 820px) {
-  .adm h1 {
+  .adm h1,
+  .adm .a-page-h-tight h1 {
     font-size: 36px;
+  }
+
+  .adm .pc-zoom-range {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .adm .a-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    overflow: visible;
+  }
+
+  .adm .a-brand,
+  .adm .a-admin-tag,
+  .adm .a-preview-fan,
+  .adm .a-reset {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .adm .a-preview-fan,
+  .adm .a-reset {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+
+  .adm .a-role {
+    flex: 1 1 100%;
+    width: 100%;
+    margin-left: 0;
   }
 
   .adm h2,

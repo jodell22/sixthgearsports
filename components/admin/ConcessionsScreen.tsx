@@ -8,7 +8,7 @@ import { useAdmin } from "./AdminProvider";
 import { ConfirmDialog, Field, SideDrawer } from "./AdminDialogs";
 
 export function ConcessionsScreen() {
-  const { state, dispatch, announce } = useAdmin();
+  const { state, dispatch, announce, setLeaveGuard } = useAdmin();
   const canEdit = canEditConcessions(state.role);
   const [category, setCategory] = useState<"All" | MenuCategory>("All");
   const [standEdit, setStandEdit] = useState<ConcessionStand | null>(null);
@@ -16,10 +16,16 @@ export function ConcessionsScreen() {
   const [standLeave, setStandLeave] = useState(false);
   const standLeaveRef = useRef(false);
   const [itemEdit, setItemEdit] = useState<MenuItem | null>(null);
+  const [itemBaseline, setItemBaseline] = useState<MenuItem | null>(null);
+  const [itemLeave, setItemLeave] = useState(false);
+  const itemLeaveRef = useRef(false);
   const [removing, setRemoving] = useState<MenuItem | null>(null);
   const [removingStand, setRemovingStand] = useState<ConcessionStand | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const saveStandRef = useRef<() => boolean>(() => false);
+  const saveItemRef = useRef<() => boolean>(() => false);
   standLeaveRef.current = standLeave;
+  itemLeaveRef.current = itemLeave;
 
   function openStand(stand: ConcessionStand) {
     setErrors({});
@@ -63,30 +69,95 @@ export function ConcessionsScreen() {
   const rows = useMemo(() => (category === "All" ? menu : menu.filter((m) => m.category === category)), [menu, category]);
 
   function saveStand() {
-    if (!standEdit) return;
+    if (!standEdit) return false;
     const next: Record<string, string> = {};
     if (!standEdit.name.trim()) next.name = "Enter a stand name.";
     if (!standEdit.location.trim()) next.location = "Enter a location.";
     if (!standEdit.hours.trim()) next.hours = "Enter hours.";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) return false;
     dispatch({ type: "standSave", stand: standEdit });
     announce(`${standEdit.name} saved.`);
     closeStand();
+    return true;
+  }
+  saveStandRef.current = saveStand;
+
+  function itemDirty() {
+    if (!itemEdit || !itemBaseline) return false;
+    return (
+      itemEdit.name !== itemBaseline.name ||
+      itemEdit.category !== itemBaseline.category ||
+      itemEdit.price !== itemBaseline.price ||
+      itemEdit.dietary.join("|") !== itemBaseline.dietary.join("|") ||
+      itemEdit.soldOut !== itemBaseline.soldOut
+    );
+  }
+
+  function openItem(item: MenuItem) {
+    setErrors({});
+    setItemLeave(false);
+    setItemBaseline({ ...item, dietary: [...item.dietary] });
+    setItemEdit({ ...item, dietary: [...item.dietary] });
+  }
+
+  function closeItem() {
+    setItemLeave(false);
+    setItemEdit(null);
+    setItemBaseline(null);
+  }
+
+  function requestCloseItem() {
+    if (itemLeaveRef.current || removing) return;
+    if (itemDirty()) setItemLeave(true);
+    else closeItem();
   }
 
   function saveItem() {
-    if (!itemEdit) return;
+    if (!itemEdit) return false;
     const next: Record<string, string> = {};
     if (!itemEdit.name.trim()) next.name = "Enter an item name.";
     if (!/^\$?\d+(\.\d{2})?$/.test(itemEdit.price.trim())) next.price = "Enter a sample price like $3.00.";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) return false;
     const price = itemEdit.price.startsWith("$") ? itemEdit.price : `$${itemEdit.price}`;
     dispatch({ type: "menuSave", item: { ...itemEdit, name: itemEdit.name.trim(), price } });
     announce(`${itemEdit.name.trim()} saved.`);
-    setItemEdit(null);
+    closeItem();
+    return true;
   }
+  saveItemRef.current = saveItem;
+
+  const standIsDirty = standDirty();
+  const itemIsDirty = itemDirty();
+
+  useEffect(() => {
+    if (!canEdit || (!standIsDirty && !itemIsDirty)) {
+      setLeaveGuard(null);
+      return;
+    }
+    if (standIsDirty) {
+      setLeaveGuard({
+        title: `Save changes to ${standEdit?.name.trim() || "this stand"}?`,
+        body: "You changed this stand. If you leave now, those changes are lost.",
+        save: () => saveStandRef.current(),
+        discard: () => closeStand(),
+        saveLabel: "Save changes",
+        discardLabel: "Discard",
+      });
+      return;
+    }
+    setLeaveGuard({
+      title: `Save changes to ${itemEdit?.name.trim() || "this menu item"}?`,
+      body: "You changed this menu item. If you leave now, those changes are lost.",
+      save: () => saveItemRef.current(),
+      discard: () => closeItem(),
+      saveLabel: "Save changes",
+      discardLabel: "Discard",
+    });
+  }, [canEdit, standIsDirty, itemIsDirty, standEdit?.name, itemEdit?.name, setLeaveGuard]);
+
+  useEffect(() => () => setLeaveGuard(null), [setLeaveGuard]);
 
   return (
     <>
@@ -109,10 +180,7 @@ export function ConcessionsScreen() {
               <button
                 type="button"
                 className="a-btn pri"
-                onClick={() => {
-                  setErrors({});
-                  setItemEdit({ id: `item-${Date.now()}`, name: "", category: "Snacks", price: "$2.00", dietary: [], soldOut: false });
-                }}
+                onClick={() => openItem({ id: `item-${Date.now()}`, name: "", category: "Snacks", price: "$2.00", dietary: [], soldOut: false })}
               >
                 + Add menu item
               </button>
@@ -127,13 +195,25 @@ export function ConcessionsScreen() {
       {!canEdit ? <p className="a-note">Viewing as Cheer — switch to School or Booster club to edit concessions.</p> : null}
 
       {state.concessions.stands.length === 0 ? (
-        <p className="a-note">No stands yet. Add a stand to show it in the fan program.</p>
+        <div className="a-empty a-card a-panel">
+          <p className="a-b">No stands yet.</p>
+          <p className="a-m">Add a stand to show it in the fan program.</p>
+          {canEdit ? (
+            <button
+              type="button"
+              className="a-btn pri"
+              onClick={() => openStand({ id: `stand-${Date.now()}`, name: "", location: "", hours: "", payments: ["Card / Tap to Pay"], note: "", open: true })}
+            >
+              + Add stand
+            </button>
+          ) : null}
+        </div>
       ) : null}
       <div className="a-stand-grid">
         {state.concessions.stands.map((stand) => (
-          <article key={stand.id} className="a-card a-panel">
+          <article key={stand.id} className="a-card a-panel a-stand-card">
             <div className="a-ph">
-              <h2>{stand.name}</h2>
+              <h2 className="a-stand-name">{stand.name}</h2>
               {canEdit ? (
                 <button type="button" className={`a-switch${stand.open ? " on" : ""}`} aria-pressed={stand.open} onClick={() => { dispatch({ type: "standToggle", id: stand.id }); announce(`${stand.name} marked ${stand.open ? "closed" : "open"}.`); }}>
                   {stand.open ? "Open tonight" : "Closed"}
@@ -210,7 +290,7 @@ export function ConcessionsScreen() {
                 <td className="a-end">
                   {canEdit ? (
                     <span className="a-acts">
-                      <button type="button" className="a-btn sm" onClick={() => { setErrors({}); setItemEdit({ ...item, dietary: [...item.dietary] }); }}>
+                      <button type="button" className="a-btn sm" onClick={() => openItem(item)}>
                         Edit
                       </button>
                       <button type="button" className="a-btn sm danger" onClick={() => setRemoving(item)}>
@@ -289,10 +369,10 @@ export function ConcessionsScreen() {
       {itemEdit ? (
         <SideDrawer
           title={state.concessions.menu.some((m) => m.id === itemEdit.id) ? "Edit menu item" : "Add menu item"}
-          onClose={() => setItemEdit(null)}
+          onClose={requestCloseItem}
           footer={
             <>
-              <button type="button" className="a-btn" onClick={() => setItemEdit(null)}>Cancel</button>
+              <button type="button" className="a-btn" onClick={requestCloseItem}>Cancel</button>
               <button type="button" className="a-btn pri" onClick={saveItem}>Save</button>
             </>
           }
@@ -352,14 +432,31 @@ export function ConcessionsScreen() {
           title={`Save changes to ${standEdit.name.trim() || "this stand"}?`}
           body="You changed this stand. If you leave now, those changes are lost."
           cancelLabel="Keep editing"
-          confirmLabel="Discard changes"
-          saveLabel="Save"
+          confirmLabel="Discard"
+          saveLabel="Save changes"
           danger
           onCancel={() => setStandLeave(false)}
           onConfirm={closeStand}
           onSave={() => {
             setStandLeave(false);
             saveStand();
+          }}
+        />
+      ) : null}
+
+      {itemLeave && itemEdit ? (
+        <ConfirmDialog
+          title={`Save changes to ${itemEdit.name.trim() || "this menu item"}?`}
+          body="You changed this menu item. If you leave now, those changes are lost."
+          cancelLabel="Keep editing"
+          confirmLabel="Discard"
+          saveLabel="Save changes"
+          danger
+          onCancel={() => setItemLeave(false)}
+          onConfirm={closeItem}
+          onSave={() => {
+            setItemLeave(false);
+            saveItem();
           }}
         />
       ) : null}

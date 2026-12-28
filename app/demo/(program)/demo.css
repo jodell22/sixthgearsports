@@ -1150,6 +1150,8 @@
   color: var(--brand-primary-ink);
   font-weight: 700;
   cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .program-admin-link {

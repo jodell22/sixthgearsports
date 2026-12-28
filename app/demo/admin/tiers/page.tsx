@@ -7,8 +7,11 @@ export default function TiersRedirectPage() {
     window.location.replace("/demo/admin/settings/tiers");
   }, []);
   return (
-    <p>
-      Sponsor tiers moved. <a href="/demo/admin/settings/tiers">Open Sponsor tiers</a>
+    <p className="a-redirect">
+      Sponsor tiers moved.{" "}
+      <a className="a-text-link" href="/demo/admin/settings/tiers">
+        Open Sponsor tiers
+      </a>
     </p>
   );
 }
