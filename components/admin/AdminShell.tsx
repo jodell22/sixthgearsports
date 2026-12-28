@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { demoIsDirty, useAdmin } from "./AdminProvider";
-import { ConfirmDialog } from "./AdminDialogs";
+import { ConfirmDialog, focusFirstInvalid } from "./AdminDialogs";
 import { ROLES, TODAY, expiringClaims, longDate, waitingSponsors } from "@/lib/admin-demo";
 import { adminHeaderName } from "@/lib/branding";
 import { needsReviewGames, pendingRemovals, rosterBadgeCount } from "@/lib/game-day";
@@ -215,8 +215,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
       if (!ok) {
         setPendingLeave(null);
         window.setTimeout(() => {
-          const invalid = document.querySelector<HTMLElement>(".a-field.bad input, .a-field.bad textarea, .a-field.bad select, [aria-invalid='true']");
-          (invalid ?? document.getElementById("content"))?.focus();
+          if (!focusFirstInvalid()) document.getElementById("content")?.focus();
         }, 30);
         return;
       }

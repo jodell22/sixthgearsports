@@ -18,7 +18,7 @@ function Crest({ letter, away = false }: { letter: string; away?: boolean }) {
         stroke={away ? "#3D5166" : "var(--brand-accent)"}
         strokeWidth="3"
       />
-      <text x="32" y="42" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill={away ? "#3D5166" : "var(--brand-label)"}>
+      <text x="32" y="42" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill={away ? "var(--brand-cream-ink)" : "var(--brand-label)"}>
         {letter}
       </text>
     </svg>

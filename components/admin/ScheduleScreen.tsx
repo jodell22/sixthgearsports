@@ -54,6 +54,7 @@ export function ScheduleScreen() {
   const [removing, setRemoving] = useState<ScheduleGame | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const saveRef = useRef<() => boolean>(() => false);
+  const openerIdRef = useRef<string | null>(null);
 
   const review = needsReviewGames(state.schedule);
   const confirmed = state.schedule.filter((g) => g.status === "confirmed");
@@ -64,7 +65,23 @@ export function ScheduleScreen() {
 
   const dirty = Boolean(editing && baseline && !gameFieldsEqual(editing, baseline));
 
-  function openGame(game: ScheduleGame) {
+  function rememberOpener(id: string) {
+    openerIdRef.current = id;
+  }
+
+  function restoreOpener() {
+    const id = openerIdRef.current;
+    openerIdRef.current = null;
+    if (!id) return;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById(id)?.focus();
+      });
+    });
+  }
+
+  function openGame(game: ScheduleGame, openerId?: string) {
+    if (openerId) rememberOpener(openerId);
     setErrors({});
     setLeaveOpen(false);
     setBaseline({ ...game });
@@ -72,7 +89,7 @@ export function ScheduleScreen() {
   }
 
   function openNew() {
-    openGame({ ...EMPTY_GAME, id: `game-${Date.now()}` });
+    openGame({ ...EMPTY_GAME, id: `game-${Date.now()}` }, "schedule-add-game");
   }
 
   function closeGame() {
@@ -80,6 +97,7 @@ export function ScheduleScreen() {
     setEditing(null);
     setBaseline(null);
     setErrors({});
+    restoreOpener();
   }
 
   function requestCloseGame() {
@@ -97,7 +115,12 @@ export function ScheduleScreen() {
     if (!editing.opponent.trim()) next.opponent = "Enter an opponent.";
     if (!editing.venue.trim()) next.venue = "Enter a venue.";
     setErrors(next);
-    if (Object.keys(next).length) return false;
+    if (Object.keys(next).length) {
+      window.requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>(".a-drawer [aria-invalid='true']")?.focus();
+      });
+      return false;
+    }
     dispatch({ type: "scheduleSave", game: { ...editing, week: editing.week.trim(), opponent: editing.opponent.trim(), venue: editing.venue.trim() } });
     announce(state.schedule.some((g) => g.id === editing.id) ? `${editing.week} updated.` : `${editing.week} added to the schedule.`);
     closeGame();
@@ -144,7 +167,7 @@ export function ScheduleScreen() {
               >
                 Import public schedule
               </button>
-              <button type="button" className="a-btn pri" onClick={openNew}>
+              <button type="button" id="schedule-add-game" className="a-btn pri" onClick={openNew}>
                 + Add game
               </button>
             </>
@@ -241,7 +264,7 @@ export function ScheduleScreen() {
                         ) : null}
                         {canEdit ? (
                           <>
-                            <button type="button" className="a-btn sm" onClick={() => openGame(game)}>
+                            <button type="button" id={`schedule-edit-${game.id}`} className="a-btn sm" onClick={() => openGame(game, `schedule-edit-${game.id}`)}>
                               Edit
                             </button>
                             <button type="button" className="a-btn sm danger" onClick={() => setRemoving(game)}>

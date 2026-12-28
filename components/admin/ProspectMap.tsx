@@ -87,7 +87,7 @@ export function ProspectMap({
         <path d="M180 0 V 500" fill="none" stroke="#e4dcc6" strokeWidth="6" />
         <path d="M470 0 V 500" fill="none" stroke="#e4dcc6" strokeWidth="6" />
         <ellipse cx="500" cy="390" rx="70" ry="28" fill="#b9d0de" opacity="0.85" />
-        <text x="500" y="394" textAnchor="middle" fontSize="11" fill="#3d5166">
+        <text className="a-pmap-label" x="500" y="394" textAnchor="middle" fontSize="11" fill="#0B1220">
           Sample creek
         </text>
 
@@ -109,7 +109,7 @@ export function ProspectMap({
 
         <g transform={`translate(${CX} ${CY})`}>
           <circle r="16" fill="var(--brand-primary)" stroke="var(--brand-accent)" strokeWidth="3" />
-          <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--brand-label)">
+          <text className="a-pmap-pin-label" y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--on-primary)">
             RH
           </text>
         </g>
@@ -148,11 +148,11 @@ export function ProspectMap({
 
         <g pointerEvents="none">
           <circle cx={CX} cy={CY} r="16" fill="var(--brand-primary)" stroke="var(--brand-accent)" strokeWidth="3" />
-          <text x={CX} y={CY + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--brand-label)">
+          <text className="a-pmap-pin-label" x={CX} y={CY + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--on-primary)">
             RH
           </text>
           <rect x="14" y="14" width="132" height="26" rx="13" fill="#f6f5ee" stroke="var(--brand-primary)" strokeWidth="1.2" />
-          <text x="80" y="32" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--brand-primary-ink)">
+          <text className="a-pmap-chip" x="80" y="32" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0B1220">
             Riverside High
           </text>
         </g>

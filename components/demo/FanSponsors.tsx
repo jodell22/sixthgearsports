@@ -98,13 +98,15 @@ function SilverCard({ item }: { item: ReturnType<typeof approvedSponsorsForTier>
   return (
     <article className="silver-card">
       <SponsorLogo info={item.info} size="silver" />
-      <p className="sp-tier-label">Silver sponsor</p>
-      <h3>{item.info.name}</h3>
-      {promo ? <p className="sp-promo">{promo}</p> : null}
-      {site ? (
-        <SponsorVisit id={item.id} siteLabel={site} label={`${visit} →`} className="silver-visit" accessibleName={`${visit} (opens website)`} />
-      ) : null}
-      <p className="sp-contact">Contact through the booster club</p>
+      <div className="silver-copy">
+        <p className="sp-tier-label">Silver sponsor</p>
+        <h3>{item.info.name}</h3>
+        {promo ? <p className="sp-promo">{promo}</p> : null}
+        {site ? (
+          <SponsorVisit id={item.id} siteLabel={site} label={`${visit} →`} className="silver-visit" accessibleName={`${visit} (opens website)`} />
+        ) : null}
+        <p className="sp-contact">Contact through the booster club</p>
+      </div>
     </article>
   );
 }

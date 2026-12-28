@@ -84,6 +84,52 @@ export function contrastRatio(a: string, b: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+export function luminanceFromRgb(r: number, g: number, b: number): number {
+  return 0.2126 * linear(r / 255) + 0.7152 * linear(g / 255) + 0.0722 * linear(b / 255);
+}
+
+export function contrastFromLuminance(a: number, b: number): number {
+  const lighter = Math.max(a, b);
+  const darker = Math.min(a, b);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Average relative luminance of visible pixels. Transparent pixels are ignored. */
+export function averageVisibleLuminance(image: CanvasImageSource, width = 64, height = 64): number | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.clearRect(0, 0, width, height);
+  try {
+    ctx.drawImage(image, 0, 0, width, height);
+  } catch {
+    return null;
+  }
+  let data: ImageData;
+  try {
+    data = ctx.getImageData(0, 0, width, height);
+  } catch {
+    return null;
+  }
+  let sum = 0;
+  let count = 0;
+  for (let i = 0; i < data.data.length; i += 4) {
+    if (data.data[i + 3] < 16) continue;
+    sum += luminanceFromRgb(data.data[i], data.data[i + 1], data.data[i + 2]);
+    count += 1;
+  }
+  return count ? sum / count : null;
+}
+
+export function parseCssRgb(color: string): { r: number; g: number; b: number; a: number } | null {
+  const match = color.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+  if (!match) return null;
+  return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: match[4] === undefined ? 1 : Number(match[4]) };
+}
+
 export function formatRatio(n: number): string {
   return `${n.toFixed(1)}:1`;
 }

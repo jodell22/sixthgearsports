@@ -511,7 +511,7 @@ function ClaimsPanel() {
     const pct = Math.max(0, Math.min(100, Math.round((left / CLAIM_DAYS) * 100)));
     return (
       <>
-        <span className="a-days" style={left <= 2 ? { color: "var(--burg)" } : undefined}>
+        <span className={`a-days${left <= 2 ? " is-soon" : ""}`}>
           {left < 0 ? "Expired" : `${plural(left, "day")} left`}
         </span>
         <div className={`a-bar${left <= EXPIRING_SOON_DAYS ? " low" : ""}`} aria-hidden="true">

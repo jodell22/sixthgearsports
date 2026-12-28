@@ -512,7 +512,7 @@
     border-color: var(--sl-border);
   }
 
-  .is-uploaded-logo {
+  .is-uploaded-logo.logo-plate-cream {
     background-color: #e3dccb;
     padding: 4px;
     border-radius: 6px;
@@ -618,5 +618,171 @@
     background: var(--brand-primary);
     color: var(--on-primary);
     box-shadow: inset 0 0 0 1.5px var(--brand-logo-edge-dark);
+  }
+
+  /* R1: leftover light fills take dark cards; cream kept on purpose uses light-mode ink. */
+  .adm .a-note,
+  .adm .a-workflow,
+  .adm .a-paychip,
+  .adm .a-show-switch,
+  .adm .a-icon-btn,
+  .adm .pc-fan:not(.id-mini),
+  .adm .a-ckstrip,
+  .adm .a-qt .selrow td,
+  .adm .a-qt tr.a-ck-expand td,
+  .adm .a-stack .a-total,
+  .adm .pc-step-phone button {
+    background: var(--sl-card);
+    color: var(--sl-ink);
+    border-color: var(--sl-line);
+  }
+
+  .adm .a-prow.sel {
+    background: var(--sl-raised);
+    color: var(--sl-ink);
+  }
+
+  .adm .a-prow.sel .a-m,
+  .adm .a-note,
+  .adm .a-workflow {
+    color: var(--sl-ink);
+  }
+
+  .adm .a-prow .a-m,
+  .adm .a-prow.sel .a-m {
+    color: var(--sl-muted);
+  }
+
+  .adm .a-workflow li {
+    background: var(--sl-raised);
+    color: var(--sl-ink);
+  }
+
+  .id-mini .roster-pos,
+  .pc-fan .roster-pos,
+  .pc-fan-pos {
+    color: #3d5166;
+  }
+
+  .pc-fan-pos {
+    background: var(--sl-cream);
+  }
+
+  .brand-shown,
+  .brand-drop,
+  .brand-contrast-h {
+    background: var(--sl-cream);
+    color: #3d5166;
+  }
+
+  .brand-shown b {
+    color: var(--brand-cream-ink);
+  }
+
+  .brand-contrast-h .ok,
+  .brand-contrast-h .bad {
+    color: #3d5166;
+  }
+
+  .brand-contrast-h .ok {
+    color: #235230;
+  }
+
+  .brand-contrast-h .bad {
+    color: #6e2a1f;
+  }
+
+  /* R2: status and preview labels on dark cards */
+  .brand-crow .ok,
+  .adm .brand-crow .ok {
+    color: #86d9a0;
+  }
+
+  .brand-crow .bad,
+  .adm .brand-crow .bad,
+  .a-days.is-soon,
+  .adm .a-days.is-soon {
+    color: #f4afa3;
+  }
+
+  .adm .pc-lbl,
+  .brand-preview-body .pc-lbl,
+  #brand-live-preview .pc-lbl {
+    color: var(--brand-accent-on-dark);
+  }
+
+  .stand-open {
+    color: #86d9a0;
+  }
+
+  /* R3: darkened brand bars and the sponsors hero use white / label-dark */
+  .adm .a-top,
+  .adm .a-top .a-wordmark,
+  .adm .a-top .a-school,
+  .adm .a-top .a-brand,
+  .adm .a-top .a-seg button:not(.on),
+  .adm .a-top .a-reset,
+  .adm .a-top .a-sample-on-dark {
+    color: #ffffff;
+  }
+
+  .adm .a-top .a-reset {
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+
+  .adm .a-top .a-sample-on-dark {
+    border-color: #ffffff;
+  }
+
+  .adm .a-preview-fan,
+  .adm .a-side nav a .n {
+    color: #0b1220;
+  }
+
+  .pitch-hero {
+    background: var(--brand-hero-dark);
+    color: #ffffff;
+    border-bottom-color: var(--brand-slash-dark);
+  }
+
+  .pitch-hero h1,
+  .pitch .pitch-hero h1,
+  .pitch-hero .lead {
+    color: #ffffff;
+  }
+
+  .pitch-hero .eyebrow {
+    color: var(--brand-label-dark);
+  }
+
+  /* R4: beat the old sideline puck color with the same scope */
+  .demo-column .matchup-vs {
+    background: var(--brand-slash-dark);
+    color: var(--on-brand-slash-dark);
+  }
+
+  /* R5: light map tiles keep dark labels */
+  .a-pmap svg .a-pmap-label,
+  .a-pmap svg .a-pmap-chip,
+  .adm .a-pmap svg text.a-pmap-label,
+  .adm .a-pmap svg text.a-pmap-chip {
+    fill: #0b1220;
+  }
+
+  .a-pmap svg .a-pmap-pin-label,
+  .adm .a-pmap svg text.a-pmap-pin-label {
+    fill: var(--on-primary);
+  }
+
+  @media (max-width: 820px) {
+    .adm .a-side nav a {
+      background: var(--sl-card);
+      color: var(--sl-ink);
+    }
+
+    .adm .a-side nav a.on {
+      background: var(--brand-active-dark);
+      color: var(--on-brand-active-dark);
+    }
   }
 }

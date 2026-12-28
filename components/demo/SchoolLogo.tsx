@@ -1,7 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { logoSrc, schoolInitials, type BrandingState } from "@/lib/branding";
+import { useEffect, useRef, useState } from "react";
+import {
+  averageVisibleLuminance,
+  contrastFromLuminance,
+  logoSrc,
+  luminanceFromRgb,
+  parseCssRgb,
+  relativeLuminance,
+  schoolInitials,
+  type BrandingState,
+} from "@/lib/branding";
+
+const CREAM_PLATE = "#E3DCCB";
+const CREAM_PLATE_LUM = relativeLuminance(CREAM_PLATE);
 
 function InitialsShield({
   branding,
@@ -38,6 +50,23 @@ function InitialsShield({
   );
 }
 
+function surfaceLuminance(node: HTMLElement | null): number {
+  let current = node;
+  while (current) {
+    const parsed = parseCssRgb(getComputedStyle(current).backgroundColor);
+    if (parsed && parsed.a >= 0.5) return luminanceFromRgb(parsed.r, parsed.g, parsed.b);
+    current = current.parentElement;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? relativeLuminance("#121820") : 1;
+}
+
+function plateForLogo(logoLum: number, surfaceLum: number): "none" | "cream" | "dark" {
+  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  if (dark) return logoLum > CREAM_PLATE_LUM ? "none" : "cream";
+  if (logoLum > surfaceLum || contrastFromLuminance(logoLum, surfaceLum) < 3) return "dark";
+  return "none";
+}
+
 export function SchoolLogo({
   branding,
   className,
@@ -50,18 +79,65 @@ export function SchoolLogo({
   const src = logoSrc(branding);
   const fit = branding.logoFit === "fill" ? "cover" : "contain";
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [plate, setPlate] = useState<"none" | "cream" | "dark">("none");
+  const imgRef = useRef<HTMLImageElement>(null);
+  const uploaded = Boolean(branding.logoDataUrl);
 
   useEffect(() => {
     setFailedSrc(null);
+    setPlate("none");
   }, [src]);
+
+  useEffect(() => {
+    if (!src || !uploaded || failedSrc === src) return;
+    let cancelled = false;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const apply = (logoLum: number | null) => {
+      if (cancelled || logoLum === null) return;
+      const surface = surfaceLuminance(imgRef.current?.parentElement ?? imgRef.current);
+      setPlate(plateForLogo(logoLum, surface));
+    };
+
+    const sample = () => {
+      const img = imgRef.current;
+      if (img?.complete && img.naturalWidth > 0) {
+        apply(averageVisibleLuminance(img));
+        return;
+      }
+      const probe = new Image();
+      probe.onload = () => apply(averageVisibleLuminance(probe));
+      probe.src = src;
+    };
+
+    sample();
+    media.addEventListener("change", sample);
+    return () => {
+      cancelled = true;
+      media.removeEventListener("change", sample);
+    };
+  }, [src, uploaded, failedSrc]);
 
   if (!src || failedSrc === src) {
     return <InitialsShield branding={branding} className={className} title={title} />;
   }
-  const uploaded = Boolean(branding.logoDataUrl);
+  const plateClass = plate === "cream" ? " logo-plate-cream" : plate === "dark" ? " logo-plate-dark" : "";
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className={uploaded ? `${className ?? ""} is-uploaded-logo`.trim() : className} src={src} alt={title ?? ""} style={{ objectFit: fit }} onError={() => setFailedSrc(src)} />
+    <img
+      ref={imgRef}
+      className={uploaded ? `${className ?? ""} is-uploaded-logo${plateClass}`.trim() : className}
+      src={src}
+      alt={title ?? ""}
+      style={{ objectFit: fit }}
+      onLoad={() => {
+        if (!uploaded || !imgRef.current) return;
+        const logoLum = averageVisibleLuminance(imgRef.current);
+        if (logoLum === null) return;
+        setPlate(plateForLogo(logoLum, surfaceLuminance(imgRef.current.parentElement)));
+      }}
+      onError={() => setFailedSrc(src)}
+    />
   );
 }
 

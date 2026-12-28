@@ -7,6 +7,7 @@ import {
   ACCENT_PRESETS,
   brandingEquals,
   brandTokens,
+  contrastRatio,
   DEFAULT_BRANDING,
   logoSrc,
   normalizeHex,
@@ -162,7 +163,7 @@ export function BrandingScreen() {
             <div className="brand-grid2">
               <label className={errors.schoolName ? "bad" : ""}>
                 School name
-                <input id="brand-school" value={draft.schoolName} disabled={!canEdit} onChange={(e) => patch({ schoolName: e.target.value })} />
+                <input id="brand-school" value={draft.schoolName} disabled={!canEdit} aria-invalid={errors.schoolName ? true : undefined} onChange={(e) => patch({ schoolName: e.target.value })} />
                 {errors.schoolName ? (
                   <span className="a-field-err" role="alert">
                     {errors.schoolName}
@@ -171,7 +172,7 @@ export function BrandingScreen() {
               </label>
               <label className={errors.mascot ? "bad" : ""}>
                 Mascot / team name
-                <input id="brand-mascot" value={draft.mascot} disabled={!canEdit} onChange={(e) => patch({ mascot: e.target.value })} />
+                <input id="brand-mascot" value={draft.mascot} disabled={!canEdit} aria-invalid={errors.mascot ? true : undefined} onChange={(e) => patch({ mascot: e.target.value })} />
                 {errors.mascot ? (
                   <span className="a-field-err" role="alert">
                     {errors.mascot}
@@ -275,9 +276,9 @@ export function BrandingScreen() {
                     className="brand-demo"
                     style={{
                       background: row.id === "button" ? previewTokens.button : row.id === "rings" ? "#fff" : previewTokens.primary,
-                      color: row.id === "button" ? previewTokens.onButton : row.id === "labels" ? previewTokens.labelOnPrimary : row.id === "rings" ? previewTokens.primary : previewTokens.onPrimary,
+                      color: row.id === "button" ? previewTokens.onButton : row.id === "labels" ? previewTokens.labelOnPrimary : row.id === "rings" ? (contrastRatio(previewTokens.primary, "#FFFFFF") >= 4.5 ? previewTokens.primary : previewTokens.primaryInk) : previewTokens.onPrimary,
                       borderColor: row.id === "rings" ? previewTokens.accent : undefined,
-                      boxShadow: row.id === "rings" && previewTokens.ringsNeedEdge ? `0 0 0 1.5px ${previewTokens.primary}` : undefined,
+                      boxShadow: row.id === "rings" && (previewTokens.ringsNeedEdge || contrastRatio(previewTokens.primary, "#FFFFFF") < 4.5) ? `0 0 0 1.5px ${previewTokens.primaryInk}` : undefined,
                     }}
                   >
                     {row.id === "button" ? "Save" : row.id === "rings" ? "◯" : "Aa"}
@@ -500,6 +501,7 @@ function ColorField({
           id={id}
           value={value}
           disabled={disabled}
+          aria-invalid={error ? true : undefined}
           onChange={(e) => onChange(e.target.value)}
           onBlur={() => {
             const next = normalizeHex(value);

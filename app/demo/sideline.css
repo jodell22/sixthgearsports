@@ -850,10 +850,6 @@ svg.pc-wm {
   color: var(--brand-primary-ink);
 }
 
-.demo-column .matchup-vs {
-  color: var(--on-accent);
-}
-
 .demo-column .thanks a,
 .demo-column .program-tabbar a[aria-current="true"] {
   color: var(--brand-primary-ink);
@@ -896,6 +892,25 @@ svg.pc-wm {
 
 .demo-column .tonight-pill {
   font-family: var(--display);
+}
+
+.is-uploaded-logo.logo-plate-cream,
+.is-uploaded-logo.logo-plate-dark {
+  padding: 4px;
+  border-radius: 6px;
+  box-sizing: content-box;
+}
+
+.is-uploaded-logo.logo-plate-cream {
+  background-color: #e3dccb;
+}
+
+.is-uploaded-logo.logo-plate-dark {
+  background-color: var(--brand-hero-dark);
+}
+
+.crest-away text {
+  fill: var(--brand-cream-ink);
 }
 
 .adm .a-eyebrow,
