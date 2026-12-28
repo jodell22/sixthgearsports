@@ -734,9 +734,12 @@
     border-color: #ffffff;
   }
 
-  .adm .a-preview-fan,
-  .adm .a-side nav a .n {
+  .adm .a-preview-fan {
     color: #0b1220;
+  }
+
+  .adm .a-side nav a .n {
+    color: var(--on-accent);
   }
 
   .pitch-hero {

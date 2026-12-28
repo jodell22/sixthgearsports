@@ -61,10 +61,8 @@ function surfaceLuminance(node: HTMLElement | null): number {
 }
 
 function plateForLogo(logoLum: number, surfaceLum: number): "none" | "cream" | "dark" {
-  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  if (dark) return logoLum > CREAM_PLATE_LUM ? "none" : "cream";
-  if (logoLum > surfaceLum || contrastFromLuminance(logoLum, surfaceLum) < 3) return "dark";
-  return "none";
+  if (contrastFromLuminance(logoLum, surfaceLum) >= 3) return "none";
+  return logoLum > CREAM_PLATE_LUM ? "dark" : "cream";
 }
 
 export function SchoolLogo({
@@ -91,6 +89,7 @@ export function SchoolLogo({
   useEffect(() => {
     if (!src || !uploaded || failedSrc === src) return;
     let cancelled = false;
+    let timer = 0;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
 
     const apply = (logoLum: number | null) => {
@@ -99,7 +98,7 @@ export function SchoolLogo({
       setPlate(plateForLogo(logoLum, surface));
     };
 
-    const sample = () => {
+    const readLogo = () => {
       const img = imgRef.current;
       if (img?.complete && img.naturalWidth > 0) {
         apply(averageVisibleLuminance(img));
@@ -110,13 +109,24 @@ export function SchoolLogo({
       probe.src = src;
     };
 
+    // Brand tokens land on the document in a parent effect, after this child effect.
+    // Sample on the next task so the plate sees the painted surface behind the slot.
+    const sample = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(readLogo, 0);
+    };
+
     sample();
     media.addEventListener("change", sample);
+    const observer = new MutationObserver(sample);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
       media.removeEventListener("change", sample);
+      observer.disconnect();
     };
-  }, [src, uploaded, failedSrc]);
+  }, [src, uploaded, failedSrc, branding.primary, branding.accent]);
 
   if (!src || failedSrc === src) {
     return <InitialsShield branding={branding} className={className} title={title} />;
@@ -132,9 +142,12 @@ export function SchoolLogo({
       style={{ objectFit: fit }}
       onLoad={() => {
         if (!uploaded || !imgRef.current) return;
-        const logoLum = averageVisibleLuminance(imgRef.current);
-        if (logoLum === null) return;
-        setPlate(plateForLogo(logoLum, surfaceLuminance(imgRef.current.parentElement)));
+        window.setTimeout(() => {
+          if (!imgRef.current) return;
+          const logoLum = averageVisibleLuminance(imgRef.current);
+          if (logoLum === null) return;
+          setPlate(plateForLogo(logoLum, surfaceLuminance(imgRef.current.parentElement)));
+        }, 0);
       }}
       onError={() => setFailedSrc(src)}
     />
