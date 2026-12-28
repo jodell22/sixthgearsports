@@ -4,11 +4,11 @@ import { useEffect } from "react";
 
 export default function TiersRedirectPage() {
   useEffect(() => {
-    window.location.replace("/demo/admin/sponsors");
+    window.location.replace("/demo/admin/settings/tiers");
   }, []);
   return (
     <p>
-      Sponsor tiers are set in the sponsor queue. <a href="/demo/admin/sponsors">Open sponsor queue</a>
+      Sponsor tiers moved. <a href="/demo/admin/settings/tiers">Open Sponsor tiers</a>
     </p>
   );
 }

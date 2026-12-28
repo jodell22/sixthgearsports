@@ -1,14 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { AdCard } from "@/components/demo/AdCard";
 import { SchoolLogo } from "@/components/demo/SchoolLogo";
 import { ProgramNav } from "@/components/demo/ProgramNav";
 import { RosterBoard } from "@/components/demo/RosterBoard";
+import { BronzeThanks, GoldTopSpot, SilverSection } from "@/components/demo/FanSponsors";
 import { useAdmin } from "@/components/admin/AdminProvider";
-import { businessName, sponsorCatalog, TODAY } from "@/lib/admin-demo";
-import { SPONSORS, type Sponsor } from "@/lib/demo-data";
-import { classLabel, fanExtraLine, fanPlayers, gameWhen, opponentLabel, type RosterPlayer } from "@/lib/game-day";
+import { TODAY } from "@/lib/admin-demo";
+import { fanPlayers, gameWhen, opponentLabel, type RosterPlayer } from "@/lib/game-day";
+import { classLabel, fanExtraLine } from "@/lib/game-day";
 
 function Crest({ letter, away = false }: { letter: string; away?: boolean }) {
   return (
@@ -16,10 +15,10 @@ function Crest({ letter, away = false }: { letter: string; away?: boolean }) {
       <path
         d="M10 6h44c2.4 0 4 1.6 4 3.6v22.8c0 14-10 25.2-26 33.6C16 57.6 6 46.4 6 32.4V9.6C6 7.6 7.6 6 10 6z"
         fill={away ? "none" : "var(--brand-primary)"}
-        stroke={away ? "#C4A25A" : "var(--brand-accent)"}
+        stroke={away ? "var(--on-primary)" : "var(--brand-accent)"}
         strokeWidth="3"
       />
-      <text x="32" y="42" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill={away ? "#C4A25A" : "var(--brand-label)"}>
+      <text x="32" y="42" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill={away ? "var(--on-primary)" : "var(--brand-label)"}>
         {letter}
       </text>
     </svg>
@@ -39,32 +38,16 @@ function toBoardPlayer(player: RosterPlayer) {
   };
 }
 
-function fanSponsors(state: ReturnType<typeof useAdmin>["state"]): Sponsor[] {
-  const approved = sponsorCatalog(state).filter((s) => state.sponsors[s.id]?.decision === "approved");
-  return approved.map((info) => {
-    const known = SPONSORS.find((s) => s.adminId === info.id);
-    if (known) return known;
-    const tagline = info.tagline || info.offer;
-    return {
-      id: info.id,
-      adminId: info.id,
-      name: info.name || businessName(info.id, state),
-      tagline,
-      offer: info.tagline ? info.offer : undefined,
-      siteLabel: info.site,
-      accent: state.branding.primary,
-    };
-  });
-}
-
 export function FanProgram() {
   const { state, ready } = useAdmin();
   const confirmed = state.schedule.filter((g) => g.status === "confirmed").sort((a, b) => a.date.localeCompare(b.date));
   const tonight = confirmed.find((g) => g.date === TODAY) ?? confirmed.find((g) => g.date >= TODAY) ?? confirmed[0];
-  const sponsors = fanSponsors(state);
   const home = fanPlayers(state.rosters.publishedHome).map(toBoardPlayer);
   const away = fanPlayers(state.rosters.publishedAway).map(toBoardPlayer);
-  const ads = sponsors;
+  const week = tonight?.week.replace("Wk", "Week") ?? "Week 3";
+  const side = tonight ? (tonight.home ? "Home" : "Away") : "Home";
+  const kickerWhen = tonight?.date === TODAY ? "Tonight" : "Next";
+  const visitorMascot = tonight?.opponent === "Lincoln Valley" ? "Lions" : "Visitors";
 
   return (
     <>
@@ -84,58 +67,65 @@ export function FanProgram() {
           </p>
         </header>
 
-        <section className="program-section" id="tonight" aria-labelledby="tonight-title">
-          <h2 id="tonight-title">Tonight’s matchup</h2>
-          <div className="matchup">
-            <div className="matchup-teams">
-              <div>
-                <Crest letter="H" />
-                <h3>{state.branding.mascot}</h3>
-                <p>{state.branding.schoolName}</p>
-                <p>2–0</p>
-              </div>
-              <p className="matchup-vs">VS</p>
-              <div>
-                <Crest letter="L" away />
-                <h3>{tonight?.opponent === "Lincoln Valley" ? "Lions" : "Visitors"}</h3>
-                <p>{tonight?.opponent ?? "Opponent TBD"}</p>
-                <p>{tonight?.opponent === "Lincoln Valley" ? "1–1" : "Sample"}</p>
-              </div>
-            </div>
-            <p className="matchup-kick">
-              Kickoff {tonight?.time ?? "TBD"} · {tonight?.venue ?? "Riverside Stadium"}
-            </p>
+        <GoldTopSpot />
+
+        <section className="fan-hero" id="tonight" aria-labelledby="tonight-title">
+          <p className="hero-kicker">
+            {kickerWhen} · {week} · {side}
+          </p>
+          <h2 id="tonight-title">
+            {state.branding.mascot} vs {visitorMascot}
+          </h2>
+          <div className="hero-actions">
+            <a className="button" href="#roster">
+              See the roster
+            </a>
+            <a className="button ghost" href="#info">
+              Game day info
+            </a>
           </div>
-          <dl className="facts-inline">
-            <div>
-              <dt>Date</dt>
-              <dd>{tonight ? gameWhen(tonight).split(" · ")[0] : "—"}</dd>
-            </div>
-            <div>
-              <dt>Time</dt>
-              <dd>{tonight?.time ?? "—"}</dd>
-            </div>
-            <div>
-              <dt>Venue</dt>
-              <dd>{tonight?.venue ?? "—"}</dd>
-            </div>
-            <div>
-              <dt>Opponent</dt>
-              <dd>{tonight ? opponentLabel(tonight) : "—"}</dd>
-            </div>
-          </dl>
+          <div className="matchup-tiles">
+            <article className="matchup-tile">
+              <SchoolLogo branding={state.branding} className="matchup-logo" title={`${state.branding.schoolName} logo`} />
+              <h3>{state.branding.mascot}</h3>
+              <p>{state.branding.schoolName}</p>
+              <p className="matchup-record">2–0</p>
+            </article>
+            <p className="matchup-vs" aria-hidden="true">
+              VS
+            </p>
+            <article className="matchup-tile">
+              <Crest letter="L" away />
+              <h3>{visitorMascot}</h3>
+              <p>{tonight?.opponent ?? "Opponent TBD"}</p>
+              <p className="matchup-record">{tonight?.opponent === "Lincoln Valley" ? "1–1" : "Sample"}</p>
+            </article>
+          </div>
         </section>
 
-        {ads[0] ? <AdCard sponsor={ads[0]} /> : null}
-        {ads[1] ? <AdCard sponsor={ads[1]} /> : null}
+        <dl className="stat-strip">
+          <div>
+            <dt>Date</dt>
+            <dd>{tonight ? gameWhen(tonight).split(" · ")[0] : "—"}</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>{tonight?.time ?? "—"}</dd>
+          </div>
+          <div>
+            <dt>Venue</dt>
+            <dd>{tonight?.venue ?? "—"}</dd>
+          </div>
+          <div>
+            <dt>Opponent</dt>
+            <dd>{tonight ? opponentLabel(tonight) : "—"}</dd>
+          </div>
+        </dl>
 
         <section className="program-section" id="roster" aria-labelledby="roster-title">
           <h2 id="roster-title">Rosters</h2>
           {!ready ? <p className="roster-team">Loading the sample roster…</p> : <RosterBoard home={home} away={away} />}
         </section>
-
-        {ads[2] ? <AdCard sponsor={ads[2]} /> : null}
-        {ads[3] ? <AdCard sponsor={ads[3]} /> : null}
 
         <section className="program-section" id="schedule" aria-labelledby="schedule-title">
           <h2 id="schedule-title">Season schedule</h2>
@@ -159,8 +149,6 @@ export function FanProgram() {
             })}
           </ol>
         </section>
-
-        {ads[4] ? <AdCard sponsor={ads[4]} /> : null}
 
         <section className="program-section" id="info" aria-labelledby="info-title">
           <h2 id="info-title">Concessions</h2>
@@ -210,36 +198,11 @@ export function FanProgram() {
           </div>
         </section>
 
-        {ads[5] ? <AdCard sponsor={ads[5]} /> : null}
-
-        <section className="program-section" id="sponsors" aria-labelledby="sponsors-title">
-          <h2 id="sponsors-title">Sponsors</h2>
-          <p>These businesses are fictional. Their ads sit in the same program families open for the roster.</p>
-          <div className="ad-bleed">
-            {ads.slice(6).map((sponsor) => (
-              <AdCard key={sponsor.id} sponsor={sponsor} />
-            ))}
-          </div>
-          {ads.length === 0 ? <p>No sponsors are approved for this sample program yet.</p> : null}
-          <p className="sponsor-prompt">
-            Want your business here? <a href="/sponsor">Become a sponsor</a>
-          </p>
-          <section className="thanks" id="thanks" aria-labelledby="thanks-title">
-            <h2 id="thanks-title">Thank you to our sponsors</h2>
-            <p>Ad money from this sample program would support the Riverside Booster Club.</p>
-            <ul>
-              {ads.map((sponsor) => (
-                <li key={sponsor.id}>{sponsor.name}</li>
-              ))}
-            </ul>
-            <p>
-              <a href="/demo/sponsors">Local business? See why teams sell these ads.</a>
-            </p>
-            <p>
-              <Link href="/demo/admin">Open the AD admin demo</Link>
-            </p>
-          </section>
-        </section>
+        <SilverSection />
+        <BronzeThanks />
+        <p className="program-admin-link">
+          <a href="/demo/admin">Open the AD admin demo</a>
+        </p>
       </main>
       <ProgramNav />
     </>
