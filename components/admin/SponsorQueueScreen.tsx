@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAdmin } from "./AdminProvider";
 import { ClaimPicker } from "./ClaimPicker";
 import {
@@ -58,7 +58,8 @@ export function SponsorQueueScreen() {
   const { state, dispatch, announce } = useAdmin();
   const seed = useMemo(() => seedState(), []);
   const [tab, setTab] = useState<Decision>("waiting");
-  const [picked, setPicked] = useState("summit");
+  const [picked, setPicked] = useState<string | null>(null);
+  const focusIntent = useRef<{ kind: "panel" | "row" | "tab"; id: string } | null>(null);
   const decider = isAdminRole(state.role);
   const roleLabel = ROLES.find((r) => r.id === state.role)?.label ?? "";
 
@@ -70,9 +71,7 @@ export function SponsorQueueScreen() {
   const dealStatus = new Map(dealRows(state).map((d) => [d.id, d.status]));
 
   const shown = tab === "waiting" ? waiting : tab === "approved" ? approved : declined;
-  const selected = waiting.find((s) => s.id === picked) ?? waiting[0];
-  const sel = selected ? state.sponsors[selected.id] : null;
-  const selGroup = selected ? sponsorGroup(state, selected.id) : null;
+  const selected = tab === "waiting" ? (waiting.find((s) => s.id === picked) ?? null) : null;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -80,6 +79,62 @@ export function SponsorQueueScreen() {
       document.getElementById("claims")?.scrollIntoView({ block: "start" });
     }
   }, []);
+
+  useEffect(() => {
+    if (tab !== "waiting") setPicked(null);
+  }, [tab]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (document.querySelector("[role='dialog']")) return;
+      event.preventDefault();
+      focusIntent.current = { kind: "row", id: selected.id };
+      setPicked(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
+  useLayoutEffect(() => {
+    const intent = focusIntent.current;
+    if (!intent) return;
+    focusIntent.current = null;
+    if (intent.kind === "panel") {
+      document.querySelector<HTMLInputElement>(`#ad-check-${intent.id} input[type="checkbox"]`)?.focus();
+      return;
+    }
+    if (intent.kind === "tab") {
+      document.querySelector<HTMLButtonElement>('.a-tabs button[aria-selected="true"]')?.focus();
+      return;
+    }
+    document.getElementById(`queue-toggle-${intent.id}`)?.focus();
+  }, [picked, tab, state.sponsors]);
+
+  function toggleRow(id: string) {
+    if (picked === id) {
+      focusIntent.current = { kind: "row", id };
+      setPicked(null);
+      return;
+    }
+    focusIntent.current = { kind: "panel", id };
+    setPicked(id);
+  }
+
+  function decideRow(id: string, decision: "approved" | "declined", name: string, tier: TierId | null) {
+    const index = waiting.findIndex((s) => s.id === id);
+    const next = waiting[index + 1] ?? waiting[index - 1] ?? null;
+    dispatch({ type: "decide", id, decision });
+    if (decision === "approved") {
+      announce(tier ? `Approving as ${TIERS[tier].label} · ${money(tierPrice(state, tier))} per season` : `${name} approved with ${AD_CHECKS.length} of ${AD_CHECKS.length} checks.`);
+    } else {
+      announce(`${name} declined.`);
+    }
+    setPicked(null);
+    if (next) focusIntent.current = { kind: "row", id: next.id };
+    else focusIntent.current = { kind: "tab", id: "waiting" };
+  }
 
   return (
     <>
@@ -165,11 +220,20 @@ export function SponsorQueueScreen() {
                 const goldHelpId = `gold-full-${s.id}`;
                 const showGoldHelp = goldIsFull(state) && st.tier !== "gold";
                 const canEditTier = decider && (tab === "waiting" || tab === "approved");
+                const panelId = `ad-check-${s.id}`;
                 return (
-                  <tr key={s.id} className={isSel ? "selrow" : ""}>
+                  <Fragment key={s.id}>
+                  <tr className={isSel ? "selrow is-open" : ""}>
                     <td data-label="Business">
                       {tab === "waiting" ? (
-                        <button type="button" className="a-link a-b" onClick={() => setPicked(s.id)} aria-pressed={isSel}>
+                        <button
+                          type="button"
+                          id={`queue-toggle-${s.id}`}
+                          className="a-link a-b"
+                          aria-expanded={isSel}
+                          aria-controls={isSel ? panelId : undefined}
+                          onClick={() => toggleRow(s.id)}
+                        >
                           {s.name}
                         </button>
                       ) : (
@@ -252,14 +316,7 @@ export function SponsorQueueScreen() {
                               disabled={Boolean(approveReason)}
                               title={approveReason}
                               aria-describedby={approveReason ? approveWhyId : undefined}
-                              onClick={() => {
-                                dispatch({ type: "decide", id: s.id, decision: "approved" });
-                                announce(
-                                  st.tier
-                                    ? `Approving as ${TIERS[st.tier].label} · ${money(tierPrice(state, st.tier))} per season`
-                                    : `${s.name} approved with ${AD_CHECKS.length} of ${AD_CHECKS.length} checks.`,
-                                );
-                              }}
+                              onClick={() => decideRow(s.id, "approved", s.name, st.tier)}
                             >
                               Approve
                             </button>
@@ -267,10 +324,7 @@ export function SponsorQueueScreen() {
                               type="button"
                               className="a-btn sm"
                               disabled={!decider}
-                              onClick={() => {
-                                dispatch({ type: "decide", id: s.id, decision: "declined" });
-                                announce(`${s.name} declined.`);
-                              }}
+                              onClick={() => decideRow(s.id, "declined", s.name, st.tier)}
                             >
                               Decline
                             </button>
@@ -302,47 +356,29 @@ export function SponsorQueueScreen() {
                       ) : null}
                     </td>
                   </tr>
+                  {isSel ? (
+                    <tr className="selrow a-ck-expand">
+                      <td colSpan={6}>
+                        <AdCheckPanel
+                          id={panelId}
+                          name={s.name}
+                          sponsor={st}
+                          group={g}
+                          decider={decider}
+                          onCheck={(index) => dispatch({ type: "check", id: s.id, index })}
+                          onConfirmGroup={() => {
+                            dispatch({ type: "confirmGroup", id: s.id });
+                            announce(`Selling group confirmed for ${s.name}.`);
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  ) : null}
+                  </Fragment>
                 );
               })}
             </tbody>
           </table>
-        )}
-
-        {tab === "waiting" && selected && sel && (
-          <div className="a-ckstrip" aria-label={`Ad policy checklist for ${selected.name}`}>
-            <span className="a-b">Selected: {selected.name}</span>
-            {AD_CHECKS.map((label, i) => (
-              <label key={label} className={`a-ck-item${sel.checks[i] ? " ok" : ""}`}>
-                <input
-                  type="checkbox"
-                  checked={sel.checks[i]}
-                  disabled={!decider}
-                  onChange={() => dispatch({ type: "check", id: selected.id, index: i })}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-            <span className="a-sample">placeholder wording</span>
-            {selGroup ? (
-              sel.groupConfirmed ? (
-                <span className="a-pill green a-ml">Group confirmed: {GROUPS[selGroup.group].short}</span>
-              ) : (
-                <button
-                  type="button"
-                  className="a-btn sm a-ml"
-                  disabled={!decider}
-                  onClick={() => {
-                    dispatch({ type: "confirmGroup", id: selected.id });
-                    announce(`Selling group confirmed for ${selected.name}.`);
-                  }}
-                >
-                  Confirm group: {GROUPS[selGroup.group].short}
-                </button>
-              )
-            ) : (
-              <span className="a-m a-ml">No selling group yet. Use Assign above.</span>
-            )}
-          </div>
         )}
       </section>
 
@@ -350,6 +386,48 @@ export function SponsorQueueScreen() {
 
       <p className="a-footnote">Sample admin, demo only. Tier names, ad-policy wording and amounts are placeholders. Businesses are fictional.</p>
     </>
+  );
+}
+
+function AdCheckPanel({
+  id,
+  name,
+  sponsor,
+  group,
+  decider,
+  onCheck,
+  onConfirmGroup,
+}: {
+  id: string;
+  name: string;
+  sponsor: SponsorState;
+  group: ReturnType<typeof sponsorGroup>;
+  decider: boolean;
+  onCheck: (index: number) => void;
+  onConfirmGroup: () => void;
+}) {
+  return (
+    <div id={id} className="a-ckstrip" aria-label={`Ad policy checklist for ${name}`}>
+      <span className="a-b">Selected: {name}</span>
+      {AD_CHECKS.map((label, i) => (
+        <label key={label} className={`a-ck-item${sponsor.checks[i] ? " ok" : ""}`}>
+          <input type="checkbox" checked={sponsor.checks[i]} disabled={!decider} onChange={() => onCheck(i)} />
+          <span>{label}</span>
+        </label>
+      ))}
+      <span className="a-sample">placeholder wording</span>
+      {group ? (
+        sponsor.groupConfirmed ? (
+          <span className="a-pill green a-ml">Group confirmed: {GROUPS[group.group].short}</span>
+        ) : (
+          <button type="button" className="a-btn sm a-ml" disabled={!decider} onClick={onConfirmGroup}>
+            Confirm group: {GROUPS[group.group].short}
+          </button>
+        )
+      ) : (
+        <span className="a-m a-ml">No selling group yet. Use Assign above.</span>
+      )}
+    </div>
   );
 }
 

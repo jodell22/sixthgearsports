@@ -786,12 +786,21 @@
 .a-qt .selrow td:first-child {
   box-shadow: inset 5px 0 0 var(--brand-accent);
 }
+.a-qt tr.selrow.is-open td {
+  border-bottom-color: transparent;
+}
+.a-qt tr.a-ck-expand td {
+  overflow: visible;
+  padding: 0 8px 10px;
+  background: #fbf6ea;
+  white-space: normal;
+}
 .a-ckstrip {
   display: flex;
   align-items: center;
   gap: 8px 14px;
   flex-wrap: wrap;
-  margin-top: 10px;
+  margin-top: 0;
   padding: 8px 10px;
   background: #fbf6ea;
   border: 1px solid var(--brand-accent);
@@ -1208,6 +1217,25 @@
   }
   .a-ckstrip .a-ml {
     margin-left: 0;
+  }
+  .a-ck-item {
+    white-space: normal;
+  }
+  .a-stack tr.selrow.is-open {
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .a-stack tr.a-ck-expand {
+    margin-top: 0;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    background: #fbf6ea;
+  }
+  .a-stack tr.a-ck-expand td {
+    display: block;
+    text-align: left;
   }
   .a-tabs button,
   .a-tabs .tab-link {
