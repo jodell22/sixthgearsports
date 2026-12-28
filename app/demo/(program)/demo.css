@@ -1,15 +1,15 @@
 .demo-stage {
   min-height: 100dvh;
-  background: #e4e1d8;
+  background: var(--sl-canvas);
 }
 
 .demo-column {
   width: min(100%, 440px);
   margin: 0 auto;
   min-height: 100dvh;
-  background: var(--cream);
-  color: var(--navy);
-  box-shadow: 0 0 0 1px rgba(27, 54, 83, 0.06);
+  background: var(--sl-canvas);
+  color: var(--brand-primary-ink);
+  box-shadow: 0 0 0 1px var(--brand-line);
 }
 
 .demo-column h1,
@@ -64,21 +64,21 @@
 }
 .demo-sheet-close {
   margin-top: 0.8rem; min-height: 44px; border-radius: 999px; border: 0;
-  background: var(--navy); color: var(--cream); padding: 0 1rem; font-weight: 700;
+  background: var(--brand-primary); color: var(--on-primary); padding: 0 1rem; font-weight: 700;
 }
 .ad-actions button {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0.25rem 0.7rem;
-  border-radius: 999px; background: var(--navy); color: var(--cream); border: 0;
+  border-radius: 999px; background: var(--brand-primary); color: var(--on-primary); border: 0;
   font-weight: 700; font-size: 0.92rem; cursor: pointer;
 }
-.ad-actions button:last-child { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
+.ad-actions button:last-child { background: transparent; color: var(--brand-primary-ink); border: 1.5px solid var(--brand-primary); }
 
 .demo-banner {
   position: sticky;
   top: 0;
   z-index: 30;
   margin: 0;
-  background: var(--gold);
+  background: var(--gold); /* Sixth Gear demo banner, never themed */
   color: var(--ink);
   text-align: center;
   font-family: var(--font-display), "Barlow Condensed", sans-serif;
@@ -212,7 +212,7 @@
   font-family: var(--font-display), "Barlow Condensed", sans-serif;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: var(--gold);
+  color: var(--brand-label);
 }
 
 .crest {
@@ -222,7 +222,7 @@
 }
 
 .crest-away {
-  color: var(--gold);
+  color: var(--brand-label);
 }
 
 .matchup-kick {
@@ -250,7 +250,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--brand-primary-ink);
 }
 
 .facts-inline dd {
@@ -272,7 +272,7 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--navy);
+  color: var(--brand-primary-ink);
   font-family: var(--font-display), "Barlow Condensed", sans-serif;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -282,7 +282,7 @@
 }
 
 .roster-switch button[aria-selected="true"] {
-  background: var(--navy);
+  background: var(--brand-primary);
   color: var(--cream);
 }
 
@@ -400,7 +400,7 @@
 
 .game-list li.is-tonight {
   background: #f8f1df;
-  border-color: var(--gold);
+  border-color: var(--brand-accent);
 }
 
 .week-pill {
@@ -412,7 +412,7 @@
   border: 1.5px solid #d5dbe3;
   border-radius: 8px;
   padding: 0.35rem 0.4rem;
-  color: var(--navy);
+  color: var(--brand-primary-ink);
 }
 
 .game-list strong {
@@ -430,7 +430,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--navy);
+  color: var(--brand-primary-ink);
   font-size: 0.95rem;
 }
 
@@ -477,7 +477,7 @@
   margin: 0.75rem 1rem;
   background: var(--white);
   border: 1px solid var(--line);
-  border-top: 5px solid var(--navy);
+  border-top: 5px solid var(--brand-primary);
   border-radius: 16px;
   padding: 0.85rem 0.85rem 0.95rem;
 }
@@ -502,7 +502,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--brand-primary-ink);
 }
 
 .ad-copy h3 {
@@ -521,7 +521,7 @@
 
 .ad-contact {
   margin: 0.45rem 0 0;
-  color: var(--navy);
+  color: var(--brand-primary-ink);
   font-size: 0.95rem;
 }
 
@@ -538,7 +538,7 @@
   min-height: 40px;
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
-  background: var(--navy);
+  background: var(--brand-primary);
   color: var(--cream);
   text-decoration: none;
   font-weight: 700;
@@ -547,8 +547,8 @@
 
 .ad-actions a:last-child {
   background: transparent;
-  color: var(--navy);
-  border: 1.5px solid var(--navy);
+  color: var(--brand-primary-ink);
+  border: 1.5px solid var(--brand-primary);
 }
 
 .program-section .thanks {
@@ -557,7 +557,7 @@
 
 .thanks {
   margin: 0.4rem 1rem 1rem;
-  background: var(--navy);
+  background: var(--brand-primary);
   color: var(--cream);
   border-radius: 18px;
   padding: 1.1rem 1rem 1.15rem;
@@ -585,7 +585,7 @@
 }
 
 .thanks a {
-  color: var(--gold);
+  color: var(--brand-label);
   font-weight: 700;
 }
 
@@ -616,8 +616,8 @@
 }
 
 .program-tabbar a[aria-current="true"] {
-  color: var(--navy);
-  box-shadow: inset 0 3px 0 var(--gold);
+  color: var(--brand-primary-ink);
+  box-shadow: inset 0 3px 0 var(--brand-accent);
 }
 
 .pitch {
@@ -644,7 +644,7 @@
 .pitch-list li {
   background: var(--white);
   border-radius: 14px;
-  border-top: 4px solid var(--gold);
+  border-top: 4px solid var(--brand-accent);
   padding: 0.85rem 0.9rem;
 }
 
@@ -662,7 +662,7 @@
 
 .price-callout {
   margin-top: 1rem;
-  background: var(--navy);
+  background: var(--brand-primary);
   color: var(--cream);
   border-radius: 16px;
   padding: 1rem;
@@ -673,7 +673,7 @@
   font-family: var(--font-display), "Barlow Condensed", sans-serif;
   font-size: 2.4rem;
   line-height: 0.95;
-  color: var(--gold);
+  color: var(--brand-label);
 }
 
 .price-callout p {
@@ -727,9 +727,9 @@
 
 .sponsor-prompt a {
   font-weight: 700;
-  color: var(--navy);
+  color: var(--brand-primary-ink);
   text-decoration: underline;
-  text-decoration-color: var(--gold);
+  text-decoration-color: var(--brand-label);
   text-underline-offset: 0.18em;
 }
 

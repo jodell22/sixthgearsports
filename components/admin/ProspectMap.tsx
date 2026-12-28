@@ -100,16 +100,16 @@ export function ProspectMap({
               cy={CY}
               r={m * px}
               fill="none"
-              stroke={m === radius ? "#1b3653" : "rgba(27,54,83,0.18)"}
+              stroke={m === radius ? "var(--brand-primary)" : "color-mix(in srgb, var(--brand-primary) 18%, transparent)"}
               strokeWidth={m === radius ? 2.4 : 1}
               strokeDasharray={m === radius ? undefined : "4 5"}
             />
           ))}
-        <circle cx={CX} cy={CY} r={ring} fill="rgba(196,162,90,0.12)" stroke="#c4a25a" strokeWidth="2" />
+        <circle cx={CX} cy={CY} r={ring} fill="color-mix(in srgb, var(--brand-accent) 12%, transparent)" stroke="var(--brand-accent)" strokeWidth="2" />
 
         <g transform={`translate(${CX} ${CY})`}>
-          <circle r="16" fill="#1b3653" stroke="#c4a25a" strokeWidth="3" />
-          <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="#c4a25a">
+          <circle r="16" fill="var(--brand-primary)" stroke="var(--brand-accent)" strokeWidth="3" />
+          <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--brand-label)">
             RH
           </text>
         </g>
@@ -147,12 +147,12 @@ export function ProspectMap({
         })}
 
         <g pointerEvents="none">
-          <circle cx={CX} cy={CY} r="16" fill="#1b3653" stroke="#c4a25a" strokeWidth="3" />
-          <text x={CX} y={CY + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#c4a25a">
+          <circle cx={CX} cy={CY} r="16" fill="var(--brand-primary)" stroke="var(--brand-accent)" strokeWidth="3" />
+          <text x={CX} y={CY + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--brand-label)">
             RH
           </text>
-          <rect x="14" y="14" width="132" height="26" rx="13" fill="#f6f5ee" stroke="#1b3653" strokeWidth="1.2" />
-          <text x="80" y="32" textAnchor="middle" fontSize="14" fontWeight="700" fill="#1b3653">
+          <rect x="14" y="14" width="132" height="26" rx="13" fill="#f6f5ee" stroke="var(--brand-primary)" strokeWidth="1.2" />
+          <text x="80" y="32" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--brand-primary-ink)">
             Riverside High
           </text>
         </g>

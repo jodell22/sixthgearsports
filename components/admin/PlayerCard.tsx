@@ -18,6 +18,7 @@ import {
   type RosterPlayer,
 } from "@/lib/game-day";
 import { ConfirmDialog } from "./AdminDialogs";
+import { useAdmin } from "./AdminProvider";
 import { SchoolLogo, LogoWatermark } from "@/components/demo/SchoolLogo";
 
 const MIN_ZOOM = 1;
@@ -66,7 +67,11 @@ export function PlayerCard({
   onRemove: () => void;
   onStep: (id: string) => void;
 }) {
+  const { setLeaveGuard } = useAdmin();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const saveRef = useRef<(after?: () => void) => boolean>(() => false);
+  const closeCardRef = useRef(onClose);
+  closeCardRef.current = onClose;
   const closeRef = useRef<HTMLButtonElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const addPhotoRef = useRef<HTMLButtonElement>(null);
@@ -178,6 +183,7 @@ export function PlayerCard({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (guard) return;
       if (e.key === "Escape") {
         e.preventDefault();
         requestLeave(onClose);
@@ -367,6 +373,30 @@ export function PlayerCard({
     }, 180);
     return true;
   }
+  saveRef.current = save;
+
+  useEffect(() => {
+    if (!dirty || !canEdit) {
+      setLeaveGuard(null);
+      return;
+    }
+    setLeaveGuard({
+      title: `Save changes to ${displayName}?`,
+      body: `You changed the ${changedFields().join(" and ") || "player card"}. If you leave now, those changes are lost.`,
+      save: () =>
+        new Promise<boolean>((resolve) => {
+          const ok = saveRef.current(() => {
+            closeCardRef.current();
+            resolve(true);
+          });
+          if (!ok) resolve(false);
+        }),
+      discard: () => closeCardRef.current(),
+      stayOnBack: true,
+    });
+  }, [canEdit, dirty, displayName, setLeaveGuard]);
+
+  useEffect(() => () => setLeaveGuard(null), [setLeaveGuard]);
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (!src || !canEdit) return;
@@ -611,22 +641,33 @@ export function PlayerCard({
               <span className="pc-lbl">Live fan program preview</span>
               <span className="pc-hint">Updates as you type</span>
             </div>
-            <div className="pc-fan">
-              <span className={`pc-fan-photo${fanPhoto ? "" : " init"}`}>
-                {fanPhoto ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={fanPhoto} alt="" />
-                ) : (
-                  <span aria-hidden="true">{initials}</span>
-                )}
-              </span>
-              <span className="pc-fan-num">{normalizeJersey(draft.number) || "—"}</span>
-              <span>
-                <strong>{displayName}</strong>
-                <span className="a-m">{gradeLine}</span>
-                {extra ? <span className="pc-extra">{extra}</span> : null}
-              </span>
-              <span className="pc-fan-pos">{draft.position || "—"}</span>
+            <div className="pc-fan id-mini">
+              <header className="id-mini-h">
+                <SchoolLogo branding={branding} className="id-mini-logo" />
+                <div>
+                  <small>Player card</small>
+                  <strong>{teamName}</strong>
+                </div>
+                <span className="id-mini-season">Fall 2026</span>
+              </header>
+              <div className="id-mini-b">
+                <LogoWatermark branding={branding} className="id-mini-wm" />
+                <span className={`pc-fan-photo roster-photo${fanPhoto ? "" : " init"}`}>
+                  {fanPhoto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={fanPhoto} alt="" />
+                  ) : (
+                    <span aria-hidden="true">{initials}</span>
+                  )}
+                </span>
+                <span className="pc-fan-num roster-num">{normalizeJersey(draft.number) || "—"}</span>
+                <span className="roster-name">
+                  <strong>{displayName}</strong>
+                  <span className="a-m">{gradeLine}</span>
+                  {extra ? <span className="pc-extra">{extra}</span> : null}
+                </span>
+                <span className="pc-fan-pos roster-pos">{draft.position || "—"}</span>
+              </div>
             </div>
 
             <div className="pc-fields">
@@ -755,39 +796,23 @@ export function PlayerCard({
       </div>
 
       {guard ? (
-        <div className="pc-guard-back" onClick={(e) => e.stopPropagation()}>
-          <div className="a-confirm pc-guard" role="alertdialog" aria-labelledby="pc-guard-title">
-            <h2 id="pc-guard-title">Save changes to {displayName}?</h2>
-            <p>
-              You changed the {changedFields().join(" and ") || "player card"}. If you leave now, those changes are lost.
-            </p>
-            <div className="a-dialog-acts">
-              <button type="button" className="a-btn" onClick={() => setGuard(false)}>
-                Keep editing
-              </button>
-              <button
-                type="button"
-                className="a-btn danger"
-                onClick={() => {
-                  setGuard(false);
-                  leaveAction.current?.();
-                }}
-              >
-                Discard changes
-              </button>
-              <button
-                type="button"
-                className="a-btn pri"
-                onClick={() => {
-                  const action = leaveAction.current;
-                  save(() => action?.());
-                }}
-              >
-                Save changes
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          title={`Save changes to ${displayName}?`}
+          body={`You changed the ${changedFields().join(" and ") || "player card"}. If you leave now, those changes are lost.`}
+          cancelLabel="Keep editing"
+          confirmLabel="Discard changes"
+          saveLabel="Save"
+          danger
+          onCancel={() => setGuard(false)}
+          onConfirm={() => {
+            setGuard(false);
+            leaveAction.current?.();
+          }}
+          onSave={() => {
+            const action = leaveAction.current;
+            save(() => action?.());
+          }}
+        />
       ) : null}
 
       {confirmRemovePhoto ? (

@@ -15,11 +15,11 @@ function Crest({ letter, away = false }: { letter: string; away?: boolean }) {
     <svg className={away ? "crest crest-away" : "crest"} viewBox="0 0 64 74" aria-hidden="true">
       <path
         d="M10 6h44c2.4 0 4 1.6 4 3.6v22.8c0 14-10 25.2-26 33.6C16 57.6 6 46.4 6 32.4V9.6C6 7.6 7.6 6 10 6z"
-        fill={away ? "none" : "#1B3653"}
-        stroke="#C4A25A"
+        fill={away ? "none" : "var(--brand-primary)"}
+        stroke={away ? "#C4A25A" : "var(--brand-accent)"}
         strokeWidth="3"
       />
-      <text x="32" y="42" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill="#C4A25A">
+      <text x="32" y="42" textAnchor="middle" fontFamily="Barlow Condensed, sans-serif" fontSize="22" fontWeight="700" fill={away ? "#C4A25A" : "var(--brand-label)"}>
         {letter}
       </text>
     </svg>
@@ -52,7 +52,7 @@ function fanSponsors(state: ReturnType<typeof useAdmin>["state"]): Sponsor[] {
       tagline,
       offer: info.tagline ? info.offer : undefined,
       siteLabel: info.site,
-      accent: "#1b3653",
+      accent: state.branding.primary,
     };
   });
 }

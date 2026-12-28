@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { demoIsDirty, useAdmin } from "./AdminProvider";
 import { ConfirmDialog } from "./AdminDialogs";
@@ -27,10 +27,20 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [hashClaims, setHashClaims] = useState(false);
   const claimsTab = pathname === "/demo/admin/sponsors" && (search.get("tab") === "claims" || hashClaims);
-  const { state, dispatch, resetDemo, notice, noticeError, undoNotice } = useAdmin();
+  const { state, dispatch, resetDemo, notice, noticeError, undoNotice, leaveGuard } = useAdmin();
   const navRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [pendingLeave, setPendingLeave] = useState<string | null>(null);
+  const leaveGuardRef = useRef(leaveGuard);
+  leaveGuardRef.current = leaveGuard;
+  const guardActive = Boolean(leaveGuard);
+  const guardPushedRef = useRef(false);
+  const ignorePopRef = useRef(false);
+  const leavingBackRef = useRef(false);
+  const allowUnloadRef = useRef(false);
+  const pendingLeaveRef = useRef(pendingLeave);
+  pendingLeaveRef.current = pendingLeave;
 
   useEffect(() => {
     const syncHash = () => {
@@ -126,6 +136,107 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
     else resetDemo();
   }
 
+  useEffect(() => {
+    const onPopState = () => {
+      if (ignorePopRef.current) {
+        ignorePopRef.current = false;
+        return;
+      }
+      if (!leaveGuardRef.current) return;
+      window.history.pushState({ sgsLeaveGuard: true }, "", window.location.href);
+      guardPushedRef.current = true;
+      setPendingLeave("__back__");
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!guardActive) {
+      if (leavingBackRef.current) {
+        leavingBackRef.current = false;
+        guardPushedRef.current = false;
+        return;
+      }
+      if (guardPushedRef.current && window.history.state?.sgsLeaveGuard && !pendingLeaveRef.current) {
+        ignorePopRef.current = true;
+        guardPushedRef.current = false;
+        window.history.back();
+      } else if (!window.history.state?.sgsLeaveGuard) {
+        guardPushedRef.current = false;
+      }
+      return;
+    }
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (allowUnloadRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    if (!guardPushedRef.current) {
+      window.history.pushState({ sgsLeaveGuard: true }, "", window.location.href);
+      guardPushedRef.current = true;
+    }
+    const onClick = (event: MouseEvent) => {
+      if (!leaveGuardRef.current) return;
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as HTMLElement | null)?.closest("a[href]");
+      if (!link) return;
+      if (link.getAttribute("target") === "_blank" || link.hasAttribute("download")) return;
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("#") || href.startsWith("mailto:")) return;
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash === window.location.hash) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setPendingLeave(`${url.pathname}${url.search}${url.hash}`);
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [guardActive]);
+
+
+  async function finishLeave(saveFirst: boolean) {
+    const guard = leaveGuardRef.current;
+    const target = pendingLeave;
+    if (!guard || !target) {
+      setPendingLeave(null);
+      return;
+    }
+    if (saveFirst) {
+      const ok = await guard.save();
+      if (!ok) {
+        setPendingLeave(null);
+        return;
+      }
+    } else {
+      guard.discard();
+    }
+    setPendingLeave(null);
+    allowUnloadRef.current = true;
+    window.setTimeout(() => {
+      allowUnloadRef.current = false;
+    }, 0);
+    if (target === "__back__") {
+      leavingBackRef.current = true;
+      guardPushedRef.current = false;
+      window.history.go(guard.stayOnBack ? -1 : -2);
+      return;
+    }
+    if (guardPushedRef.current && window.history.state?.sgsLeaveGuard) {
+      ignorePopRef.current = true;
+      guardPushedRef.current = false;
+      window.history.back();
+      window.setTimeout(() => router.push(target), 0);
+      return;
+    }
+    router.push(target);
+  }
+
   return (
     <div className="adm">
       <p className="a-banner">Sample admin · demo only · all names and dollar amounts are fictional</p>
@@ -219,6 +330,19 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
             setConfirmReset(false);
             resetDemo();
           }}
+        />
+      ) : null}
+      {pendingLeave && leaveGuard ? (
+        <ConfirmDialog
+          title={leaveGuard.title}
+          body={leaveGuard.body}
+          cancelLabel="Keep editing"
+          confirmLabel="Discard changes"
+          saveLabel="Save"
+          danger
+          onCancel={() => setPendingLeave(null)}
+          onConfirm={() => void finishLeave(false)}
+          onSave={() => void finishLeave(true)}
         />
       ) : null}
     </div>

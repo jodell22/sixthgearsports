@@ -1,0 +1,360 @@
+[
+  {
+    "page": "/demo hawks 1440",
+    "overflow": false,
+    "fonts": [],
+    "tokens": {
+      "--brand-primary": "#1B3653",
+      "--brand-accent": "#C4A25A",
+      "--brand-button": "#1B3653",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1B3653",
+      "--brand-accent-ink": "#8B7341",
+      "--brand-tint": "#EFF1F3",
+      "--brand-line": "#D6DBE0",
+      "--brand-edge-strong": "#1B3653",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "/demo/admin hawks 1440",
+    "overflow": false,
+    "tokens": {
+      "--brand-primary": "#1B3653",
+      "--brand-accent": "#C4A25A",
+      "--brand-button": "#1B3653",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1B3653",
+      "--brand-accent-ink": "#8B7341",
+      "--brand-tint": "#EFF1F3",
+      "--brand-line": "#D6DBE0",
+      "--brand-edge-strong": "#1B3653",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "/demo/admin/rosters hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/branding hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "marketing 1440",
+    "fonts": []
+  },
+  {
+    "page": "/demo hawks 390",
+    "overflow": false,
+    "fonts": [],
+    "tokens": {
+      "--brand-primary": "#1B3653",
+      "--brand-accent": "#C4A25A",
+      "--brand-button": "#1B3653",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1B3653",
+      "--brand-accent-ink": "#8B7341",
+      "--brand-tint": "#EFF1F3",
+      "--brand-line": "#D6DBE0",
+      "--brand-edge-strong": "#1B3653",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "targets fan hawks 390",
+    "bad": []
+  },
+  {
+    "page": "/demo/admin hawks 390",
+    "overflow": false,
+    "tokens": {
+      "--brand-primary": "#1B3653",
+      "--brand-accent": "#C4A25A",
+      "--brand-button": "#1B3653",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1B3653",
+      "--brand-accent-ink": "#8B7341",
+      "--brand-tint": "#EFF1F3",
+      "--brand-line": "#D6DBE0",
+      "--brand-edge-strong": "#1B3653",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "/demo/admin/rosters hawks 390",
+    "overflow": false
+  },
+  {
+    "page": "targets rosters hawks 390",
+    "bad": []
+  },
+  {
+    "page": "/branding hawks 390",
+    "overflow": false
+  },
+  {
+    "page": "marketing 390",
+    "fonts": []
+  },
+  {
+    "page": "/demo hawks 375",
+    "overflow": false,
+    "fonts": [],
+    "tokens": {
+      "--brand-primary": "#1B3653",
+      "--brand-accent": "#C4A25A",
+      "--brand-button": "#1B3653",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1B3653",
+      "--brand-accent-ink": "#8B7341",
+      "--brand-tint": "#EFF1F3",
+      "--brand-line": "#D6DBE0",
+      "--brand-edge-strong": "#1B3653",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "targets fan hawks 375",
+    "bad": []
+  },
+  {
+    "page": "/demo/admin hawks 375",
+    "overflow": false,
+    "tokens": {
+      "--brand-primary": "#1B3653",
+      "--brand-accent": "#C4A25A",
+      "--brand-button": "#1B3653",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1B3653",
+      "--brand-accent-ink": "#8B7341",
+      "--brand-tint": "#EFF1F3",
+      "--brand-line": "#D6DBE0",
+      "--brand-edge-strong": "#1B3653",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "/demo/admin/rosters hawks 375",
+    "overflow": false
+  },
+  {
+    "page": "targets rosters hawks 375",
+    "bad": []
+  },
+  {
+    "page": "/branding hawks 375",
+    "overflow": false
+  },
+  {
+    "page": "marketing 375",
+    "fonts": []
+  },
+  {
+    "page": "/demo lions 1440",
+    "overflow": false,
+    "fonts": [],
+    "tokens": {
+      "--brand-primary": "#1F5A3A",
+      "--brand-accent": "#FFFFFF",
+      "--brand-button": "#1F5A3A",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1F5A3A",
+      "--brand-accent-ink": "#757575",
+      "--brand-tint": "#EFF3F1",
+      "--brand-line": "#D7E1DC",
+      "--brand-edge-strong": "#1F5A3A",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "/demo/admin lions 1440",
+    "overflow": false,
+    "tokens": {
+      "--brand-primary": "#1F5A3A",
+      "--brand-accent": "#FFFFFF",
+      "--brand-button": "#1F5A3A",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1F5A3A",
+      "--brand-accent-ink": "#757575",
+      "--brand-tint": "#EFF3F1",
+      "--brand-line": "#D7E1DC",
+      "--brand-edge-strong": "#1F5A3A",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "/demo/admin/rosters lions 1440",
+    "overflow": false
+  },
+  {
+    "page": "/branding lions 1440",
+    "overflow": false
+  },
+  {
+    "page": "marketing 1440",
+    "fonts": []
+  },
+  {
+    "page": "/demo lions 390",
+    "overflow": false,
+    "fonts": [],
+    "tokens": {
+      "--brand-primary": "#1F5A3A",
+      "--brand-accent": "#FFFFFF",
+      "--brand-button": "#1F5A3A",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1F5A3A",
+      "--brand-accent-ink": "#757575",
+      "--brand-tint": "#EFF3F1",
+      "--brand-line": "#D7E1DC",
+      "--brand-edge-strong": "#1F5A3A",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "targets fan lions 390",
+    "bad": []
+  },
+  {
+    "page": "/demo/admin lions 390",
+    "overflow": false,
+    "tokens": {
+      "--brand-primary": "#1F5A3A",
+      "--brand-accent": "#FFFFFF",
+      "--brand-button": "#1F5A3A",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1F5A3A",
+      "--brand-accent-ink": "#757575",
+      "--brand-tint": "#EFF3F1",
+      "--brand-line": "#D7E1DC",
+      "--brand-edge-strong": "#1F5A3A",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "/demo/admin/rosters lions 390",
+    "overflow": false
+  },
+  {
+    "page": "targets rosters lions 390",
+    "bad": []
+  },
+  {
+    "page": "/branding lions 390",
+    "overflow": false
+  },
+  {
+    "page": "marketing 390",
+    "fonts": []
+  },
+  {
+    "page": "/demo lions 375",
+    "overflow": false,
+    "fonts": [],
+    "tokens": {
+      "--brand-primary": "#1F5A3A",
+      "--brand-accent": "#FFFFFF",
+      "--brand-button": "#1F5A3A",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1F5A3A",
+      "--brand-accent-ink": "#757575",
+      "--brand-tint": "#EFF3F1",
+      "--brand-line": "#D7E1DC",
+      "--brand-edge-strong": "#1F5A3A",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "targets fan lions 375",
+    "bad": []
+  },
+  {
+    "page": "/demo/admin lions 375",
+    "overflow": false,
+    "tokens": {
+      "--brand-primary": "#1F5A3A",
+      "--brand-accent": "#FFFFFF",
+      "--brand-button": "#1F5A3A",
+      "--on-brand-button": "#FFFFFF",
+      "--brand-primary-ink": "#1F5A3A",
+      "--brand-accent-ink": "#757575",
+      "--brand-tint": "#EFF3F1",
+      "--brand-line": "#D7E1DC",
+      "--brand-edge-strong": "#1F5A3A",
+      "--sl-canvas": "#f3f4f6"
+    }
+  },
+  {
+    "page": "/demo/admin/rosters lions 375",
+    "overflow": false
+  },
+  {
+    "page": "targets rosters lions 375",
+    "bad": []
+  },
+  {
+    "page": "/branding lions 375",
+    "overflow": false
+  },
+  {
+    "page": "marketing 375",
+    "fonts": []
+  },
+  {
+    "page": "/demo/sponsors/ hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/demo/admin/schedule/ hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/demo/admin/concessions/ hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/demo/admin/game-day-info/ hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/demo/admin/sponsors/ hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/demo/admin/prospects/ hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/demo/admin/payouts/ hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/demo/admin/rosters/?tab=away hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/demo/admin/rosters/?tab=removals hawks 1440",
+    "overflow": false
+  },
+  {
+    "page": "/demo/sponsors/ hawks 390",
+    "overflow": false,
+    "bad": []
+  },
+  {
+    "page": "/demo/admin/concessions/ hawks 390",
+    "overflow": false,
+    "bad": []
+  },
+  {
+    "page": "/demo/admin/game-day-info/ hawks 390",
+    "overflow": false,
+    "bad": []
+  },
+  {
+    "page": "/demo/admin/sponsors/ hawks 390",
+    "overflow": false,
+    "bad": []
+  }
+]
