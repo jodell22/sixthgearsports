@@ -6,6 +6,8 @@ The public marketing site (`/`, `/sponsor`, 404) still uses the navy and gold sy
 
 Direction C, Sideline, is the demo theme. Tokens are derived at runtime from the school primary and accent in `lib/branding.ts`. Storage stays `sgs-admin-demo:v5`. No new saved settings.
 
+The old navy/gold demo styling is replaced inside `/demo`, including the remaining admin screens.
+
 ### Tokens
 
 Existing PR #9 tokens stay: `--brand-primary`, `--brand-accent`, `--on-primary`, `--on-accent`, `--brand-ring-edge`, `--brand-button`, `--on-brand-button`, `--brand-label`.
@@ -24,16 +26,30 @@ Sideline adds derived tokens: `--brand-primary-ink`, `--brand-accent-ink`, `--br
 
 `/demo` self-hosts Barlow Condensed (700, 800, and italics) and Barlow (400–700) from `app/fonts/`, with the OFL 1.1 license files. The marketing site keeps Barlow Condensed and Source Sans 3.
 
-Italic condensed is for headlines, ID-card names, and big numbers. Buttons, nav, tabs, chips, and body stay upright.
+Italic condensed is for headlines, ID-card names, stand names, and big numbers. Buttons, nav, tabs, chips, and body stay upright.
+
+Admin page titles are 48px/800 italic (36px on phones). Section heads are 34px/800 italic (28px on phones).
 
 ### Components
 
 Shared Sideline pieces live in `app/demo/sideline.css`: 10 px radius buttons, status chips that keep semantic colors, student-ID cards, tables, drawers, switches, fields, tabs, admin shell, toasts, empty states, and the neutral grey Hidden treatment.
 
+Admin screens use those pieces:
+- Overview KPI tiles keep the corner slash. The to-do list is a white panel. Readiness is a white card with status chips.
+- Schedule, rosters, concessions, sponsors, prospects, and payouts use Sideline tables, tabs, and chips.
+- Concession stand cards are white with a 14px radius and an italic condensed stand name.
+- Game Day Info sections are white cards. Hidden fields stay grayed and editable.
+- Prospect status filters are pills. Map pin colors stay the status colors.
+- Payout totals rows are emphasized. The 70/30 wording stays in Payouts headers and totals only.
+- Branding keeps the form, preset swatches, contrast-check wording, and three live preview tiles.
+- Redirect fallbacks (`/demo/admin/settings`, `/demo/admin/removals`, `/demo/admin/tiers`) are Sideline text links.
+
 The `-8°` skew stays on the Tonight tag, the VS puck, and the diagonal slash. Buttons are not skewed.
 
-Never themed: gold demo banners, the Sixth Gear Sports logo and wordmark, status chip colors, and error/success colors.
+Never themed: gold demo banners, the Sixth Gear Sports logo and wordmark, status chip colors, error/success colors, and sponsor tier marks.
 
 Sponsor tiers use school colors plus a small upright text label. There are no metallic gold, silver, or bronze gradients.
 
-Old navy/gold demo styling is replaced inside `/demo`. Remaining admin screens continue in the next Sideline PR. Storage stays `sgs-admin-demo:v5`; sponsor tier prices, the Gold cap, and optional descriptions live in that same key.
+If saved Gold sponsors exceed the cap, the extra records stay in storage. The fan lockup and the admin count both use the cap, and admin lists the over-cap Golds so staff can move them.
+
+Storage stays `sgs-admin-demo:v5`; sponsor tier prices, the Gold cap, and optional descriptions live in that same key.

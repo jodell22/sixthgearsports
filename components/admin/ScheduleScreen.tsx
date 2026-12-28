@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TODAY, canEditSchedule, longDate } from "@/lib/admin-demo";
 import {
   gameWhen,
@@ -30,13 +30,30 @@ const EMPTY_GAME: ScheduleGame = {
   status: "needs_review",
 };
 
+function gameFieldsEqual(a: ScheduleGame, b: ScheduleGame) {
+  return (
+    a.week === b.week &&
+    a.date === b.date &&
+    a.time === b.time &&
+    a.opponent === b.opponent &&
+    a.home === b.home &&
+    a.venue === b.venue &&
+    a.theme === b.theme &&
+    a.result === b.result &&
+    a.status === b.status
+  );
+}
+
 export function ScheduleScreen() {
-  const { state, dispatch, announce } = useAdmin();
+  const { state, dispatch, announce, setLeaveGuard } = useAdmin();
   const canEdit = canEditSchedule(state.role);
   const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<ScheduleGame | null>(null);
+  const [baseline, setBaseline] = useState<ScheduleGame | null>(null);
+  const [leaveOpen, setLeaveOpen] = useState(false);
   const [removing, setRemoving] = useState<ScheduleGame | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const saveRef = useRef<() => boolean>(() => false);
 
   const review = needsReviewGames(state.schedule);
   const confirmed = state.schedule.filter((g) => g.status === "confirmed");
@@ -45,13 +62,34 @@ export function ScheduleScreen() {
     return [...list].sort((a, b) => a.date.localeCompare(b.date) || a.week.localeCompare(b.week));
   }, [state.schedule, filter]);
 
-  function openNew() {
+  const dirty = Boolean(editing && baseline && !gameFieldsEqual(editing, baseline));
+
+  function openGame(game: ScheduleGame) {
     setErrors({});
-    setEditing({ ...EMPTY_GAME, id: `game-${Date.now()}` });
+    setLeaveOpen(false);
+    setBaseline({ ...game });
+    setEditing({ ...game });
+  }
+
+  function openNew() {
+    openGame({ ...EMPTY_GAME, id: `game-${Date.now()}` });
+  }
+
+  function closeGame() {
+    setLeaveOpen(false);
+    setEditing(null);
+    setBaseline(null);
+    setErrors({});
+  }
+
+  function requestCloseGame() {
+    if (leaveOpen || removing) return;
+    if (dirty) setLeaveOpen(true);
+    else closeGame();
   }
 
   function saveGame() {
-    if (!editing) return;
+    if (!editing) return false;
     const next: Record<string, string> = {};
     if (!editing.week.trim()) next.week = "Enter a week label.";
     if (!editing.date) next.date = "Enter a date.";
@@ -59,11 +97,30 @@ export function ScheduleScreen() {
     if (!editing.opponent.trim()) next.opponent = "Enter an opponent.";
     if (!editing.venue.trim()) next.venue = "Enter a venue.";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) return false;
     dispatch({ type: "scheduleSave", game: { ...editing, week: editing.week.trim(), opponent: editing.opponent.trim(), venue: editing.venue.trim() } });
     announce(state.schedule.some((g) => g.id === editing.id) ? `${editing.week} updated.` : `${editing.week} added to the schedule.`);
-    setEditing(null);
+    closeGame();
+    return true;
   }
+  saveRef.current = saveGame;
+
+  useEffect(() => {
+    if (!dirty || !canEdit) {
+      setLeaveGuard(null);
+      return;
+    }
+    setLeaveGuard({
+      title: "Save changes to this game?",
+      body: "You changed this game. If you leave now, those changes are lost.",
+      save: () => saveRef.current(),
+      discard: () => closeGame(),
+      saveLabel: "Save changes",
+      discardLabel: "Discard",
+    });
+  }, [canEdit, dirty, setLeaveGuard]);
+
+  useEffect(() => () => setLeaveGuard(null), [setLeaveGuard]);
 
   return (
     <>
@@ -184,7 +241,7 @@ export function ScheduleScreen() {
                         ) : null}
                         {canEdit ? (
                           <>
-                            <button type="button" className="a-btn sm" onClick={() => { setErrors({}); setEditing({ ...game }); }}>
+                            <button type="button" className="a-btn sm" onClick={() => openGame(game)}>
                               Edit
                             </button>
                             <button type="button" className="a-btn sm danger" onClick={() => setRemoving(game)}>
@@ -207,10 +264,10 @@ export function ScheduleScreen() {
       {editing ? (
         <SideDrawer
           title={state.schedule.some((g) => g.id === editing.id) ? "Edit game" : "Add game"}
-          onClose={() => setEditing(null)}
+          onClose={requestCloseGame}
           footer={
             <>
-              <button type="button" className="a-btn" onClick={() => setEditing(null)}>
+              <button type="button" className="a-btn" onClick={requestCloseGame}>
                 Cancel
               </button>
               <button type="button" className="a-btn pri" onClick={saveGame}>
@@ -256,6 +313,23 @@ export function ScheduleScreen() {
           </Field>
           <p className="a-m">Demo date: {longDate(TODAY)}. Confirmed games appear on the fan program.</p>
         </SideDrawer>
+      ) : null}
+
+      {leaveOpen && editing ? (
+        <ConfirmDialog
+          title="Save changes to this game?"
+          body="You changed this game. If you leave now, those changes are lost."
+          cancelLabel="Keep editing"
+          confirmLabel="Discard"
+          saveLabel="Save changes"
+          danger
+          onCancel={() => setLeaveOpen(false)}
+          onConfirm={closeGame}
+          onSave={() => {
+            setLeaveOpen(false);
+            saveGame();
+          }}
+        />
       ) : null}
 
       {removing ? (

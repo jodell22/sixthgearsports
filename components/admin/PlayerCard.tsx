@@ -582,7 +582,7 @@ export function PlayerCard({
                   <button type="button" className="a-icon-btn" aria-label="Zoom out" disabled={!canEdit} onClick={() => applyZoom(zoom - ZOOM_STEP)}>
                     −
                   </button>
-                  <input type="range" min={MIN_ZOOM} max={MAX_ZOOM} step={ZOOM_STEP} value={zoom} aria-label="Zoom" disabled={!canEdit} onChange={(e) => applyZoom(Number(e.target.value))} />
+                  <input className="pc-zoom-range" type="range" min={MIN_ZOOM} max={MAX_ZOOM} step={ZOOM_STEP} value={zoom} aria-label="Zoom" disabled={!canEdit} onChange={(e) => applyZoom(Number(e.target.value))} />
                   <button type="button" className="a-icon-btn" aria-label="Zoom in" disabled={!canEdit} onClick={() => applyZoom(zoom + ZOOM_STEP)}>
                     +
                   </button>

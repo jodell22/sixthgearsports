@@ -179,21 +179,41 @@ export function OverviewScreen() {
         </div>
       </div>
 
-      <div className="a-ready">
-        <strong>Tonight’s readiness</strong>
-        <span>Schedule: {review.length} to confirm</span>
-        <span>
-          Roster: {rosterLive ? "Published" : "Draft changes"} ({missing.length} photos needed)
-        </span>
-        <span>
-          Concessions: {state.concessions.stands.length} stands · {soldOut} sold out
-        </span>
-        <span>Game Day Info: {gameDayInfoComplete(state.gameDayInfo) ? "Complete" : "Needs details"}</span>
-        <Link href="/demo">Preview fan program ↗</Link>
-      </div>
+      <section className="a-card a-panel a-ready" aria-labelledby="ready-title">
+        <div className="a-ph">
+          <h2 id="ready-title">Tonight’s readiness</h2>
+          <Link className="a-text-link" href="/demo">
+            Preview fan program ↗
+          </Link>
+        </div>
+        <ul className="a-ready-rows">
+          <li>
+            <span>Schedule</span>
+            <span className={`a-chip ${review.length ? "wait" : "ok"}`}>{review.length ? `${review.length} to confirm` : "Confirmed"}</span>
+          </li>
+          <li>
+            <span>
+              Roster · {missing.length} photos needed
+            </span>
+            <span className={`a-chip ${rosterLive ? "ok" : "wait"}`}>{rosterLive ? "Published" : "Draft changes"}</span>
+          </li>
+          <li>
+            <span>
+              Concessions · {state.concessions.stands.length} stands
+            </span>
+            <span className={`a-chip ${soldOut ? "wait" : "ok"}`}>{soldOut ? `${soldOut} sold out` : "Ready"}</span>
+          </li>
+          <li>
+            <span>Game Day Info</span>
+            <span className={`a-chip ${gameDayInfoComplete(state.gameDayInfo) ? "ok" : "wait"}`}>
+              {gameDayInfoComplete(state.gameDayInfo) ? "Complete" : "Needs details"}
+            </span>
+          </li>
+        </ul>
+      </section>
 
       <div className="a-cols">
-        <section className="a-card a-panel" aria-labelledby="needs-title">
+        <section className="a-card a-panel a-todo-panel" aria-labelledby="needs-title">
           <div className="a-ph">
             <h2 id="needs-title">Needs a decision</h2>
             <span className="a-m">Sorted by urgency</span>

@@ -435,14 +435,32 @@ export function goldFullMessage(state: DemoState): string {
   return `Gold is full (${cap} of ${cap}). Raise the limit in Sponsor tiers or move a Gold sponsor to another tier.`;
 }
 
+export function approvedGoldSponsors(state: DemoState): { id: string; info: SponsorInfo; sponsor: SponsorState }[] {
+  return approvedSponsorsForTier(state, "gold");
+}
+
+/** Golds that fit the cap, in the same order the fan lockup uses. Extra Golds stay in storage. */
+export function fanGoldSponsors(state: DemoState): { id: string; info: SponsorInfo; sponsor: SponsorState }[] {
+  return approvedGoldSponsors(state).slice(0, goldCapOf(state));
+}
+
+export function overCapGoldSponsors(state: DemoState): { id: string; info: SponsorInfo; sponsor: SponsorState }[] {
+  return approvedGoldSponsors(state).slice(goldCapOf(state));
+}
+
 export function goldCountLine(state: DemoState): string {
   const cap = goldCapOf(state);
   const count = approvedGoldCount(state);
-  const left = Math.max(0, cap - count);
+  const shown = Math.min(count, cap);
+  const left = Math.max(0, cap - shown);
+  const over = Math.max(0, count - cap);
+  if (over > 0) {
+    return `Gold: ${shown} of ${cap} shown · ${over} over cap`;
+  }
   if (cap === 1) {
-    if (count >= 1) {
-      const gold = Object.entries(state.sponsors).find(([, s]) => s.decision === "approved" && s.tier === "gold");
-      const name = gold ? businessName(gold[0], state) : "a sponsor";
+    if (shown >= 1) {
+      const gold = fanGoldSponsors(state)[0];
+      const name = gold ? gold.info.name : "a sponsor";
       return `Gold: 0 of 1 left · Presented by ${name}`;
     }
     return "Gold: 1 of 1 left";

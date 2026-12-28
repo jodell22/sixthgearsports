@@ -5,6 +5,7 @@ import {
   approvedGoldCount,
   canEditSponsorTiers,
   goldCountLine,
+  overCapGoldSponsors,
   isGoldCap,
   isPositiveWholeDollars,
   money,
@@ -46,6 +47,7 @@ export function TiersScreen() {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const saveRef = useRef<() => boolean>(() => false);
   const goldCount = approvedGoldCount(state);
+  const overCapGolds = overCapGoldSponsors(state);
 
   useEffect(() => {
     setDraft(toDraft(state.sponsorTiers));
@@ -163,6 +165,13 @@ export function TiersScreen() {
       </div>
 
       {!canEdit ? <p className="a-note">Only school staff can change sponsor tiers. Viewing as {roleLabel}.</p> : null}
+      {overCapGolds.length > 0 ? (
+        <p className="a-note a-over-cap" role="status">
+          {overCapGolds.length} Gold {overCapGolds.length === 1 ? "sponsor is" : "sponsors are"} over the cap and stay saved:{" "}
+          {overCapGolds.map((item) => item.info.name).join(", ")}. The fan program shows the first {state.sponsorTiers.goldCap} Gold
+          {state.sponsorTiers.goldCap === 1 ? "" : "s"} by signed date. Move an extra Gold to another tier, or raise the cap.
+        </p>
+      ) : null}
 
       <section className="a-card a-panel tiers-panel">
         {(Object.keys(TIERS) as TierId[]).map((tier) => (
