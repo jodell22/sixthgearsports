@@ -60,7 +60,16 @@ function surfaceLuminance(node: HTMLElement | null): number {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? relativeLuminance("#121820") : 1;
 }
 
+/** A surface below this is dark enough that white text reads better than ink. */
+const DARK_SURFACE_LUM = 0.18;
+
 function plateForLogo(logoLum: number, surfaceLum: number): "none" | "cream" | "dark" {
+  const darkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  // D7: on a dark surface in dark mode, keep the cream plate unless the logo averages lighter than the plate.
+  // Average contrast is not enough for a two-tone logo whose dark pixels vanish into the surface.
+  if (darkMode && surfaceLum < DARK_SURFACE_LUM) {
+    return logoLum > CREAM_PLATE_LUM ? "none" : "cream";
+  }
   if (contrastFromLuminance(logoLum, surfaceLum) >= 3) return "none";
   return logoLum > CREAM_PLATE_LUM ? "dark" : "cream";
 }
