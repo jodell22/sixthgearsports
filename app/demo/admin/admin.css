@@ -296,11 +296,12 @@
 .a-eyebrow {
   font-family: var(--display);
   font-weight: 600;
+  font-style: normal;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-size: 13px;
   margin: 0 0 4px;
-  color: var(--brand-accent-ink);
+  color: var(--brand-accent-on-light);
 }
 .a-sub {
   margin: 6px 0 0;
@@ -310,9 +311,9 @@
 .a-sample {
   display: inline-block;
   padding: 2px 9px;
-  border: 1.5px dashed var(--gold-deep);
+  border: 1.5px dashed var(--brand-accent-on-light);
   border-radius: 999px;
-  color: var(--gold-deep);
+  color: var(--brand-accent-on-light);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -501,6 +502,7 @@
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 700;
+  font-style: normal;
   white-space: nowrap;
   border: 1.5px solid var(--line);
   color: var(--brand-primary-ink);
@@ -784,12 +786,21 @@
 .a-qt .selrow td:first-child {
   box-shadow: inset 5px 0 0 var(--brand-accent);
 }
+.a-qt tr.selrow.is-open td {
+  border-bottom-color: transparent;
+}
+.a-qt tr.a-ck-expand td {
+  overflow: visible;
+  padding: 0 8px 10px;
+  background: #fbf6ea;
+  white-space: normal;
+}
 .a-ckstrip {
   display: flex;
   align-items: center;
   gap: 8px 14px;
   flex-wrap: wrap;
-  margin-top: 10px;
+  margin-top: 0;
   padding: 8px 10px;
   background: #fbf6ea;
   border: 1px solid var(--brand-accent);
@@ -1207,6 +1218,25 @@
   .a-ckstrip .a-ml {
     margin-left: 0;
   }
+  .a-ck-item {
+    white-space: normal;
+  }
+  .a-stack tr.selrow.is-open {
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .a-stack tr.a-ck-expand {
+    margin-top: 0;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    background: #fbf6ea;
+  }
+  .a-stack tr.a-ck-expand td {
+    display: block;
+    text-align: left;
+  }
   .a-tabs button,
   .a-tabs .tab-link {
     font-size: 13px;
@@ -1469,6 +1499,7 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
+  font-style: normal;
   border: 1px solid var(--line);
 }
 .a-chip.ok { background: rgba(47,107,63,0.12); color: #235230; border-color: rgba(47,107,63,0.3); }
@@ -1779,7 +1810,7 @@
 svg.pc-wm { background: none; mask: none; -webkit-mask: none; }
 .pc-photo, .pc-info { position: relative; z-index: 1; }
 .pc-photo { padding: 18px 18px 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; }
-.pc-lbl { font-family: var(--display); font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-accent-ink); }
+.pc-lbl { font-family: var(--display); font-weight: 700; font-style: normal; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-accent-on-light); }
 .pc-photo .pc-lbl { align-self: flex-start; margin-bottom: 8px; }
 .pc-stage { width: 300px; height: 300px; border-radius: 16px; background: #111d2e; position: relative; overflow: hidden; touch-action: none; cursor: grab; }
 .pc-stage img { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; }
@@ -1871,6 +1902,20 @@ svg.pc-wm { background: none; mask: none; -webkit-mask: none; }
 .pv-card-b .pc-wm { width: 110px; height: 120px; right: 8px; bottom: 4px; }
 .pv-card-b > div { display: grid; gap: 2px; position: relative; z-index: 1; }
 .brand-sticky { display: none; }
+
+.tiers-panel { display: grid; gap: 18px; }
+.tier-row { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--brand-line); }
+.tier-row:last-of-type { border-bottom: 0; padding-bottom: 0; }
+.tier-row h2 { font-size: 28px; }
+.tier-row label { display: grid; gap: 4px; font-weight: 700; font-size: 13px; }
+.tier-row input { width: 100%; min-height: 44px; border: 1.5px solid var(--brand-line); border-radius: 10px; padding: 8px 10px; font: inherit; background: #fff; }
+.tier-price-field { display: flex; align-items: center; gap: 6px; }
+.tier-price-field span { font-weight: 700; }
+.tier-chip { display: inline-block; margin-top: 4px; font-family: var(--sans); font-weight: 700; font-style: normal; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-accent-on-light); }
+.gold-full-help { margin: 6px 0 0; max-width: 16rem; }
+@media (min-width: 821px) {
+  .tier-row { grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+}
 
 @media (max-width: 1100px) {
   .brand-layout { grid-template-columns: 1fr; }

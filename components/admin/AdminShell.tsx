@@ -81,7 +81,10 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
     },
     {
       label: "Settings",
-      items: [{ href: "/demo/admin/settings/branding", label: "School branding" }],
+      items: [
+        { href: "/demo/admin/settings/branding", label: "School branding" },
+        { href: "/demo/admin/settings/tiers", label: "Sponsor tiers" },
+      ],
     },
   ];
 
@@ -337,8 +340,8 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
           title={leaveGuard.title}
           body={leaveGuard.body}
           cancelLabel="Keep editing"
-          confirmLabel="Discard changes"
-          saveLabel="Save"
+          confirmLabel={leaveGuard.discardLabel ?? "Discard changes"}
+          saveLabel={leaveGuard.saveLabel ?? "Save"}
           danger
           onCancel={() => setPendingLeave(null)}
           onConfirm={() => void finishLeave(false)}

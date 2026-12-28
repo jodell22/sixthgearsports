@@ -115,6 +115,8 @@ export function PayoutsScreen() {
           {rows.length === 0 ? (
             <p className="a-m">No deals match this filter.</p>
           ) : (
+            <>
+            <p className="payout-share-head">Group share 70% · Sixth Gear share 30%</p>
             <table className="a-table a-stack a-deals">
               <thead>
                 <tr>
@@ -200,6 +202,7 @@ export function PayoutsScreen() {
                 </tr>
               </tbody>
             </table>
+            </>
           )}
           {!canManage && (
             <p className="a-m a-mt">Viewing as {roleLabel}: only Sixth Gear schedules and marks payouts. Switch to Sixth Gear to try it.</p>
