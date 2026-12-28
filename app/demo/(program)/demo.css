@@ -12,6 +12,12 @@
   box-shadow: 0 0 0 1px var(--brand-line);
 }
 
+@media (min-width: 821px) {
+  .demo-column {
+    width: min(100%, 1080px);
+  }
+}
+
 .demo-column h1,
 .demo-column h2 {
   max-width: none;
@@ -119,7 +125,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-size: 0.85rem;
-  color: var(--brand-label);
+  color: var(--brand-hero-muted);
 }
 
 .program-title {
@@ -136,7 +142,7 @@
   text-transform: uppercase;
   font-weight: 700;
   font-size: 0.92rem;
-  color: var(--brand-label);
+  color: var(--brand-hero-muted);
 }
 
 .program-when {

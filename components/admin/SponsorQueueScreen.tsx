@@ -18,12 +18,16 @@ import {
   claimDaysLeft,
   claimExpires,
   dealRows,
+  goldFullMessage,
+  goldIsFull,
   isAdminRole,
+  money,
   plural,
   seedState,
   shortDate,
   sponsorCatalog,
   sponsorGroup,
+  tierPrice,
   type Claim,
   type ClaimStatus,
   type Decision,
@@ -145,16 +149,20 @@ export function SponsorQueueScreen() {
                 const st = state.sponsors[s.id];
                 const g = sponsorGroup(state, s.id);
                 const isSel = tab === "waiting" && selected?.id === s.id;
-                const edit = decider && tab === "waiting";
+                const edit = decider && (tab === "waiting" || tab === "approved");
                 const passed = adChecksPassed(st);
+                const goldBlocked = goldIsFull(state) && st.tier !== "gold";
                 const approveReason = !decider
                   ? "Sixth Gear or the school approves"
                   : !st.tier
                     ? "Choose a tier first"
-                    : passed < AD_CHECKS.length
-                      ? `Complete all ${AD_CHECKS.length} checks to approve`
-                      : undefined;
+                    : st.tier === "gold" && goldIsFull(state)
+                      ? goldFullMessage(state)
+                      : passed < AD_CHECKS.length
+                        ? `Complete all ${AD_CHECKS.length} checks to approve`
+                        : undefined;
                 const approveWhyId = `approve-why-${s.id}`;
+                const goldHelpId = `gold-full-${s.id}`;
                 return (
                   <tr key={s.id} className={isSel ? "selrow" : ""}>
                     <td data-label="Business">
@@ -165,6 +173,7 @@ export function SponsorQueueScreen() {
                       ) : (
                         <span className="a-b">{s.name}</span>
                       )}
+                      {st.tier ? <span className="tier-chip">{TIERS[st.tier].label}</span> : <span className="tier-chip">No tier</span>}
                       <div className="a-m">
                         {tab === "waiting"
                           ? `${shortDate(s.received)} · ${s.prospectId ? "prospect onboard" : "interest form"}`
@@ -182,11 +191,16 @@ export function SponsorQueueScreen() {
                       >
                         <option value="">Choose…</option>
                         {(Object.keys(TIERS) as TierId[]).map((t) => (
-                          <option key={t} value={t}>
-                            {TIERS[t].label}
+                          <option key={t} value={t} disabled={t === "gold" && goldBlocked}>
+                            {TIERS[t].label} · {money(tierPrice(state, t))}
                           </option>
                         ))}
                       </select>
+                      {goldBlocked ? (
+                        <p className="a-m a-gold-full" id={goldHelpId}>
+                          {goldFullMessage(state)}
+                        </p>
+                      ) : null}
                     </td>
                     <td data-label="Level">
                       <select
@@ -236,6 +250,10 @@ export function SponsorQueueScreen() {
                               title={approveReason}
                               aria-describedby={approveReason ? approveWhyId : undefined}
                               onClick={() => {
+                                if (st.tier === "gold" && goldIsFull(state)) {
+                                  announce(goldFullMessage(state));
+                                  return;
+                                }
                                 dispatch({ type: "decide", id: s.id, decision: "approved" });
                                 announce(`${s.name} approved with ${AD_CHECKS.length} of ${AD_CHECKS.length} checks.`);
                               }}
@@ -269,6 +287,11 @@ export function SponsorQueueScreen() {
                           <span className="a-m">—</span>
                         )}
                       </span>
+                      {tab === "waiting" && st.tier ? (
+                        <span className="a-m a-approve-why">
+                          Approving as {TIERS[st.tier].label} · {money(tierPrice(state, st.tier))} per season
+                        </span>
+                      ) : null}
                       {tab === "waiting" && approveReason ? (
                         <span id={approveWhyId} className="a-m a-approve-why">
                           {approveReason}

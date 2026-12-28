@@ -81,7 +81,10 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
     },
     {
       label: "Settings",
-      items: [{ href: "/demo/admin/settings/branding", label: "School branding" }],
+      items: [
+        { href: "/demo/admin/settings/branding", label: "School branding" },
+        { href: "/demo/admin/settings/tiers", label: "Sponsor tiers" },
+      ],
     },
   ];
 

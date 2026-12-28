@@ -49,6 +49,24 @@ export const TIERS: Record<TierId, { label: string; amount: number }> = {
   bronze: { label: "Bronze", amount: 400 },
 };
 
+export type SponsorTiersState = {
+  prices: { gold: number; silver: number; bronze: number };
+  goldCap: number;
+  descriptions: { gold: string; silver: string; bronze: string };
+};
+
+export const DEFAULT_SPONSOR_TIERS: SponsorTiersState = {
+  prices: { gold: TIERS.gold.amount, silver: TIERS.silver.amount, bronze: TIERS.bronze.amount },
+  goldCap: 3,
+  descriptions: { gold: "", silver: "", bronze: "" },
+};
+
+export const GOLD_CAP_MIN = 1;
+export const GOLD_CAP_MAX = 6;
+export const TIER_DESCRIPTION_MAX = 60;
+export const PROMO_LINE_MAX = 80;
+export const CTA_LABEL_MAX = 24;
+
 export const LEVELS: Record<LevelId, { label: string; long: string }> = {
   varsity: { label: "Varsity", long: "Varsity" },
   jv: { label: "JV", long: "JV" },
@@ -125,6 +143,10 @@ export type SponsorInfo = {
   tagline?: string;
   offer?: string;
   site?: string;
+  /** Short promo line for Gold and Silver. Falls back to tagline, then offer. */
+  promoLine?: string;
+  /** Gold CTA button text. Default "Visit {siteLabel or name}". */
+  ctaLabel?: string;
 };
 
 export const SPONSOR_INFO: SponsorInfo[] = [
@@ -133,14 +155,14 @@ export const SPONSOR_INFO: SponsorInfo[] = [
   { id: "canyon", name: "Canyon Creek Outfitters", received: "2026-09-15", waitingOn: "School", rank: 60, tagline: "Trail gear for the week after the game.", offer: "Show this screen for $15 off a day pack." },
   { id: "lakeside", name: "Lakeside Physical Therapy", received: "2026-09-14", waitingOn: "School", rank: 70, tagline: "Sports rehab close to campus.", site: "lakesidept.com" },
   { id: "pioneer", name: "Pioneer Feed & Supply", received: "2026-09-12", waitingOn: "Sixth Gear", rank: 80, offer: "Show this screen for a free sample bag of dog treats." },
-  { id: "northline", name: "Northline Sporting Goods", received: "2026-09-02", waitingOn: "", rank: 0 },
-  { id: "hawksnest", name: "Hawks Nest Credit Union", received: "2026-08-28", waitingOn: "", rank: 0 },
-  { id: "riverbend", name: "Riverbend Pizza", received: "2026-09-01", waitingOn: "", rank: 0 },
-  { id: "hale", name: "Hale Auto Care", received: "2026-09-03", waitingOn: "", rank: 0 },
-  { id: "brightsmile", name: "Bright Smile Dental", received: "2026-09-04", waitingOn: "", rank: 0 },
-  { id: "fieldstone", name: "Fieldstone Realty", received: "2026-09-08", waitingOn: "", rank: 0 },
-  { id: "kickoff", name: "Kickoff Coffee", received: "2026-09-10", waitingOn: "", rank: 0 },
-  { id: "lantern", name: "Lantern Family Clinic", received: "2026-09-11", waitingOn: "", rank: 0 },
+  { id: "northline", name: "Northline Sporting Goods", received: "2026-09-02", waitingOn: "", rank: 0, tagline: "Gear up for the Hawks.", offer: "Show this screen for $10 off a $50 purchase.", site: "northlinegear.com" },
+  { id: "hawksnest", name: "Hawks Nest Credit Union", received: "2026-08-28", waitingOn: "", rank: 0, tagline: "A local credit union for the home side.", offer: "Show this screen to skip the new-member fee.", site: "hawksnestcu.com" },
+  { id: "riverbend", name: "Riverbend Pizza", received: "2026-09-01", waitingOn: "", rank: 0, tagline: "Hot slices after the final whistle.", offer: "Show this screen for 10% off a large pizza.", site: "riverbendpizza.com" },
+  { id: "hale", name: "Hale Auto Care", received: "2026-09-03", waitingOn: "", rank: 0, tagline: "Oil changes that finish before overtime.", offer: "Show this screen for $20 off an oil change.", site: "haleautocare.com" },
+  { id: "brightsmile", name: "Bright Smile Dental", received: "2026-09-04", waitingOn: "", rank: 0, tagline: "Game-day grins, weekday checkups.", offer: "Show this screen for a free new-patient exam.", site: "brightsmile.com" },
+  { id: "fieldstone", name: "Fieldstone Realty", received: "2026-09-08", waitingOn: "", rank: 0, tagline: "Find your next home field.", offer: "Show this screen for a free home-value estimate.", site: "fieldstone.com" },
+  { id: "kickoff", name: "Kickoff Coffee", received: "2026-09-10", waitingOn: "", rank: 0, tagline: "Fuel for Friday night.", offer: "Show this screen for a free small coffee with any pastry.", site: "kickoffcoffee.com" },
+  { id: "lantern", name: "Lantern Family Clinic", received: "2026-09-11", waitingOn: "", rank: 0, tagline: "Walk-in care after the game.", offer: "Show this screen for $15 off a sports physical.", site: "lanternclinic.com" },
   { id: "cedar", name: "Cedar Lounge & Tap", received: "2026-09-10", waitingOn: "", rank: 0 },
 ];
 
@@ -176,6 +198,8 @@ export type SponsorState = {
   approvedBy: RoleId | null;
   /** Checklist snapshot recorded at approval. */
   approvedChecks: boolean[] | null;
+  /** Approval date used to order Golds and Silvers. Optional on older saves. */
+  signedAt?: string | null;
 };
 
 const ALL_OK = [true, true, true, true, true];
@@ -190,6 +214,7 @@ function sp(tier: TierId | null, level: LevelId, decision: Decision, checks = AL
     groupConfirmed: false,
     approvedBy: decision === "approved" ? "school" : null,
     approvedChecks: decision === "approved" ? [...checks] : null,
+    signedAt: decision === "approved" ? decidedOn : null,
   };
 }
 
@@ -221,6 +246,7 @@ export type DemoState = {
   prospects: Record<string, Prospect>;
   /** Pending-sponsor drafts created when a prospect is marked onboarded. */
   prospectSponsors: SponsorInfo[];
+  sponsorTiers: SponsorTiersState;
 } & GameDayState;
 
 export function seedState(): DemoState {
@@ -268,6 +294,11 @@ export function seedState(): DemoState {
     ],
     prospects: seedProspects(),
     prospectSponsors: [],
+    sponsorTiers: {
+      prices: { ...DEFAULT_SPONSOR_TIERS.prices },
+      goldCap: DEFAULT_SPONSOR_TIERS.goldCap,
+      descriptions: { ...DEFAULT_SPONSOR_TIERS.descriptions },
+    },
     ...seedGameDay(),
   };
 }
@@ -349,7 +380,7 @@ export function dealRows(state: DemoState): DealRow[] {
   return deals.flatMap((d) => {
     const s = state.sponsors[d.id];
     if (!s || !s.tier) return [];
-    const amount = TIERS[s.tier].amount;
+    const amount = tierPrice(state, s.tier);
     const groupShare = Math.round(amount * GROUP_SHARE);
     const p = state.payouts[d.id] ?? { status: "pending" as PayoutStatus, date: null };
     return [
@@ -368,6 +399,162 @@ export function dealRows(state: DemoState): DealRow[] {
       },
     ];
   });
+}
+
+export function isPositiveWholeDollars(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value > 0;
+}
+
+export function isGoldCap(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= GOLD_CAP_MIN && value <= GOLD_CAP_MAX;
+}
+
+export function tierPrice(state: DemoState, tier: TierId): number {
+  const price = state.sponsorTiers?.prices?.[tier];
+  return isPositiveWholeDollars(price) ? price : TIERS[tier].amount;
+}
+
+export function goldCapOf(state: DemoState): number {
+  return isGoldCap(state.sponsorTiers?.goldCap) ? state.sponsorTiers.goldCap : DEFAULT_SPONSOR_TIERS.goldCap;
+}
+
+/** Approved sponsors whose tier is gold. Waiting and declined do not count. */
+export function goldCount(state: DemoState): number {
+  return Object.values(state.sponsors).filter((s) => s.decision === "approved" && s.tier === "gold").length;
+}
+
+export function goldIsFull(state: DemoState): boolean {
+  return goldCount(state) >= goldCapOf(state);
+}
+
+export function goldFullMessage(state: DemoState): string {
+  const cap = goldCapOf(state);
+  return `Gold is full (${cap} of ${cap}). Raise the limit in Sponsor tiers or move a Gold sponsor to another tier.`;
+}
+
+export function goldCountLine(state: DemoState): string {
+  const cap = goldCapOf(state);
+  const used = goldCount(state);
+  const left = Math.max(0, cap - used);
+  if (cap === 1) {
+    if (left === 0) {
+      const gold = Object.entries(state.sponsors).find(([, s]) => s.decision === "approved" && s.tier === "gold");
+      const name = gold ? businessName(gold[0], state) : "";
+      return name ? `Gold: 0 of 1 left · Presented by ${name}` : "Gold: 0 of 1 left";
+    }
+    return "Gold: 1 of 1 left";
+  }
+  if (left === 0) return `Gold: 0 of ${cap} left · Gold is full`;
+  return `Gold: ${left} of ${cap} left`;
+}
+
+export function fanTierOf(sponsor: SponsorState): TierId {
+  return sponsor.tier ?? "bronze";
+}
+
+export function signedOrder(a: { id: string; signedAt: string | null }, b: { id: string; signedAt: string | null }, seedIds: string[]): number {
+  const aTime = a.signedAt ?? "";
+  const bTime = b.signedAt ?? "";
+  if (aTime !== bTime) return aTime.localeCompare(bTime);
+  return seedIds.indexOf(a.id) - seedIds.indexOf(b.id);
+}
+
+export function promoLineFor(info: SponsorInfo): string | undefined {
+  const line = info.promoLine?.trim() || info.tagline?.trim() || info.offer?.trim();
+  return line || undefined;
+}
+
+export function siteLabelFor(info: SponsorInfo): string | undefined {
+  return info.site?.trim() || undefined;
+}
+
+export function defaultCtaLabel(info: SponsorInfo): string {
+  const custom = info.ctaLabel?.trim();
+  if (custom) return custom.slice(0, CTA_LABEL_MAX);
+  return `Visit ${siteLabelFor(info) || info.name}`;
+}
+
+export function sponsorInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? "";
+  const last = (parts.length > 1 ? parts[parts.length - 1]?.[0] : parts[0]?.[1] ?? "") ?? "";
+  return `${first}${last}`.toUpperCase() || "S";
+}
+
+export type FanSponsor = {
+  id: string;
+  name: string;
+  tier: TierId;
+  signedAt: string | null;
+  promoLine?: string;
+  ctaLabel: string;
+  siteLabel?: string;
+  markId: string;
+};
+
+const MARK_BY_ADMIN: Record<string, string> = {
+  riverbend: "pizza",
+  hale: "auto",
+  brightsmile: "dentist",
+  hawksnest: "credit",
+  kickoff: "coffee",
+  fieldstone: "realtor",
+  northline: "gear",
+  lantern: "clinic",
+};
+
+export function fanSponsorsByTier(state: DemoState): { gold: FanSponsor[]; silver: FanSponsor[]; bronze: FanSponsor[] } {
+  const seedIds = Object.keys(seedState().sponsors);
+  const catalog = sponsorCatalog(state);
+  const rows: FanSponsor[] = [];
+  for (const info of catalog) {
+    const st = state.sponsors[info.id];
+    if (!st || st.decision !== "approved") continue;
+    const tier = fanTierOf(st);
+    rows.push({
+      id: info.id,
+      name: info.name || businessName(info.id, state),
+      tier,
+      signedAt: st.signedAt ?? st.decidedOn,
+      promoLine: tier === "bronze" ? undefined : promoLineFor(info),
+      ctaLabel: defaultCtaLabel(info),
+      siteLabel: siteLabelFor(info),
+      markId: MARK_BY_ADMIN[info.id] ?? info.id,
+    });
+  }
+  const byTier = (tier: TierId) =>
+    rows
+      .filter((row) => row.tier === tier)
+      .sort((a, b) => signedOrder(a, b, seedIds));
+  return { gold: byTier("gold"), silver: byTier("silver"), bronze: byTier("bronze") };
+}
+
+export function normalizeSponsorTiers(value: unknown): SponsorTiersState {
+  const defaults = DEFAULT_SPONSOR_TIERS;
+  if (!value || typeof value !== "object") {
+    return { prices: { ...defaults.prices }, goldCap: defaults.goldCap, descriptions: { ...defaults.descriptions } };
+  }
+  const raw = value as Record<string, unknown>;
+  const pricesRaw = raw.prices && typeof raw.prices === "object" ? (raw.prices as Record<string, unknown>) : {};
+  const descRaw = raw.descriptions && typeof raw.descriptions === "object" ? (raw.descriptions as Record<string, unknown>) : {};
+  const priceOf = (tier: TierId) => (isPositiveWholeDollars(pricesRaw[tier]) ? (pricesRaw[tier] as number) : defaults.prices[tier]);
+  const descOf = (tier: TierId) => (typeof descRaw[tier] === "string" ? descRaw[tier].slice(0, TIER_DESCRIPTION_MAX) : "");
+  return {
+    prices: { gold: priceOf("gold"), silver: priceOf("silver"), bronze: priceOf("bronze") },
+    goldCap: isGoldCap(raw.goldCap) ? raw.goldCap : defaults.goldCap,
+    descriptions: { gold: descOf("gold"), silver: descOf("silver"), bronze: descOf("bronze") },
+  };
+}
+
+function migrateSignedAt(id: string, sponsor: SponsorState, seed: DemoState): SponsorState {
+  if (sponsor.decision !== "approved") return { ...sponsor, signedAt: sponsor.signedAt ?? null };
+  if (typeof sponsor.signedAt === "string" && sponsor.signedAt) return sponsor;
+  if (sponsor.decidedOn) return { ...sponsor, signedAt: sponsor.decidedOn };
+  const seedSigned = seed.sponsors[id]?.signedAt ?? seed.sponsors[id]?.decidedOn;
+  if (seedSigned) return { ...sponsor, signedAt: seedSigned };
+  const order = Object.keys(seed.sponsors);
+  const index = Math.max(0, order.indexOf(id));
+  return { ...sponsor, signedAt: addDays("2026-08-01", index) };
 }
 
 // ---------- permissions ----------
@@ -399,6 +586,10 @@ export function canEditRosters(role: RoleId): boolean {
 
 export function canEditBranding(role: RoleId): boolean {
   return role === "school" || role === "sixthgear";
+}
+
+export function canEditSponsorTiers(role: RoleId): boolean {
+  return canEditBranding(role);
 }
 
 export function canEditConcessions(role: RoleId): boolean {
@@ -434,6 +625,7 @@ export type Action =
   | { type: "reset" }
   | { type: "role"; role: RoleId }
   | { type: "tier"; id: string; tier: TierId | null }
+  | { type: "sponsorTiersSave"; sponsorTiers: SponsorTiersState }
   | { type: "level"; id: string; level: LevelId }
   | { type: "check"; id: string; index: number }
   | { type: "confirmGroup"; id: string }
@@ -463,9 +655,18 @@ export function reducer(state: DemoState, action: Action): DemoState {
       return seedState();
     case "role":
       return { ...state, role: action.role };
-    case "tier":
-      if (!state.sponsors[action.id]) return state;
-      return { ...state, sponsors: { ...state.sponsors, [action.id]: { ...state.sponsors[action.id], tier: action.tier } } };
+    case "tier": {
+      const cur = state.sponsors[action.id];
+      if (!cur) return state;
+      if (action.tier === "gold" && cur.tier !== "gold" && goldIsFull(state)) return state;
+      return { ...state, sponsors: { ...state.sponsors, [action.id]: { ...cur, tier: action.tier } } };
+    }
+    case "sponsorTiersSave": {
+      if (!canEditSponsorTiers(state.role)) return state;
+      const next = normalizeSponsorTiers(action.sponsorTiers);
+      if (next.goldCap < goldCount(state)) return state;
+      return { ...state, sponsorTiers: next, activity: log(state, "Sponsor tiers saved") };
+    }
     case "level":
       if (!state.sponsors[action.id]) return state;
       return { ...state, sponsors: { ...state.sponsors, [action.id]: { ...state.sponsors[action.id], level: action.level } } };
@@ -489,6 +690,7 @@ export function reducer(state: DemoState, action: Action): DemoState {
       const cur = state.sponsors[action.id];
       if (!cur) return state;
       if (action.decision === "approved" && (!isAdminRole(state.role) || !cur.tier || adChecksPassed(cur) < AD_CHECKS.length)) return state;
+      if (action.decision === "approved" && cur.tier === "gold" && goldIsFull(state) && !(cur.decision === "approved" && cur.tier === "gold")) return state;
       const decidedOn = action.decision === "waiting" ? null : TODAY;
       const next = {
         ...cur,
@@ -496,6 +698,7 @@ export function reducer(state: DemoState, action: Action): DemoState {
         decidedOn,
         approvedBy: action.decision === "approved" ? state.role : null,
         approvedChecks: action.decision === "approved" ? [...cur.checks] : null,
+        signedAt: action.decision === "approved" ? TODAY : null,
       };
       const name = businessName(action.id, state);
       const text =
@@ -646,7 +849,7 @@ function applyProspectPatch(state: DemoState, id: string, patch: Partial<Prospec
       }
       sponsors = {
         ...sponsors,
-        [draftId]: { tier: null, level: "all", checks: [false, false, false, false, false], decision: "waiting", decidedOn: null, groupConfirmed: false, approvedBy: null, approvedChecks: null },
+        [draftId]: { tier: null, level: "all", checks: [false, false, false, false, false], decision: "waiting", decidedOn: null, groupConfirmed: false, approvedBy: null, approvedChecks: null, signedAt: null },
       };
       const existing = claims.find((c) => c.id === draftId);
       const fresh: Claim = { id: draftId, group: owner.group, status: "pitched", claimedOn: TODAY, releasedOn: null };
@@ -703,7 +906,8 @@ function isSponsorState(value: unknown): value is SponsorState {
     (value.approvedBy === undefined || value.approvedBy === null || value.approvedBy === "school" || value.approvedBy === "boosters" || value.approvedBy === "cheer" || value.approvedBy === "sixthgear") &&
     (value.approvedChecks === undefined ||
       value.approvedChecks === null ||
-      (Array.isArray(value.approvedChecks) && value.approvedChecks.length === AD_CHECKS.length && value.approvedChecks.every((check) => typeof check === "boolean")))
+      (Array.isArray(value.approvedChecks) && value.approvedChecks.length === AD_CHECKS.length && value.approvedChecks.every((check) => typeof check === "boolean"))) &&
+    (value.signedAt === undefined || value.signedAt === null || isString(value.signedAt))
   );
 }
 
@@ -713,16 +917,17 @@ function approvalChecksFailed(checks: boolean[] | null | undefined): boolean {
 }
 
 function normalizeSponsor(value: SponsorState): SponsorState {
-  if (value.decision !== "approved") return { ...value, approvedBy: value.approvedBy ?? null, approvedChecks: value.approvedChecks ?? null };
+  if (value.decision !== "approved") return { ...value, approvedBy: value.approvedBy ?? null, approvedChecks: value.approvedChecks ?? null, signedAt: value.signedAt ?? null };
   const approvedChecks = value.approvedChecks ?? [...value.checks];
   const approvedBy = value.approvedBy ?? "school";
-  if (!value.tier || approvalChecksFailed(approvedChecks) || approvalChecksFailed(value.checks) || !isAdminRole(approvedBy)) {
-    return { ...value, decision: "waiting", decidedOn: null, approvedBy: null, approvedChecks: null };
+  if (approvalChecksFailed(approvedChecks) || approvalChecksFailed(value.checks) || !isAdminRole(approvedBy)) {
+    return { ...value, decision: "waiting", decidedOn: null, approvedBy: null, approvedChecks: null, signedAt: null };
   }
   return {
     ...value,
     approvedBy,
     approvedChecks,
+    signedAt: value.signedAt ?? value.decidedOn ?? null,
   };
 }
 
@@ -890,7 +1095,10 @@ export function parseSaved(raw: string | null): DemoState | null {
     const branding = readSavedBranding(data.branding);
     if (!data.claims.every(isClaim) || !data.activity.every(isActivity)) return null;
     if (!Object.values(data.payouts).every(isPayout) || !Object.values(data.sponsors).every(isSponsorState)) return null;
-    const sponsors = Object.fromEntries(Object.entries(data.sponsors).map(([id, value]) => [id, normalizeSponsor(value as SponsorState)]));
+    const sponsors = Object.fromEntries(
+      Object.entries(data.sponsors).map(([id, value]) => [id, migrateSignedAt(id, normalizeSponsor(value as SponsorState), seed)]),
+    );
+    const sponsorTiers = normalizeSponsorTiers((data as { sponsorTiers?: unknown }).sponsorTiers);
     if (!isRecord(data.prospects) || !Array.isArray(data.prospectSponsors) || !data.prospectSponsors.every(isSavedSponsorInfo)) return null;
     if (!ROLES.some((r) => r.id === data.role)) return null;
     for (const id of Object.keys(seed.sponsors)) {
@@ -909,6 +1117,7 @@ export function parseSaved(raw: string | null): DemoState | null {
       prospectSponsors: data.prospectSponsors,
       branding,
       sponsors,
+      sponsorTiers,
       gameDayInfo: mergeGameDayInfo(data.gameDayInfo as InfoCard[], seed.gameDayInfo),
       rosters: { ...data.rosters, home, away, publishedHome, publishedAway },
     };
