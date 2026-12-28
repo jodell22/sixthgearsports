@@ -115,6 +115,7 @@ export type BrandTokens = {
   labelOnPrimary: string;
   primaryInk: string;
   accentInk: string;
+  accentOnLight: string;
   tint: string;
   tint2: string;
   line: string;
@@ -226,8 +227,14 @@ export function brandTokens(primaryRaw: string, accentRaw: string): BrandTokens 
   const tint = mixHex(primary, WHITE, 0.93);
   const tint2 = mixHex(primary, WHITE, 0.86);
   const line = mixHex(primary, WHITE, 0.82);
-  const primaryInk = darkenUntil(primary, (color) => contrastRatio(color, WHITE) >= 4.5 && contrastRatio(color, tint) >= 4.5);
+  const canvas = "#F3F4F6";
+  const cream2 = "#EFECE3";
+  const readableOnLight = (color: string) =>
+    contrastRatio(color, WHITE) >= 4.5 && contrastRatio(color, canvas) >= 4.5 && contrastRatio(color, cream2) >= 4.5;
+  const primaryInk = darkenUntil(primary, readableOnLight);
   const accentInk = darkenUntil(accent, (color) => contrastRatio(color, WHITE) >= 4.5);
+  const darkenedAccent = darkenUntil(accent, readableOnLight);
+  const accentOnLight = readableOnLight(darkenedAccent) ? darkenedAccent : primaryInk;
   const ringEdge = ringsNeedEdge ? primary : "transparent";
   const edgeStrong = ringsNeedEdge ? darkenUntil(primary, (color) => contrastRatio(color, WHITE) >= 3) : "transparent";
   const mutedBlend = overlay(onPrimaryPick.color, primary, 0.88);
@@ -244,6 +251,7 @@ export function brandTokens(primaryRaw: string, accentRaw: string): BrandTokens 
     labelOnPrimary: labelsReadable ? accent : onPrimaryPick.color,
     primaryInk,
     accentInk,
+    accentOnLight,
     tint,
     tint2,
     line,
@@ -305,6 +313,7 @@ export function applyBrandTokens(target: HTMLElement, branding: BrandingState) {
   target.style.setProperty("--brand-label", tokens.labelOnPrimary);
   target.style.setProperty("--brand-primary-ink", tokens.primaryInk);
   target.style.setProperty("--brand-accent-ink", tokens.accentInk);
+  target.style.setProperty("--brand-accent-on-light", tokens.accentOnLight);
   target.style.setProperty("--brand-tint", tokens.tint);
   target.style.setProperty("--brand-tint-2", tokens.tint2);
   target.style.setProperty("--brand-line", tokens.line);

@@ -4,7 +4,7 @@ The public marketing site (`/`, `/sponsor`, 404) still uses the navy and gold sy
 
 ## Sideline theme (`/demo`)
 
-Direction C, Sideline, is the demo theme. Tokens are derived at runtime from the school primary and accent in `lib/branding.ts`. Storage stays `sgs-admin-demo:v5`. No new saved settings.
+Direction C, Sideline, is the demo theme. Tokens are derived at runtime from the school primary and accent in `lib/branding.ts`. Storage stays `sgs-admin-demo:v5`. Sponsor tier prices, the Gold cap, and optional tier descriptions are saved in that same key.
 
 ### Tokens
 
@@ -16,7 +16,7 @@ Contrast rules stay the same:
 - If the accent is under 3:1 on white, rings get a primary edge and the primary button uses the primary fill. Riverside Hawks gold `#C4A25A` is 2.42:1 on white, so Hawks primary buttons are navy.
 - Labels on primary use the accent when it is at least 4.5:1, otherwise the on-primary color.
 
-Sideline adds derived tokens: `--brand-primary-ink`, `--brand-accent-ink`, `--brand-tint`, `--brand-tint-2`, `--brand-line`, `--brand-edge-strong`, `--brand-hero-muted`, plus fixed `--sl-canvas` `#F3F4F6`, `--sl-card` `#FFFFFF`, `--sl-id-body` `#FBFAF5`.
+Sideline adds derived tokens: `--brand-primary-ink`, `--brand-accent-ink`, `--brand-accent-on-light`, `--brand-tint`, `--brand-tint-2`, `--brand-line`, `--brand-edge-strong`, `--brand-hero-muted`, plus fixed `--sl-canvas` `#F3F4F6`, `--sl-card` `#FFFFFF`, `--sl-id-body` `#FBFAF5`. `--brand-accent-on-light` is the accent darkened until it is at least 4.5:1 on white, `#F3F4F6`, and `#EFECE3`. Eyebrows, sample tags, and tier labels on light surfaces use that token.
 
 ### Type
 
@@ -30,6 +30,6 @@ Shared Sideline pieces live in `app/demo/sideline.css`: 10 px radius buttons, st
 
 The `-8°` skew stays on the Tonight tag, the VS puck, and the diagonal slash. Buttons are not skewed.
 
-Never themed: gold demo banners, the Sixth Gear Sports logo and wordmark, status chip colors, error/success colors, and sponsor tier colors.
+Never themed: gold demo banners, the Sixth Gear Sports logo and wordmark, status chip colors, and error/success colors. Sponsor tiers use school colors and neutral marks, with no metallic Gold, Silver, or Bronze treatment.
 
-Old navy/gold demo styling is replaced inside `/demo`. Fan program layout and the remaining admin screens continue in the next Sideline PRs.
+Old navy/gold demo styling is replaced inside `/demo`. The fan program uses a Sideline hero, Gold / Silver / Bronze sponsor sections, and school-set tier prices. Remaining admin screens continue in the next Sideline PR.
