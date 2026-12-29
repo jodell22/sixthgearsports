@@ -5,19 +5,19 @@ const PHONES = [
     src: "/images/game-day.webp",
     title: "Game day",
     caption: "Tonight’s matchup and the season schedule.",
-    alt: "Sample phone screen of a game-day program for Your School varsity football. Home Team versus Visitors, kickoff on the home field, and a four-week season schedule. Placeholder names only, not a real school.",
+    alt: "Sample phone screen of the Riverside High Hawks game-day program. Tonight’s matchup versus Lincoln Valley Lions, kickoff at Riverside Stadium, and game-day details. Fictional demo school and names.",
   },
   {
     src: "/images/roster.webp",
     title: "Roster",
     caption: "Numbers, positions, and a place for photos.",
-    alt: "Sample roster screen for the home team. Each row shows a number, the placeholder Player Name, a photo placeholder, and a position such as QB or WR.",
+    alt: "Sample roster screen for the Riverside High Hawks. Each player card shows a photo, jersey number, name, class year, and a position such as QB or WR.",
   },
   {
     src: "/images/sponsors.webp",
     title: "Sponsors",
     caption: "Local businesses in tonight’s program.",
-    alt: "Sample sponsors screen with a placeholder ad reading Your Business Here, plus two sample local sponsors labeled A and B.",
+    alt: "Sample sponsors screen with Gold local businesses Hawks Nest Credit Union and Northline Sporting Goods in the Riverside High program.",
   },
 ] as const;
 
@@ -136,7 +136,7 @@ const FAQS = [
   },
   {
     q: "Who sells and manages sponsorships, and can schools keep existing sponsors?",
-    a: "The booster club finds and keeps the local sponsors. Existing sponsor deals stay as they are: we only add new digital placements, so nothing a booster club already earns is split.",
+    a: "The booster club finds and keeps the local sponsors. Existing sponsor deals stay as they are. We only add new digital placements to the program.",
   },
   {
     q: "Who updates rosters and schedules?",
@@ -178,11 +178,14 @@ const FAQS = [
 
 export default function HomePage() {
   return (
-    <main id="content">
+    <main id="content" tabIndex={-1}>
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="pill">Now inviting founding schools</p>
-          <h1 id="hero-title">A digital home for your school’s game day.</h1>
+          <h1 id="hero-title">
+            <span className="hero-line">A digital home for your</span>
+            <span className="hero-line hero-line-gold">school’s game day.</span>
+          </h1>
           <p className="lead">
             Sixth Gear Sports is being built to bring team rosters, schedules,
             game information, school traditions and local sponsors together in
@@ -206,7 +209,7 @@ export default function HomePage() {
             alt={PHONES[0].alt}
             fetchPriority="high"
           />
-          <p className="hero-caption">Sample screen · Your School vs. Visitors</p>
+          <p className="hero-caption">Riverside High vs. Lincoln Valley</p>
         </div>
       </section>
 
@@ -252,7 +255,7 @@ export default function HomePage() {
               </figure>
             ))}
           </div>
-          <p className="sample-note">Sample screens. Placeholder school and names.</p>
+          <p className="sample-note">Sample screens. Fictional Riverside High demo school and names.</p>
         </div>
       </section>
 
@@ -387,8 +390,8 @@ export default function HomePage() {
               sponsor prices.
             </p>
             <p>
-              The split applies to new digital placements only, so existing
-              sponsor deals are never divided. Schools that would rather have
+              Only new digital placements are part of the program. Existing
+              sponsor deals stay as they are. Schools that would rather have
               no ads can choose a discounted full-year option that covers all
               of their sports.
             </p>

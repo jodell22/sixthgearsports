@@ -1,0 +1,714 @@
+/* Sideline theme for marketing pages. Demo routes keep their own .demo-root styles. */
+
+html:not(:has(.demo-root)) {
+  color-scheme: light dark;
+}
+
+html:not(:has(.demo-root)) body {
+  background: var(--sl-canvas);
+  color: var(--sl-ink);
+  font-family: var(--font-sans), Arial, sans-serif;
+}
+
+html:not(:has(.demo-root)) h1,
+html:not(:has(.demo-root)) h2,
+html:not(:has(.demo-root)) h3,
+html:not(:has(.demo-root)) h4 {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+html:not(:has(.demo-root)) h1,
+html:not(:has(.demo-root)) h2,
+html:not(:has(.demo-root)) h3 {
+  color: var(--brand-primary-ink);
+}
+
+html:not(:has(.demo-root)) h2::before,
+html:not(:has(.demo-root)) .sub-heading::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.85em;
+  margin-right: 0.45rem;
+  background: var(--brand-accent);
+  transform: skewX(-14deg);
+  box-shadow: 0 0 0 1px var(--brand-edge-strong);
+  vertical-align: -0.08em;
+}
+
+html:not(:has(.demo-root)) .hero h1::before,
+html:not(:has(.demo-root)) .hero h2::before,
+html:not(:has(.demo-root)) .band-navy h2::before,
+html:not(:has(.demo-root)) .commitments > h3::before,
+html:not(:has(.demo-root)) .faq-item h3::before {
+  display: none;
+}
+
+html:not(:has(.demo-root)) :focus-visible {
+  outline: 3px solid var(--brand-primary-ink);
+  outline-offset: 2px;
+}
+
+html:not(:has(.demo-root)) .hero :focus-visible,
+html:not(:has(.demo-root)) .band-navy :focus-visible,
+html:not(:has(.demo-root)) .site-footer :focus-visible {
+  outline-color: #ffffff;
+}
+
+html:not(:has(.demo-root)) ::selection {
+  background: var(--brand-primary);
+  color: var(--on-primary);
+}
+
+html:not(:has(.demo-root)) .skip {
+  background: var(--brand-accent);
+  color: var(--on-accent);
+  border-radius: 10px;
+}
+
+html:not(:has(.demo-root)) .eyebrow {
+  font-family: var(--font-sans), Arial, sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--brand-accent-on-light);
+}
+
+html:not(:has(.demo-root)) .eyebrow-gold {
+  color: var(--brand-label);
+}
+
+html:not(:has(.demo-root)) .lead,
+html:not(:has(.demo-root)) .deck,
+html:not(:has(.demo-root)) .sample-note,
+html:not(:has(.demo-root)) .paid p,
+html:not(:has(.demo-root)) .sponsor-fallback,
+html:not(:has(.demo-root)) .sponsor-interest-note,
+html:not(:has(.demo-root)) .faq-item p,
+html:not(:has(.demo-root)) .cards p,
+html:not(:has(.demo-root)) .who-col li,
+html:not(:has(.demo-root)) .steps p,
+html:not(:has(.demo-root)) .phone-row figcaption span {
+  color: var(--sl-muted);
+}
+
+html:not(:has(.demo-root)) .button,
+html:not(:has(.demo-root)) .button-mail,
+html:not(:has(.demo-root)) .nav-mobile summary {
+  border-radius: 10px;
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-style: normal;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  min-height: 44px;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+html:not(:has(.demo-root)) .button {
+  background: #1b3653;
+  border: 1.5px solid #1b3653;
+  color: #ffffff;
+  min-height: 54px;
+  box-shadow: none;
+}
+
+html:not(:has(.demo-root)) .button:hover {
+  background: #152a42;
+  border-color: #152a42;
+}
+
+html:not(:has(.demo-root)) .button-ghost {
+  background: transparent;
+  color: var(--on-primary);
+  border: 2px solid color-mix(in srgb, var(--on-primary) 70%, transparent);
+  box-shadow: none;
+}
+
+html:not(:has(.demo-root)) .button-ghost:hover {
+  background: color-mix(in srgb, var(--on-primary) 12%, transparent);
+  border-color: var(--on-primary);
+  color: var(--on-primary);
+}
+
+html:not(:has(.demo-root)) .button-secondary {
+  background: var(--sl-card);
+  color: var(--brand-primary-ink);
+  border-color: var(--brand-line);
+}
+
+html:not(:has(.demo-root)) .site-header {
+  background: var(--sl-card);
+  border-top: 0;
+  border-bottom: 1px solid var(--brand-line);
+}
+
+html:not(:has(.demo-root)) .brand,
+html:not(:has(.demo-root)) .wordmark {
+  color: var(--brand-primary-ink);
+}
+
+html:not(:has(.demo-root)) .wordmark {
+  font-weight: 800;
+  font-style: italic;
+}
+
+html:not(:has(.demo-root)) .nav-desktop a,
+html:not(:has(.demo-root)) .nav-mobile a {
+  color: var(--brand-primary-ink);
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html:not(:has(.demo-root)) .nav-desktop a:hover,
+html:not(:has(.demo-root)) .nav-mobile a:hover,
+html:not(:has(.demo-root)) .footer-links a:hover {
+  text-decoration-color: var(--brand-accent);
+}
+
+html:not(:has(.demo-root)) .nav-mobile summary {
+  border: 1.5px solid var(--brand-line);
+  color: var(--brand-primary-ink);
+  background: var(--sl-card);
+}
+
+html:not(:has(.demo-root)) .nav-mobile ul {
+  background: var(--sl-card);
+  border-color: var(--brand-line);
+  border-radius: 14px;
+}
+
+html:not(:has(.demo-root)) .nav-mobile a:hover {
+  background: var(--brand-tint);
+}
+
+html:not(:has(.demo-root)) .hero {
+  position: relative;
+  background-color: var(--brand-primary);
+  background-image: repeating-linear-gradient(
+    -18deg,
+    transparent,
+    transparent 14px,
+    color-mix(in srgb, var(--on-primary) 8%, transparent) 14px,
+    color-mix(in srgb, var(--on-primary) 8%, transparent) 16px
+  );
+  color: var(--on-primary);
+}
+
+html:not(:has(.demo-root)) .hero-copy,
+html:not(:has(.demo-root)) .hero-stage {
+  position: relative;
+  z-index: 1;
+}
+
+html:not(:has(.demo-root)) .hero h1 {
+  color: var(--on-primary);
+}
+
+html:not(:has(.demo-root)) .hero-line {
+  display: block;
+}
+
+html:not(:has(.demo-root)) .hero-line-gold {
+  color: var(--brand-label);
+}
+
+@media (min-width: 980px) {
+  html:not(:has(.demo-root)) .hero::before,
+  html:not(:has(.demo-root)) .hero::after {
+    content: "";
+    position: absolute;
+    top: -22%;
+    bottom: 4.75rem;
+    height: auto;
+    z-index: 0;
+    background: var(--brand-accent);
+    transform: skewX(-14deg);
+    box-shadow: 0 0 0 1.5px var(--brand-edge-strong);
+    pointer-events: none;
+  }
+
+  html:not(:has(.demo-root)) .hero::before {
+    right: calc((100vw - min(1120px, 100vw - 2rem)) / 2 + 0.31 * min(1120px, 100vw - 2rem));
+    width: 72px;
+  }
+
+  html:not(:has(.demo-root)) .hero::after {
+    right: calc((100vw - min(1120px, 100vw - 2rem)) / 2 + 0.272 * min(1120px, 100vw - 2rem));
+    width: 14px;
+  }
+}
+
+html:not(:has(.demo-root)) .hero .lead {
+  color: var(--brand-hero-muted);
+}
+
+html:not(:has(.demo-root)) .pill {
+  transform: skewX(-8deg);
+  background: var(--brand-accent);
+  border: 0;
+  border-radius: 0;
+  color: var(--on-accent);
+  font-weight: 800;
+  font-style: italic;
+  box-shadow: 0 0 0 1.5px var(--brand-edge-strong);
+}
+
+html:not(:has(.demo-root)) .hero .button {
+  background: var(--brand-hero-btn, var(--brand-accent));
+  border-color: var(--brand-hero-btn, var(--brand-accent));
+  color: var(--on-brand-hero-btn, var(--on-accent));
+  box-shadow: none;
+}
+
+html:not(:has(.demo-root)) .hero .button:hover {
+  background: color-mix(in srgb, var(--brand-hero-btn, var(--brand-accent)) 94%, #000);
+  border-color: color-mix(in srgb, var(--brand-hero-btn, var(--brand-accent)) 94%, #000);
+}
+
+html:not(:has(.demo-root)) .hero .button-ghost,
+html:not(:has(.demo-root)) .hero .button-ghost:hover {
+  background: transparent;
+  color: var(--on-primary);
+  border: 2px solid color-mix(in srgb, var(--on-primary) 70%, transparent);
+}
+
+html:not(:has(.demo-root)) .hero-caption {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  padding: 0.15rem 0.45rem;
+  background-color: var(--brand-primary);
+  color: var(--brand-label);
+  font-weight: 800;
+  font-style: italic;
+  text-wrap: balance;
+}
+
+html:not(:has(.demo-root)) .section-alt {
+  background: var(--brand-tint);
+}
+
+html:not(:has(.demo-root)) .demo-qr {
+  flex-wrap: wrap;
+}
+
+html:not(:has(.demo-root)) .demo-qr img {
+  box-sizing: border-box;
+  width: 120px;
+  height: 120px;
+  min-width: 120px;
+  min-height: 120px;
+  max-width: 120px;
+  max-height: 120px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 120px;
+  object-fit: contain;
+  background: #ffffff;
+  border-color: var(--brand-line);
+  border-radius: 14px;
+}
+
+html:not(:has(.demo-root)) .demo-qr figcaption {
+  min-width: 0;
+  flex: 1 1 8rem;
+}
+
+html:not(:has(.demo-root)) .demo-qr figcaption {
+  color: var(--brand-primary-ink);
+}
+
+html:not(:has(.demo-root)) .phone-row figcaption {
+  font-weight: 800;
+  font-style: italic;
+  color: var(--brand-primary-ink);
+}
+
+html:not(:has(.demo-root)) .steps li,
+html:not(:has(.demo-root)) .cards li,
+html:not(:has(.demo-root)) .identity-card,
+html:not(:has(.demo-root)) .who-col,
+html:not(:has(.demo-root)) .commitments li,
+html:not(:has(.demo-root)) .faq-item,
+html:not(:has(.demo-root)) .note {
+  background: var(--sl-card);
+  border: 1px solid var(--brand-line);
+  border-radius: 14px;
+}
+
+html:not(:has(.demo-root)) .cards li {
+  border-top: 4px solid var(--brand-accent);
+}
+
+html:not(:has(.demo-root)) .step-num {
+  background: var(--brand-primary);
+  color: var(--brand-label);
+  border-radius: 10px;
+  font-weight: 800;
+  font-style: italic;
+}
+
+html:not(:has(.demo-root)) .note {
+  border-left: 4px solid var(--brand-accent);
+  color: var(--brand-primary-ink);
+}
+
+html:not(:has(.demo-root)) .tag {
+  border-radius: 999px;
+  border-color: var(--brand-line);
+  color: var(--sl-muted);
+}
+
+html:not(:has(.demo-root)) .tag-live {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--brand-label);
+}
+
+html:not(:has(.demo-root)) .band-navy {
+  background-color: var(--brand-primary);
+  background-image: repeating-linear-gradient(
+    -18deg,
+    transparent,
+    transparent 14px,
+    color-mix(in srgb, var(--on-primary) 8%, transparent) 14px,
+    color-mix(in srgb, var(--on-primary) 8%, transparent) 16px
+  );
+  color: var(--on-primary);
+}
+
+html:not(:has(.demo-root)) .band-navy h2,
+html:not(:has(.demo-root)) .identity-card h3,
+html:not(:has(.demo-root)) .commitments h4 {
+  color: var(--on-primary);
+}
+
+html:not(:has(.demo-root)) .deck-light,
+html:not(:has(.demo-root)) .identity-card p {
+  color: var(--brand-hero-muted);
+}
+
+html:not(:has(.demo-root)) .identity-card {
+  background: color-mix(in srgb, var(--on-primary) 8%, transparent);
+  border-color: color-mix(in srgb, var(--brand-accent) 55%, transparent);
+}
+
+html:not(:has(.demo-root)) .chips li {
+  border-radius: 999px;
+  border-color: var(--brand-accent);
+}
+
+html:not(:has(.demo-root)) .who h4,
+html:not(:has(.demo-root)) .commitments h4,
+html:not(:has(.demo-root)) .sub-heading {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+}
+
+html:not(:has(.demo-root)) .who h4 {
+  color: var(--brand-primary-ink);
+}
+
+html:not(:has(.demo-root)) .commitments {
+  background: var(--brand-primary);
+  border-radius: 14px;
+}
+
+html:not(:has(.demo-root)) .commitments > h3 {
+  color: var(--brand-label);
+}
+
+html:not(:has(.demo-root)) .commitments li {
+  background: color-mix(in srgb, var(--on-primary) 8%, transparent);
+  border-color: color-mix(in srgb, var(--brand-accent) 45%, transparent);
+}
+
+html:not(:has(.demo-root)) .commitments p {
+  color: var(--brand-hero-muted);
+}
+
+html:not(:has(.demo-root)) .paid {
+  border-top-color: var(--brand-line);
+}
+
+html:not(:has(.demo-root)) .faq-item summary::after {
+  border-right-color: var(--brand-primary-ink);
+  border-bottom-color: var(--brand-primary-ink);
+}
+
+html:not(:has(.demo-root)) .contact-email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--on-primary);
+  border-bottom-color: var(--brand-accent);
+  font-weight: 800;
+  font-style: italic;
+}
+
+html:not(:has(.demo-root)) .site-footer .brand {
+  min-height: 44px;
+}
+
+html:not(:has(.demo-root)) .footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+html:not(:has(.demo-root)) main#content {
+  scroll-margin-top: calc(var(--header) + 1rem);
+}
+
+html:not(:has(.demo-root)) main#content:focus {
+  outline: none;
+}
+
+html:not(:has(.demo-root)) .contact-email:hover {
+  color: var(--brand-label);
+}
+
+html:not(:has(.demo-root)) .site-footer {
+  background: #0b1220;
+  color: #e7e2d6;
+}
+
+html:not(:has(.demo-root)) .brand-on-dark,
+html:not(:has(.demo-root)) .brand-on-dark .wordmark {
+  color: #f6f5ee;
+}
+
+html:not(:has(.demo-root)) .sponsor-field label,
+html:not(:has(.demo-root)) .sponsor-field .req {
+  color: var(--brand-primary-ink);
+}
+
+html:not(:has(.demo-root)) .sponsor-field input,
+html:not(:has(.demo-root)) .sponsor-field select,
+html:not(:has(.demo-root)) .sponsor-field textarea {
+  border: 1.5px solid var(--sl-muted);
+  border-radius: 10px;
+  background: var(--sl-card);
+  color: var(--sl-ink);
+}
+
+html:not(:has(.demo-root)) .sponsor-field input:focus-visible,
+html:not(:has(.demo-root)) .sponsor-field select:focus-visible,
+html:not(:has(.demo-root)) .sponsor-field textarea:focus-visible,
+html:not(:has(.demo-root)) .form-errors:focus {
+  outline-color: var(--brand-primary-ink);
+}
+
+html:not(:has(.demo-root)) .form-errors {
+  scroll-margin-top: calc(var(--header) + 1.25rem);
+}
+
+html:not(:has(.demo-root)) .sponsor-thanks h2 {
+  scroll-margin-top: calc(var(--header) + 1.25rem);
+}
+
+html:not(:has(.demo-root)) .sponsor-thanks h2:focus {
+  outline: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(:has(.demo-root)),
+  html:not(:has(.demo-root)) body {
+    background: #121820;
+  }
+
+  html:not(:has(.demo-root)) {
+    --sl-canvas: #121820;
+    --sl-card: #1c2430;
+    --sl-raised: #232d3b;
+    --sl-side: #161d27;
+    --sl-ink: #f4f6f8;
+    --sl-ink-2: #cbd3dc;
+    --sl-muted: #a9b4c2;
+    --sl-line: #2c3746;
+    --sl-border: #6b7c90;
+    --sl-cream: #e3dccb;
+    --sl-cream-line: #cfc7b4;
+    --sl-id-body: #e3dccb;
+    --cream: #e3dccb;
+    --cream-2: #232d3b;
+    --muted: #a9b4c2;
+    --line: #2c3746;
+    --ink: #f4f6f8;
+    --brand-primary-ink: var(--brand-primary-ink-dark);
+    --brand-accent-ink: var(--brand-accent-on-dark);
+    --brand-accent-on-light: var(--brand-accent-on-dark);
+    --brand-tint: var(--brand-tint-dark);
+    --brand-tint-2: var(--brand-tint-2-dark);
+    --brand-line: #2c3746;
+    --brand-button: var(--brand-btn-dark);
+    --on-brand-button: var(--on-brand-btn-dark);
+    --brand-label: var(--brand-label-dark);
+    --brand-hero-muted: var(--brand-hero-muted-dark);
+    --brand-hero-btn: var(--brand-hero-btn-dark);
+    --on-brand-hero-btn: var(--on-brand-hero-btn-dark);
+    color: var(--sl-ink);
+  }
+
+  html:not(:has(.demo-root)) body {
+    color: var(--sl-ink);
+  }
+
+  html:not(:has(.demo-root)) .hero,
+  html:not(:has(.demo-root)) .band-navy {
+    background-color: var(--brand-hero-dark);
+    background-image: repeating-linear-gradient(
+      -18deg,
+      transparent,
+      transparent 14px,
+      color-mix(in srgb, #ffffff 8%, transparent) 14px,
+      color-mix(in srgb, #ffffff 8%, transparent) 16px
+    );
+    color: var(--on-hero-dark);
+  }
+
+  html:not(:has(.demo-root)) .hero h1,
+  html:not(:has(.demo-root)) .band-navy h2,
+  html:not(:has(.demo-root)) .identity-card h3 {
+    color: var(--on-hero-dark);
+  }
+
+  html:not(:has(.demo-root)) .pill,
+  html:not(:has(.demo-root)) h2::before,
+  html:not(:has(.demo-root)) .sub-heading::before,
+  html:not(:has(.demo-root)) .hero::before,
+  html:not(:has(.demo-root)) .hero::after {
+    background: var(--brand-slash-dark);
+    color: var(--on-brand-slash-dark);
+  }
+
+  html:not(:has(.demo-root)) .hero-line-gold {
+    color: var(--brand-label-dark);
+  }
+
+  html:not(:has(.demo-root)) :focus-visible {
+    outline-color: #f4f6f8;
+  }
+
+  html:not(:has(.demo-root)) .hero :focus-visible,
+  html:not(:has(.demo-root)) .band-navy :focus-visible,
+  html:not(:has(.demo-root)) .site-footer :focus-visible {
+    outline-color: #f4f6f8;
+  }
+
+  html:not(:has(.demo-root)) .button {
+    background: var(--brand-btn-dark);
+    border-color: var(--brand-btn-dark);
+    color: var(--on-brand-btn-dark);
+    box-shadow: inset 0 0 0 1.5px var(--brand-button-edge);
+  }
+
+  html:not(:has(.demo-root)) .button:hover {
+    background: color-mix(in srgb, var(--brand-btn-dark) 94%, #000);
+    border-color: color-mix(in srgb, var(--brand-btn-dark) 94%, #000);
+  }
+
+  html:not(:has(.demo-root)) .button-secondary {
+    background: var(--sl-card);
+    color: var(--sl-ink);
+    border-color: var(--sl-border);
+  }
+
+  html:not(:has(.demo-root)) .sponsor-field input,
+  html:not(:has(.demo-root)) .sponsor-field select,
+  html:not(:has(.demo-root)) .sponsor-field textarea {
+    border-color: var(--sl-border);
+  }
+
+  html:not(:has(.demo-root)) .field-error,
+  html:not(:has(.demo-root)) .form-errors,
+  html:not(:has(.demo-root)) .form-errors a {
+    color: #f0b4b4;
+  }
+
+  html:not(:has(.demo-root)) .form-errors {
+    background: #3a2428;
+    border-left-color: #f0b4b4;
+  }
+
+  html:not(:has(.demo-root)) .sponsor-field-error input,
+  html:not(:has(.demo-root)) .sponsor-field-error select,
+  html:not(:has(.demo-root)) .sponsor-field-error textarea {
+    border-color: #f0b4b4;
+  }
+
+  html:not(:has(.demo-root)) .sponsor-field input:focus-visible,
+  html:not(:has(.demo-root)) .sponsor-field select:focus-visible,
+  html:not(:has(.demo-root)) .sponsor-field textarea:focus-visible,
+  html:not(:has(.demo-root)) .form-errors:focus {
+    outline-color: #f4f6f8;
+  }
+
+  html:not(:has(.demo-root)) .hero-caption,
+  html:not(:has(.demo-root)) .eyebrow-gold,
+  html:not(:has(.demo-root)) .commitments > h3 {
+    color: var(--brand-label-dark);
+  }
+
+  html:not(:has(.demo-root)) .hero-caption {
+    background-color: var(--brand-hero-dark);
+  }
+
+  html:not(:has(.demo-root)) h1,
+  html:not(:has(.demo-root)) h2,
+  html:not(:has(.demo-root)) h3,
+  html:not(:has(.demo-root)) h4,
+  html:not(:has(.demo-root)) .who h4,
+  html:not(:has(.demo-root)) .phone-row figcaption,
+  html:not(:has(.demo-root)) .demo-qr figcaption,
+  html:not(:has(.demo-root)) .note,
+  html:not(:has(.demo-root)) .sponsor-field label,
+  html:not(:has(.demo-root)) .sponsor-field .req,
+  html:not(:has(.demo-root)) .site-header .brand,
+  html:not(:has(.demo-root)) .site-header .wordmark,
+  html:not(:has(.demo-root)) .nav-desktop a,
+  html:not(:has(.demo-root)) .nav-mobile a,
+  html:not(:has(.demo-root)) .nav-mobile summary {
+    color: var(--sl-ink);
+  }
+
+  html:not(:has(.demo-root)) .hero h1,
+  html:not(:has(.demo-root)) .band-navy h2,
+  html:not(:has(.demo-root)) .identity-card h3,
+  html:not(:has(.demo-root)) .commitments h4 {
+    color: var(--on-hero-dark);
+  }
+
+  html:not(:has(.demo-root)) .faq-item summary::after {
+    border-right-color: var(--sl-ink);
+    border-bottom-color: var(--sl-ink);
+  }
+
+  html:not(:has(.demo-root)) .nav-mobile summary {
+    border-color: var(--sl-border);
+    background: var(--sl-raised);
+  }
+
+  html:not(:has(.demo-root)) .brand-mark {
+    background: #e3dccb;
+    border-radius: 6px;
+  }
+
+  html:not(:has(.demo-root)) .site-footer {
+    background: #0d131b;
+  }
+
+  html:not(:has(.demo-root)) .commitments {
+    background: var(--brand-hero-dark);
+  }
+}

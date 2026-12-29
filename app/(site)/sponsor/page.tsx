@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function SponsorPage() {
   return (
-    <main className="sponsor-page">
+    <main id="content" className="sponsor-page" tabIndex={-1}>
       <div className="wrap">
         <p className="eyebrow">Sponsors</p>
         <h1>Become a sponsor</h1>

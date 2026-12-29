@@ -1,6 +1,6 @@
 # Sixth Gear Sports design notes
 
-The public marketing site (`/`, `/sponsor`, 404) still uses the navy and gold system in `app/globals.css`.
+The public marketing site (`/`, `/sponsor`, 404) uses the Sideline tokens, fonts, cards, buttons, and `prefers-color-scheme` dark mode from `app/sideline-marketing.css`, on top of the shared tokens in `app/globals.css`.
 
 ## Sideline theme (`/demo`)
 

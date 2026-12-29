@@ -1,20 +1,31 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Barlow_Condensed, Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+import "./sideline-marketing.css";
 
-const display = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const display = localFont({
+  src: [
+    { path: "./fonts/barlow-condensed-latin-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/barlow-condensed-latin-800.woff2", weight: "800", style: "normal" },
+    { path: "./fonts/barlow-condensed-latin-700-italic.woff2", weight: "700", style: "italic" },
+    { path: "./fonts/barlow-condensed-latin-800-italic.woff2", weight: "800", style: "italic" },
+  ],
   variable: "--font-display",
   display: "swap",
+  fallback: ["Arial Narrow", "sans-serif"],
 });
 
-const sans = Source_Sans_3({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+const sans = localFont({
+  src: [
+    { path: "./fonts/barlow-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/barlow-latin-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/barlow-latin-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/barlow-latin-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-sans",
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
 });
 
 const TITLE = "Sixth Gear Sports — A digital home for your school’s game day";
@@ -62,10 +73,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1B3653",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#1B3653" },
+    { media: "(prefers-color-scheme: dark)", color: "#121820" },
+  ],
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 const jsonLd = {
