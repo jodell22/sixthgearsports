@@ -209,7 +209,7 @@ export default function HomePage() {
             alt={PHONES[0].alt}
             fetchPriority="high"
           />
-          <p className="hero-caption">Sample screen · Riverside High vs. Lincoln Valley</p>
+          <p className="hero-caption">Riverside High vs. Lincoln Valley</p>
         </div>
       </section>
 
