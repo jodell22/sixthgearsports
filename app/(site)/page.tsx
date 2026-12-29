@@ -182,7 +182,10 @@ export default function HomePage() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="pill">Now inviting founding schools</p>
-          <h1 id="hero-title">A digital home for your school’s game day.</h1>
+          <h1 id="hero-title">
+            <span className="hero-line">A digital home for your</span>
+            <span className="hero-line hero-line-gold">school’s game day.</span>
+          </h1>
           <p className="lead">
             Sixth Gear Sports is being built to bring team rosters, schedules,
             game information, school traditions and local sponsors together in
@@ -206,7 +209,7 @@ export default function HomePage() {
             alt={PHONES[0].alt}
             fetchPriority="high"
           />
-          <p className="hero-caption">Sample screen · Your School vs. Visitors</p>
+          <p className="hero-caption">Sample screen · Riverside High vs. Lincoln Valley</p>
         </div>
       </section>
 
@@ -252,7 +255,7 @@ export default function HomePage() {
               </figure>
             ))}
           </div>
-          <p className="sample-note">Sample screens. Placeholder school and names.</p>
+          <p className="sample-note">Sample screens. Fictional Riverside High demo school and names.</p>
         </div>
       </section>
 

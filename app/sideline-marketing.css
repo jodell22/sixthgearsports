@@ -157,7 +157,11 @@ html:not(:has(.demo-root)) .wordmark {
 html:not(:has(.demo-root)) .nav-desktop a,
 html:not(:has(.demo-root)) .nav-mobile a {
   color: var(--brand-primary-ink);
-  font-weight: 700;
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 html:not(:has(.demo-root)) .nav-desktop a:hover,
@@ -183,6 +187,7 @@ html:not(:has(.demo-root)) .nav-mobile a:hover {
 }
 
 html:not(:has(.demo-root)) .hero {
+  position: relative;
   background-color: var(--brand-primary);
   background-image: repeating-linear-gradient(
     -18deg,
@@ -194,8 +199,46 @@ html:not(:has(.demo-root)) .hero {
   color: var(--on-primary);
 }
 
+html:not(:has(.demo-root)) .hero-copy,
+html:not(:has(.demo-root)) .hero-stage {
+  position: relative;
+  z-index: 1;
+}
+
 html:not(:has(.demo-root)) .hero h1 {
   color: var(--on-primary);
+}
+
+html:not(:has(.demo-root)) .hero-line {
+  display: block;
+}
+
+html:not(:has(.demo-root)) .hero-line-gold {
+  color: var(--brand-label);
+}
+
+@media (min-width: 980px) {
+  html:not(:has(.demo-root)) .hero::before,
+  html:not(:has(.demo-root)) .hero::after {
+    content: "";
+    position: absolute;
+    top: -22%;
+    height: 150%;
+    background: var(--brand-accent);
+    transform: skewX(-14deg);
+    box-shadow: 0 0 0 1.5px var(--brand-edge-strong);
+    pointer-events: none;
+  }
+
+  html:not(:has(.demo-root)) .hero::before {
+    right: calc((100vw - min(1120px, 100vw - 2rem)) / 2 + 0.31 * min(1120px, 100vw - 2rem));
+    width: 72px;
+  }
+
+  html:not(:has(.demo-root)) .hero::after {
+    right: calc((100vw - min(1120px, 100vw - 2rem)) / 2 + 0.272 * min(1120px, 100vw - 2rem));
+    width: 14px;
+  }
 }
 
 html:not(:has(.demo-root)) .hero .lead {
@@ -401,7 +444,7 @@ html:not(:has(.demo-root)) .sponsor-field .req {
 html:not(:has(.demo-root)) .sponsor-field input,
 html:not(:has(.demo-root)) .sponsor-field select,
 html:not(:has(.demo-root)) .sponsor-field textarea {
-  border-color: var(--brand-line);
+  border: 1.5px solid var(--sl-muted);
   border-radius: 10px;
   background: var(--sl-card);
   color: var(--sl-ink);
@@ -478,9 +521,21 @@ html:not(:has(.demo-root)) .form-errors:focus {
 
   html:not(:has(.demo-root)) .pill,
   html:not(:has(.demo-root)) h2::before,
-  html:not(:has(.demo-root)) .sub-heading::before {
+  html:not(:has(.demo-root)) .sub-heading::before,
+  html:not(:has(.demo-root)) .hero::before,
+  html:not(:has(.demo-root)) .hero::after {
     background: var(--brand-slash-dark);
     color: var(--on-brand-slash-dark);
+  }
+
+  html:not(:has(.demo-root)) .hero-line-gold {
+    color: var(--brand-label-dark);
+  }
+
+  html:not(:has(.demo-root)) .sponsor-field input,
+  html:not(:has(.demo-root)) .sponsor-field select,
+  html:not(:has(.demo-root)) .sponsor-field textarea {
+    border-color: var(--sl-border);
   }
 
   html:not(:has(.demo-root)) .hero-caption,
