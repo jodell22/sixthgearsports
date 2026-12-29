@@ -25,6 +25,7 @@ const FIELDS: { name: keyof SponsorInterest; required?: boolean }[] = [
 export function SponsorInterestForm() {
   const formId = useId();
   const firstFieldRef = useRef<HTMLInputElement>(null);
+  const thanksHeadingRef = useRef<HTMLHeadingElement>(null);
   const [fields, setFields] = useState<SponsorInterest>(EMPTY_SPONSOR_INTEREST);
   const [errors, setErrors] = useState<SponsorInterestErrors>({});
   const [submitted, setSubmitted] = useState(false);
@@ -33,8 +34,18 @@ export function SponsorInterestForm() {
     if (Object.keys(errors).length === 0) {
       return;
     }
-    document.getElementById(`${formId}-errors`)?.focus();
+    const summary = document.getElementById(`${formId}-errors`);
+    summary?.focus({ preventScroll: true });
+    summary?.scrollIntoView({ block: "start", inline: "nearest" });
   }, [errors, formId]);
+
+  useEffect(() => {
+    if (!submitted) {
+      return;
+    }
+    thanksHeadingRef.current?.focus({ preventScroll: true });
+    thanksHeadingRef.current?.scrollIntoView({ block: "start", inline: "nearest" });
+  }, [submitted]);
 
   function update<K extends keyof SponsorInterest>(name: K, value: SponsorInterest[K]) {
     setFields((current) => ({ ...current, [name]: value }));
@@ -54,7 +65,9 @@ export function SponsorInterestForm() {
   if (submitted) {
     return (
       <div className="sponsor-thanks" role="status">
-        <h2>Thanks for the note.</h2>
+        <h2 ref={thanksHeadingRef} tabIndex={-1}>
+          Thanks for the note.
+        </h2>
         <p>Your email app should open with a message to {SPONSOR_INQUIRY_EMAIL}.</p>
         <p>
           If it doesn’t, email{" "}

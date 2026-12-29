@@ -178,7 +178,7 @@ const FAQS = [
 
 export default function HomePage() {
   return (
-    <main id="content">
+    <main id="content" tabIndex={-1}>
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="pill">Now inviting founding schools</p>
